@@ -8,10 +8,11 @@ from dataclasses import asdict
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 import torch
 
-from atlas_hybrid import data, hybrid, metrics, mlp, plots, rules, tables
+from atlas_hybrid import data, hybrid, metrics, mlp, plots, rules, tables, tuning
 from atlas_hybrid.config import DEFAULT_CONFIG, Config, load_config
 from atlas_hybrid.features import Scaler
 
@@ -62,12 +63,30 @@ def _splits(cfg: Config) -> dict[str, pd.DataFrame]:
     return {name: table[table[data.SPLIT] == name].reset_index(drop=True) for name in data.SPLITS}
 
 
-def run_baseline(cfg: Config) -> None:
-    """Train the frozen baseline once; save its curves, settings and probabilities."""
+def _model_inputs(cfg: Config):
+    """Splits, the training-fitted scaler, scaled inputs and labels per split."""
     parts = _splits(cfg)
     scaler = Scaler.fit(parts["train"], cfg.data.features)
     x = {k: scaler.transform(v) for k, v in parts.items()}
     y = {k: v[data.LABEL].to_numpy() for k, v in parts.items()}
+    return parts, scaler, x, y
+
+
+def _save_predictions(model, parts, x, path: Path) -> None:
+    """Per-event val and test probabilities, keyed by EventId and split."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    preds = pd.concat(
+        [
+            parts[k][[data.ID, data.LABEL]].assign(split=k, p=mlp.predict_proba(model, x[k]))
+            for k in ("val", "test")
+        ]
+    )
+    preds.to_csv(path, index=False)
+
+
+def run_baseline(cfg: Config) -> None:
+    """Train the frozen baseline once; save its curves, settings and probabilities."""
+    parts, scaler, x, y = _model_inputs(cfg)
 
     result = mlp.train_mlp(
         x["train"], y["train"], x["val"], y["val"], cfg.baseline, cfg.train, cfg.seed
@@ -97,13 +116,7 @@ def run_baseline(cfg: Config) -> None:
     runs = cfg.root / "results" / "runs" / "baseline"
     runs.mkdir(parents=True, exist_ok=True)
     torch.save(result.model.state_dict(), runs / "model.pt")
-    preds = pd.concat(
-        [
-            parts[k][[data.ID, data.LABEL]].assign(split=k, p=mlp.predict_proba(result.model, x[k]))
-            for k in ("val", "test")
-        ]
-    )
-    preds.to_csv(runs / "predictions.csv", index=False)
+    _save_predictions(result.model, parts, x, runs / "predictions.csv")
     print(json.dumps({k: summary[k] for k in ("epochs_run", "best_epoch", "val")}, indent=2))
 
 
@@ -199,12 +212,138 @@ def run_hybrid(cfg: Config) -> None:
     print(json.dumps({k: scored[k]["hybrid_reasons"] for k in scored}, indent=2))
 
 
+def run_tune(cfg: Config) -> None:
+    """TPE search and the random-search control; every trial goes to results/tuning/.
+
+    One thread, seeded samplers and the config seed for every trial make the trial log
+    byte-identical on rerun. Nothing here reads the test split.
+    """
+    torch.set_num_threads(1)
+    _, _, x, y = _model_inputs(cfg)
+    objective = tuning.mlp_objective(
+        x["train"], y["train"], x["val"], y["val"], cfg.train, cfg.seed
+    )
+    trials = pd.concat(
+        [
+            tuning.run_search(name, cfg.tuning, cfg.baseline, objective, cfg.seed, log=print)
+            for name in tuning.SAMPLERS
+        ],
+        ignore_index=True,
+    )
+    out = cfg.root / "results" / "tuning"
+    out.mkdir(parents=True, exist_ok=True)
+    trials.to_csv(out / "trials.csv", index=False)
+    tuning.best_so_far(trials).to_csv(out / "best_so_far.csv", index=False)
+    best = {
+        name: tuning.select_best(trials[trials["sampler"] == name]).to_dict()
+        for name in tuning.SAMPLERS
+    }
+    summary = {
+        "seed": cfg.seed,
+        "space": asdict(cfg.tuning),
+        "selected_by": "tpe",
+        "baseline_trial_macro_f1": float(trials.loc[trials["trial"] == 0, "macro_f1"].iloc[0]),
+        "best": best,
+    }
+    _write_json(summary, out / "summary.json")
+    print(json.dumps(best, indent=2))
+
+
+def _five_rows(events: dict[str, pd.DataFrame], split: str) -> dict[str, np.ndarray]:
+    """Decisions of the five systems on one split, in table order."""
+    base = events["baseline"][events["baseline"][data.SPLIT] == split]
+    tuned = events["tuned"][events["tuned"][data.SPLIT] == split]
+    if not base[data.ID].equals(tuned[data.ID]):
+        raise ValueError("baseline and tuned predictions cover different events")
+    return {
+        "y": base[data.LABEL].to_numpy(),
+        "Baseline MLP": base["mlp"].to_numpy(),
+        "Expert": base["expert"].to_numpy(),
+        "Baseline hybrid": base["hybrid"].to_numpy(),
+        "Tuned MLP": tuned["mlp"].to_numpy(),
+        "Tuned hybrid": tuned["hybrid"].to_numpy(),
+    }
+
+
+def run_final(cfg: Config) -> None:
+    """Retrain the TPE-selected config with the config seed; write the five-row table.
+
+    The tuned probabilities go through the same frozen hybrid policy as the baseline's.
+    The test split is scored here once, after every choice was made on validation.
+    """
+    torch.set_num_threads(1)
+    selected = json.loads((cfg.root / "results" / "tuning" / "summary.json").read_text())
+    row = pd.Series(selected["best"][selected["selected_by"]])
+    model_cfg = tuning.row_config(row, cfg.baseline.activation)
+    parts, scaler, x, y = _model_inputs(cfg)
+    result = mlp.train_mlp(
+        x["train"], y["train"], x["val"], y["val"], model_cfg, cfg.train, cfg.seed
+    )
+    val = metrics.probability_scores(y["val"], mlp.predict_proba(result.model, x["val"]))
+    if val["macro_f1"] != row["macro_f1"]:
+        raise RuntimeError("retrained model does not reproduce its tuning trial")
+
+    out = cfg.root / "results" / "tuned"
+    out.mkdir(parents=True, exist_ok=True)
+    result.history.to_csv(out / "loss_history.csv", index=False)
+    _write_json(
+        {
+            "seed": cfg.seed,
+            "trial": int(row["trial"]),
+            "mlp": asdict(model_cfg),
+            "train": asdict(cfg.train),
+            "n_parameters": mlp.n_parameters(result.model),
+            "epochs_run": len(result.history),
+            "best_epoch": result.best_epoch,
+            "val": val,
+        },
+        out / "summary.json",
+    )
+    runs = cfg.root / "results" / "runs"
+    (runs / "tuned").mkdir(parents=True, exist_ok=True)
+    torch.save(result.model.state_dict(), runs / "tuned" / "model.pt")
+    _save_predictions(result.model, parts, x, runs / "tuned" / "predictions.csv")
+
+    expert = pd.read_csv(runs / "expert" / "predictions.csv")
+    table = pd.read_csv(cfg.data.processed_path)
+    features = list(cfg.data.features)
+    events = {
+        name: hybrid.join_predictions(
+            pd.read_csv(runs / name / "predictions.csv"), expert, table, features
+        )
+        for name in ("baseline", "tuned")
+    }
+    scored = {}
+    for k in ("val", "test"):
+        decisions = _five_rows(events, k)
+        y_k = decisions.pop("y")
+        scored[k] = {
+            "rows": {s: metrics.review_scores(y_k, d) for s, d in decisions.items()},
+            "outcomes": {s: metrics.outcome_counts(y_k, d) for s, d in decisions.items()},
+        }
+    final = cfg.root / "results" / "final"
+    _write_json(scored, final / "summary.json")
+    for k in ("val", "test"):
+        (final / f"table_{k}.md").write_text(
+            tables.markdown(tables.results_table(scored[k]["rows"]))
+        )
+    _save_figure(
+        plots.outcome_bars(scored["test"]["outcomes"]),
+        cfg.root / "results" / "figures" / "outcomes_test",
+    )
+    (runs / "tuned_hybrid").mkdir(parents=True, exist_ok=True)
+    events["tuned"].to_csv(runs / "tuned_hybrid" / "predictions.csv", index=False)
+    print((final / "table_test.md").read_text())
+
+
 STAGES = {
     "data": run_data,
     "eda": run_eda,
     "baseline": run_baseline,
     "expert": run_expert,
     "hybrid": run_hybrid,
+    "tune": run_tune,
+    "final": run_final,
 }
 
 
