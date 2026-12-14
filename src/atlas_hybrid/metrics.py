@@ -1,4 +1,4 @@
-"""Scores for probability outputs. The five-system table (decided / review) comes in C4."""
+"""Scores for probability outputs and for systems that may leave events undecided."""
 
 from __future__ import annotations
 
@@ -29,4 +29,23 @@ def decided_scores(y: np.ndarray, decision: np.ndarray, uncertain: int = -1) -> 
         "accuracy_on_decided": round(float((decision[decided] == y[decided]).mean()), 4)
         if n
         else None,
+    }
+
+
+def review_scores(y: np.ndarray, decision: np.ndarray, uncertain: int = -1) -> dict:
+    """One row of the results table: `decided_scores` plus what the undecided events cost.
+
+    Recall* counts only accepted true positives, so a positive sent to review is not
+    found: accepted true positives / all actual positives.
+    """
+    undecided = decision == uncertain
+    positive = y == 1
+    n_pos = int(positive.sum())
+    accepted_tp = int((positive & (decision == 1)).sum())
+    return {
+        **decided_scores(y, decision, uncertain),
+        "recall_star": round(accepted_tp / n_pos, 4) if n_pos else None,
+        "reviews": int(undecided.sum()),
+        "reviewed_positives": int((positive & undecided).sum()),
+        "positives_labelled_negative": int((positive & (decision == 0)).sum()),
     }
