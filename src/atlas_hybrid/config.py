@@ -1,0 +1,63 @@
+"""Typed, read-only view of `configs/*.toml`."""
+
+from __future__ import annotations
+
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+
+DEFAULT_CONFIG = Path(__file__).resolve().parents[2] / "configs" / "default.toml"
+
+
+@dataclass(frozen=True)
+class DataConfig:
+    url: str
+    adler32: str
+    raw_path: Path
+    processed_path: Path
+    partition: str
+    n_events: int
+    features: tuple[str, ...]
+    excluded: tuple[str, ...]
+    missing_value: float
+
+
+@dataclass(frozen=True)
+class SplitConfig:
+    train: float
+    val: float
+    test: float
+
+    def __post_init__(self) -> None:
+        if abs(self.train + self.val + self.test - 1.0) > 1e-9:
+            raise ValueError("split fractions must sum to 1")
+
+
+@dataclass(frozen=True)
+class Config:
+    seed: int
+    root: Path
+    data: DataConfig
+    split: SplitConfig
+
+
+def load_config(path: Path = DEFAULT_CONFIG) -> Config:
+    """Read a TOML config. Relative paths in it resolve against the repo root."""
+    raw = tomllib.loads(path.read_text())
+    root = path.resolve().parents[1]
+    d = raw["data"]
+    data = DataConfig(
+        url=d["url"],
+        adler32=d["adler32"],
+        raw_path=root / d["raw_path"],
+        processed_path=root / d["processed_path"],
+        partition=d["partition"],
+        n_events=d["n_events"],
+        features=tuple(d["features"]),
+        excluded=tuple(d["excluded"]),
+        missing_value=d["missing_value"],
+    )
+    overlap = set(data.features) & set(data.excluded)
+    if overlap:
+        raise ValueError(f"excluded columns used as features: {sorted(overlap)}")
+    return Config(seed=raw["seed"], root=root, data=data, split=SplitConfig(**raw["split"]))

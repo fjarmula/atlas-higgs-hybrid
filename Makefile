@@ -16,3 +16,11 @@ test:
 	uv run pytest
 
 check: lint test
+
+# Pipeline stages. Each reads configs/default.toml and writes to data/ and results/.
+.PHONY: data eda
+data:
+	uv run atlas data
+
+eda:
+	uv run atlas eda

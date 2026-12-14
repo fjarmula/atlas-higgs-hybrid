@@ -70,4 +70,6 @@ no "not only X but also Y", no rule-of-three padding. The paper goes through the
 Append a dated one-line rule here whenever the user corrects the work, so the mistake
 does not repeat. Remove a lesson once it is enforced by a test or a rule above.
 
-<!-- none yet -->
+- 2026-12-14: Items the brief marks as examples ("for example", lab code, "one manageable
+  grid") are defaults to argue for or against, not requirements. Record the choice in
+  `docs/DECISIONS.md` with a reason.

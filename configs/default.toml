@@ -1,0 +1,24 @@
+# Single source of every setting that affects a number in results/.
+# Sections are added in the stage that first needs them.
+
+seed = 42
+
+[data]
+url = "https://opendata.cern.ch/record/328/files/atlas-higgs-challenge-2014-v2.csv.gz"
+# Checksum published by the CERN Open Data API for record 328.
+adler32 = "e4717bbe"
+raw_path = "data/raw/atlas-higgs-challenge-2014-v2.csv.gz"
+processed_path = "data/processed/events.csv"
+# Training partition of the challenge ("t"); the brief allows up to 20,000 events.
+partition = "t"
+n_events = 20000
+# Brief: tau and lepton transverse momenta, missing transverse energy, visible mass (GeV).
+features = ["PRI_tau_pt", "PRI_lep_pt", "PRI_met", "DER_mass_vis"]
+# Identifiers, weights and scoring fields: never model inputs.
+excluded = ["EventId", "Weight", "KaggleWeight", "KaggleSet", "Label"]
+missing_value = -999.0
+
+[split]
+train = 0.6
+val = 0.2
+test = 0.2

@@ -1,0 +1,48 @@
+{
+  "source": "https://opendata.cern.ch/record/328/files/atlas-higgs-challenge-2014-v2.csv.gz",
+  "adler32": "e4717bbe",
+  "row": "one simulated collision event from the challenge training partition",
+  "positive_class": "signal (Label == 's'), H -> tau tau",
+  "partition": "t",
+  "seed": 42,
+  "features": {
+    "PRI_tau_pt": "GeV",
+    "PRI_lep_pt": "GeV",
+    "PRI_met": "GeV",
+    "DER_mass_vis": "GeV"
+  },
+  "excluded_columns": [
+    "EventId",
+    "Weight",
+    "KaggleWeight",
+    "KaggleSet",
+    "Label"
+  ],
+  "missing_value": -999.0,
+  "missing_counts": {
+    "PRI_tau_pt": 0,
+    "PRI_lep_pt": 0,
+    "PRI_met": 0,
+    "DER_mass_vis": 0
+  },
+  "splits": {
+    "train": {
+      "n": 12000,
+      "signal": 4111,
+      "background": 7889,
+      "signal_fraction": 0.3426
+    },
+    "val": {
+      "n": 4000,
+      "signal": 1371,
+      "background": 2629,
+      "signal_fraction": 0.3427
+    },
+    "test": {
+      "n": 4000,
+      "signal": 1371,
+      "background": 2629,
+      "signal_fraction": 0.3427
+    }
+  }
+}
