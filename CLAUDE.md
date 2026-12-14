@@ -28,6 +28,7 @@ Never use `pip` or edit `uv.lock` by hand.
 - Excluded from every input: `EventId`, `Weight`, `KaggleWeight`, `KaggleSet`, `Label`.
 - `-999.0` is missing, never a value.
 - All randomness goes through the seed in the config. Same seed, same numbers.
+- Files tracked under `results/` are byte-identical on rerun: no timestamps, no timings.
 - Metrics are unweighted. Never claim discovery significance.
 
 ## Code conventions
