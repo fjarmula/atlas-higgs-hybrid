@@ -4,18 +4,21 @@ Living handoff note. Update it at every checkpoint; keep it short. History lives
 
 ## Now
 
-- **Stage:** C6b merged via PR #10. Next: C6c feature attribution.
-- **Branch:** `main`.
+- **Stage:** C6c feature attribution (E8, E9), submitted for review.
+- **Branch:** `feat/c6c-features`.
+- Answer (FINDINGS C6c summary): the 4 inputs carry no direction; pT(H), transverse
+  mass, MET centrality, MMC each add about +0.03 macro-F1; 5 columns recover 87%.
 
 ## Next
 
-C6c feature attribution (E8, E9). Then C7 notebook (port
+User review of C6c (F25 to F27, D40, D41); then PR and `pr-reviewer`. Then C7 notebook (port
 probes A and B to a stage if the paper cites them, D39), C8 paper (figures and claims in
 FINDINGS "C6 summary" and F24).
 
 ## Open questions for the user
 
-None.
+- `make reproduce` took 36.6 min wall on this run (E8 4.3 min, E9 0.25 min when run
+  alone), past the 20-min budget. Keep, or cut E8 seeds (5 to 3) and forward steps?
 
 ## Log
 
@@ -43,3 +46,4 @@ None.
 | 2026-12-14 | C6 | Merged via PR #9 |
 | 2026-12-14 | C6b | Submitted for review (F22 to F24, D39) |
 | 2026-12-14 | C6b | Merged via PR #10 |
+| 2026-12-14 | C6c | Submitted for review (F25 to F27, D40, D41) |
