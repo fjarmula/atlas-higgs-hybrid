@@ -120,3 +120,55 @@ Reweighting would shift the probabilities the hybrid's 0.20 / 0.80 band relies o
 Median imputation + z-score in ~20 lines, stored as plain numbers. The fitted values go
 into `results/baseline/summary.json`, so the report can quote them. With four complete
 features imputation does nothing today; it guards the 30-feature study in C6.
+
+## D19. Expert facts use `DER_mass_vis` and `PRI_tau_pt` only
+Alternatives: also `PRI_met` and `PRI_lep_pt`.
+Why: in the training split (12,000 events, signal fraction 0.343) the signal fraction per
+decile ranges from 0.067 to 0.575 for visible mass and from 0.145 to 0.545 for tau pT.
+For lepton pT it stays between 0.304 and 0.393, so no interval supports either class
+better than the base rate. Missing ET is U-shaped (0.242 to 0.495) and no decile passes
+0.5, so it gives no firm signal fact and only a weak background fact. Both are left to
+the MLP.
+
+## D20. Facts are intervals at training quantiles; middle intervals assert nothing
+Each feature is cut at fixed quantiles of the training split. An interval either asserts
+one named fact or none. The quantile levels are frozen in `configs/default.toml`; the GeV
+values are recomputed from train on each run, which is deterministic, and written to
+`results/expert/summary.json`.
+- `PRI_tau_pt`: LOW below q0.30 (25.8 GeV), HIGH from q0.70 (41.2 GeV), nothing between.
+  The signal fraction rises monotonically with tau pT, so the outer 30% on each side are
+  the regions with a clear majority (support table: purity 0.835 and 0.529).
+- `DER_mass_vis`: LOW below q0.20 (56.0), no fact to q0.60 (79.9), WINDOW to q0.90
+  (117.5), HIGH above. Deviation from plain LOW / HIGH: the signal fraction is not
+  monotone in visible mass (decile fractions 0.107, rising to 0.575 at 87 to 97 GeV, then
+  0.067 above 117.5 GeV), as expected for a resonance whose visible mass sits below
+  125 GeV because neutrinos escape. Two levels cannot name a peak, so the mass gets a
+  third named level, WINDOW. The edges are where the decile signal fraction first passes
+  0.5 (q0.60) and where it collapses (q0.90); q0.20 is where it falls below 0.22.
+Alternatives: physics constants (for example a 100 to 150 GeV window); a distance
+|m - m0| with LOW / HIGH levels. Quantiles were preferred because the brief asks for
+training-derived cuts, and a derived distance would hide the GeV value behind a fact.
+Cut values are rounded to 0.1 GeV, so the conditions printed in the support table are
+exactly those the engine applies; that is far below detector resolution.
+
+## D21. Rule base R1 to R4; conflicts cannot occur with these rules
+R1 WINDOW mass and HIGH tau gives 1; R2 HIGH mass, R3 LOW mass, R4 LOW tau give 0.
+Training support is in `results/expert/support.md` (R1 purity 0.723 on 1,637 events;
+R2 0.933, R3 0.837, R4 0.835). A second signal rule was considered for HIGH tau with mass
+in the no-fact interval; its training purity is 0.521, too close to chance to call firm.
+R1 needs facts that exclude R2, R3 and R4, so no event can get support for both classes.
+The engine still implements the conflict rule (both classes supported gives uncertain),
+and the tests cover it, so a later rule base cannot silently drop it.
+Validation was used only as a check (coverage 0.598, accuracy on decided 0.813, against
+0.609 and 0.814 on train). It changed no rule.
+
+## D22. Expert outputs: uncertain coded -1, test outputs stored unscored
+Decisions are 1, 0, or -1 for uncertain, in one integer column so later stages can compare
+arrays. Per-event traces (values, facts, fired rules, status, decision) for validation
+and test go to the git-ignored `results/runs/expert/predictions.csv` for C4. No metric is
+computed on the test split in C3.
+
+## D23. Markdown tables written by a 10-line helper
+Alternative: `pandas.DataFrame.to_markdown`, which needs the `tabulate` package.
+Why: one helper avoids a dependency for a formatting task, and C4 reuses it for the
+results table.
