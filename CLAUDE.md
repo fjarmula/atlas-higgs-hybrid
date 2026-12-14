@@ -56,6 +56,10 @@ Never use `pip` or edit `uv.lock` by hand.
 ## Working style
 
 - Work in small batches. Stop at each checkpoint (see `.claude/skills/checkpoint`).
+- Run each stage (C0–C8) or task in its own new Claude Code session, started from the
+  coordinating session. The stage session reads `SESSION.md` and `CLAUDE.md` first, stops
+  at the checkpoint and reports back; the coordinator relays it, opens the PR after the
+  user approves, and runs `pr-reviewer`.
 - Delegate by model: Sonnet for tests, plotting, notebook wiring; Haiku for mechanical
   edits and surveys. Review every delegated diff before committing it.
 - When a choice is not dictated by the brief, record it in `docs/DECISIONS.md`.

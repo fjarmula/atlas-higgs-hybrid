@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from atlas_hybrid.mlp import MLPConfig, TrainConfig
+from atlas_hybrid.rules import ExpertConfig, FactSpec, Rule
 
 DEFAULT_CONFIG = Path(__file__).resolve().parents[2] / "configs" / "default.toml"
 
@@ -43,6 +44,7 @@ class Config:
     split: SplitConfig
     train: TrainConfig
     baseline: MLPConfig
+    expert: ExpertConfig
 
 
 def load_config(path: Path = DEFAULT_CONFIG) -> Config:
@@ -66,6 +68,15 @@ def load_config(path: Path = DEFAULT_CONFIG) -> Config:
         raise ValueError(f"excluded columns used as features: {sorted(overlap)}")
     base = dict(raw["mlp"]["baseline"])
     base["hidden"] = tuple(base["hidden"])
+    expert = ExpertConfig(
+        facts=tuple(
+            FactSpec(f["feature"], tuple(f["quantiles"]), tuple(lv or None for lv in f["levels"]))
+            for f in raw["expert"]["facts"]
+        ),
+        rules=tuple(
+            Rule(r["id"], tuple(r["if"]), r["then"], r["reason"]) for r in raw["expert"]["rules"]
+        ),
+    )
     return Config(
         seed=raw["seed"],
         root=root,
@@ -73,4 +84,5 @@ def load_config(path: Path = DEFAULT_CONFIG) -> Config:
         split=SplitConfig(**raw["split"]),
         train=TrainConfig(**raw["train"]),
         baseline=MLPConfig(**base),
+        expert=expert,
     )

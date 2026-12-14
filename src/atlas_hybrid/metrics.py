@@ -16,3 +16,17 @@ def probability_scores(y: np.ndarray, p: np.ndarray, threshold: float = THRESHOL
         "accuracy": float(accuracy_score(y, pred)),
         "roc_auc": float(roc_auc_score(y, p)),
     }
+
+
+def decided_scores(y: np.ndarray, decision: np.ndarray, uncertain: int = -1) -> dict:
+    """Coverage and accuracy on the events a system decides; `uncertain` marks the rest."""
+    decided = decision != uncertain
+    n = int(decided.sum())
+    return {
+        "n": len(y),
+        "decided": n,
+        "coverage": round(n / len(y), 4),
+        "accuracy_on_decided": round(float((decision[decided] == y[decided]).mean()), 4)
+        if n
+        else None,
+    }
