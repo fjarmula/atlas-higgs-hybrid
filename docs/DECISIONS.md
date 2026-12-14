@@ -92,3 +92,26 @@ encodings for the categorical part. Optuna's seeded samplers make trials reprodu
 log every trial. The random-search control tells whether the model-based sampler earned
 its extra complexity on this problem; "it did not" is a valid result.
 Optuna is added as a dependency in C5, the stage that first uses it.
+
+## D15. Sigmoid + BCE implemented as logits + `BCEWithLogitsLoss`
+Same model and loss as the brief's "sigmoid output, binary cross-entropy". Folding the
+sigmoid into the loss avoids `log(0)` when outputs saturate. `predict_proba` applies the
+sigmoid, so every stored probability is a true p in [0, 1].
+
+## D16. Early stopping on validation loss, patience 20, cap 300 epochs, best weights kept
+Alternatives: stop on validation macro-F1; fixed epoch count (the labs used 200).
+Why: loss is smooth and threshold-free, F1 jumps with single events near 0.5. Keeping the
+best-epoch weights makes the stopping rule part of the model, not a training accident.
+The same rule applies to every tuning trial (brief: "same early-stopping rule").
+Both loss curves are recomputed on the full split in eval mode after each epoch, so
+train and validation losses are measured the same way.
+
+## D17. No class balancing
+The training signal fraction is 0.343: imbalanced, but not rare. The brief fixes the
+decision threshold at 0.50 and scores with macro-F1, which already weighs both classes.
+Reweighting would shift the probabilities the hybrid's 0.20 / 0.80 band relies on.
+
+## D18. Own `Scaler` instead of a sklearn pipeline
+Median imputation + z-score in ~20 lines, stored as plain numbers. The fitted values go
+into `results/baseline/summary.json`, so the report can quote them. With four complete
+features imputation does nothing today; it guards the 30-feature study in C6.
