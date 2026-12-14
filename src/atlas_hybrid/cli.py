@@ -14,7 +14,7 @@ import torch
 
 from atlas_hybrid import data, hybrid, metrics, mlp, plots, rules, study, tables, tuning
 from atlas_hybrid.config import DEFAULT_CONFIG, Config, load_config
-from atlas_hybrid.experiments import REGISTRY
+from atlas_hybrid.experiments.registry import REGISTRY
 from atlas_hybrid.experiments.common import ExperimentInputs
 from atlas_hybrid.features import Scaler, scale_splits
 
