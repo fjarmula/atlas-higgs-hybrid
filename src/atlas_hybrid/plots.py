@@ -87,3 +87,17 @@ def signal_fraction_map(train: pd.DataFrame, x: str, y: str, bins: int = 10) -> 
     )
     _style(ax)
     return fig
+
+
+def loss_curves(history: pd.DataFrame, best_epoch: int) -> Figure:
+    """Train and validation loss per epoch, with the epoch whose weights were kept."""
+    fig = Figure(figsize=(6, 4), layout="constrained")
+    ax = fig.subplots()
+    ax.plot(history["epoch"], history["train_loss"], color=INK, lw=1.5, label="train")
+    ax.plot(history["epoch"], history["val_loss"], color=SIGNAL_COLOR, lw=1.5, label="validation")
+    ax.axvline(best_epoch, color=INK, ls="--", lw=1.0, label=f"best (epoch {best_epoch})")
+    ax.set_xlabel("epoch")
+    ax.set_ylabel("binary cross-entropy")
+    ax.legend(frameon=False)
+    _style(ax)
+    return fig

@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from atlas_hybrid.config import Config, DataConfig, SplitConfig
+from atlas_hybrid.mlp import MLPConfig, TrainConfig
 
 FEATURES = ("PRI_tau_pt", "PRI_lep_pt", "PRI_met", "DER_mass_vis")
 EXCLUDED = ("EventId", "Weight", "KaggleWeight", "KaggleSet", "Label")
@@ -34,7 +35,14 @@ def make_config(n_events=100, seed=7):
         excluded=EXCLUDED,
         missing_value=-999.0,
     )
-    return Config(seed=seed, root=Path("/nonexistent"), data=data, split=SplitConfig(0.6, 0.2, 0.2))
+    return Config(
+        seed=seed,
+        root=Path("/nonexistent"),
+        data=data,
+        split=SplitConfig(0.6, 0.2, 0.2),
+        train=TrainConfig(max_epochs=5, patience=2),
+        baseline=MLPConfig(hidden=(8,)),
+    )
 
 
 @pytest.fixture

@@ -4,14 +4,14 @@ Living handoff note. Update it at every checkpoint; keep it short. History lives
 
 ## Now
 
-- **Stage:** C1 (data table), awaiting user review.
-- **Branch:** `feat/c1-data`, pushed; merge into `main` by pull request after review.
-- Reproduce: `make data && make eda` (downloads 65.6 MB once, checksum-verified).
+- **Stage:** C2 (baseline MLP), awaiting user review.
+- **Branch:** `feat/c2-mlp`; C1 is merged into `main` (PR #1).
+- Reproduce: `make data && make eda && make baseline`.
 
 ## Next
 
-C2, baseline MLP: configurable PyTorch MLP; baseline 2 x 32 ReLU, Adam lr 1e-3,
-batch 64, early stopping on validation loss, loss logged per epoch (D13).
+C3, expert system: facts from training quantiles in GeV, rules on visible mass and tau pT,
+rule support table, inference engine with fired-rule traces.
 C5 tuning uses TPE with a random-search control, not grid (D14).
 
 Notes for C3 (from the training-split EDA, `results/figures/eda_*`):
@@ -32,3 +32,5 @@ None.
 |---|---|---|
 | 2026-12-14 | C0 | Approved; merged to `main`, remote attached |
 | 2026-12-14 | C1 | Review: user replaced lab MLP and grid search (D13, D14) |
+| 2026-12-14 | C1 | Merged via PR #1 after reviewer-agent fix (PDF timestamps) |
+| 2026-12-14 | C2 | Submitted for review |

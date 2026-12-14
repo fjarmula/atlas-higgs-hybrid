@@ -22,3 +22,18 @@ missing_value = -999.0
 train = 0.6
 val = 0.2
 test = 0.2
+
+# Shared by every MLP run (baseline, tuning trials, studies) so they stay comparable.
+[train]
+max_epochs = 300
+# Stop when validation loss has not improved for this many epochs; keep the best epoch.
+patience = 20
+
+# Fixed before any validation score was seen (D13). Never tuned in place.
+[mlp.baseline]
+hidden = [32, 32]
+activation = "relu"
+dropout = 0.0
+lr = 1e-3
+batch_size = 64
+weight_decay = 0.0

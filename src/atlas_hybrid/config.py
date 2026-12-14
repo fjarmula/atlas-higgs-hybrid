@@ -6,6 +6,8 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+from atlas_hybrid.mlp import MLPConfig, TrainConfig
+
 DEFAULT_CONFIG = Path(__file__).resolve().parents[2] / "configs" / "default.toml"
 
 
@@ -39,6 +41,8 @@ class Config:
     root: Path
     data: DataConfig
     split: SplitConfig
+    train: TrainConfig
+    baseline: MLPConfig
 
 
 def load_config(path: Path = DEFAULT_CONFIG) -> Config:
@@ -60,4 +64,13 @@ def load_config(path: Path = DEFAULT_CONFIG) -> Config:
     overlap = set(data.features) & set(data.excluded)
     if overlap:
         raise ValueError(f"excluded columns used as features: {sorted(overlap)}")
-    return Config(seed=raw["seed"], root=root, data=data, split=SplitConfig(**raw["split"]))
+    base = dict(raw["mlp"]["baseline"])
+    base["hidden"] = tuple(base["hidden"])
+    return Config(
+        seed=raw["seed"],
+        root=root,
+        data=data,
+        split=SplitConfig(**raw["split"]),
+        train=TrainConfig(**raw["train"]),
+        baseline=MLPConfig(**base),
+    )
