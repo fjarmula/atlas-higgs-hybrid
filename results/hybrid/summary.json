@@ -1,0 +1,87 @@
+{
+  "thresholds": {
+    "mlp": 0.5,
+    "low": 0.2,
+    "high": 0.8
+  },
+  "val": {
+    "rows": {
+      "Baseline MLP": {
+        "n": 4000,
+        "decided": 4000,
+        "coverage": 1.0,
+        "accuracy_on_decided": 0.771,
+        "recall_star": 0.593,
+        "reviews": 0,
+        "reviewed_positives": 0,
+        "positives_labelled_negative": 558
+      },
+      "Expert": {
+        "n": 4000,
+        "decided": 2391,
+        "coverage": 0.5978,
+        "accuracy_on_decided": 0.813,
+        "recall_star": 0.2954,
+        "reviews": 1609,
+        "reviewed_positives": 671,
+        "positives_labelled_negative": 295
+      },
+      "Baseline hybrid": {
+        "n": 4000,
+        "decided": 2552,
+        "coverage": 0.638,
+        "accuracy_on_decided": 0.8534,
+        "recall_star": 0.3326,
+        "reviews": 1448,
+        "reviewed_positives": 646,
+        "positives_labelled_negative": 269
+      }
+    },
+    "hybrid_reasons": {
+      "agree": 2219,
+      "disagree": 172,
+      "uncertain_confident": 333,
+      "uncertain_band": 1276
+    }
+  },
+  "test": {
+    "rows": {
+      "Baseline MLP": {
+        "n": 4000,
+        "decided": 4000,
+        "coverage": 1.0,
+        "accuracy_on_decided": 0.7802,
+        "recall_star": 0.6054,
+        "reviews": 0,
+        "reviewed_positives": 0,
+        "positives_labelled_negative": 541
+      },
+      "Expert": {
+        "n": 4000,
+        "decided": 2435,
+        "coverage": 0.6088,
+        "accuracy_on_decided": 0.8136,
+        "recall_star": 0.2918,
+        "reviews": 1565,
+        "reviewed_positives": 686,
+        "positives_labelled_negative": 285
+      },
+      "Baseline hybrid": {
+        "n": 4000,
+        "decided": 2578,
+        "coverage": 0.6445,
+        "accuracy_on_decided": 0.8569,
+        "recall_star": 0.3392,
+        "reviews": 1422,
+        "reviewed_positives": 657,
+        "positives_labelled_negative": 249
+      }
+    },
+    "hybrid_reasons": {
+      "agree": 2238,
+      "disagree": 197,
+      "uncertain_confident": 340,
+      "uncertain_band": 1225
+    }
+  }
+}
