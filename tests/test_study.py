@@ -96,3 +96,20 @@ def test_knn_selects_k_from_train_only():
     y = (x[:, 0] > 0).astype(int)
     p, info = study.knn_proba(x, y, x[:10], (5, 15), 3, seed=0)
     assert info["selected_k"] in (5, 15) and len(p) == 10
+
+
+def test_run_probe_refuses_the_test_split():
+    frame = _cells_frame(n=20)
+    with pytest.raises(ValueError, match="train and validation"):
+        study.run_probe(
+            {"train": frame, "val": frame, "test": frame},
+            frame,
+            tuning_summary={},
+            expert=None,
+            features=("a",),
+            label="label",
+            study=study.StudyConfig(),
+            baseline=None,
+            train_cfg=None,
+            seed=0,
+        )

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -17,8 +18,8 @@ from sklearn.metrics import f1_score, log_loss, roc_auc_score
 from sklearn.model_selection import StratifiedKFold, cross_val_predict, train_test_split
 from sklearn.neighbors import KNeighborsClassifier
 
-from atlas_hybrid import metrics, mlp
-from atlas_hybrid.features import Scaler
+from atlas_hybrid import metrics, mlp, rules, tuning
+from atlas_hybrid.features import scale_splits
 
 ID = "EventId"
 SPLIT = "split"
@@ -38,7 +39,7 @@ class StudyConfig:
     n_bootstrap: int = 1000
 
 
-def rounded(obj):
+def rounded(obj: Any) -> Any:
     """Round every float in a nested structure, so reruns write identical bytes."""
     if isinstance(obj, dict):
         return {k: rounded(v) for k, v in obj.items()}
@@ -311,7 +312,7 @@ def join_full_features(
 # Markdown ---------------------------------------------------------------------------
 
 
-def _f(v, digits: int = DECIMALS) -> str:
+def _f(v: float | None, digits: int = DECIMALS) -> str:
     return "" if v is None else f"{v:.{digits}f}"
 
 
@@ -398,7 +399,7 @@ def build_probes(
     """Run P1 to P6. `parts` holds train and validation only; `full` is the P6 frame."""
     tr, va = parts["train"], parts["val"]
     y = {"train": tr[label].to_numpy(), "val": va[label].to_numpy()}
-    x = scaler_inputs(tr, {"train": tr, "val": va}, features)
+    _, x = scale_splits({"train": tr, "val": va}, features)
     raw_tr, raw_va = tr[list(features)], va[list(features)]
 
     # P1
@@ -466,7 +467,7 @@ def build_probes(
     # P6
     ftr = full[full[SPLIT] == "train"].reset_index(drop=True)
     fva = full[full[SPLIT] == "val"].reset_index(drop=True)
-    xf = scaler_inputs(ftr, {"train": ftr, "val": fva}, tuple(full_cols))
+    _, xf = scale_splits({"train": ftr, "val": fva}, tuple(full_cols))
     yf = {"train": ftr[label].to_numpy(), "val": fva[label].to_numpy()}
     p_full_hgb = hgb_proba(ftr[full_cols], yf["train"], fva[full_cols], seed)
     r_full = mlp.train_mlp(
@@ -493,9 +494,38 @@ def build_probes(
     )
 
 
-def scaler_inputs(
-    train: pd.DataFrame, frames: dict[str, pd.DataFrame], features: tuple[str, ...]
-) -> dict[str, np.ndarray]:
-    """Scaled inputs for every frame, with statistics from train."""
-    scaler = Scaler.fit(train, features)
-    return {k: scaler.transform(v) for k, v in frames.items()}
+def run_probe(
+    parts: dict[str, pd.DataFrame],
+    raw: pd.DataFrame,
+    *,
+    tuning_summary: dict,
+    expert: rules.ExpertConfig,
+    features: tuple[str, ...],
+    label: str,
+    study: StudyConfig,
+    baseline: mlp.MLPConfig,
+    train_cfg: mlp.TrainConfig,
+    seed: int,
+) -> dict:
+    """P1 to P6 from the processed train/val events, the raw file and the C5 tuning pick."""
+    if set(parts) != {"train", "val"}:
+        raise ValueError("the probe takes the train and validation splits only")
+    tuned = tuning.row_config(
+        pd.Series(tuning_summary["best"][tuning_summary["selected_by"]]), baseline.activation
+    )
+    events = pd.concat(parts.values(), ignore_index=True)
+    full, full_cols = join_full_features(events, raw, label, SPLIT)
+    expert_val = rules.ExpertSystem.fit(parts["train"], expert).infer(parts["val"])
+    return build_probes(
+        parts,
+        full,
+        full_cols,
+        features=features,
+        label=label,
+        study=study,
+        baseline=baseline,
+        tuned=tuned,
+        train_cfg=train_cfg,
+        seed=seed,
+        expert_decision=expert_val.decision,
+    )

@@ -35,3 +35,11 @@ class Scaler:
 
     def to_dict(self) -> dict:
         return asdict(self)
+
+
+def scale_splits(
+    frames: dict[str, pd.DataFrame], features: tuple[str, ...]
+) -> tuple[Scaler, dict[str, np.ndarray]]:
+    """Fit the scaler on `frames["train"]` and scale every frame with it."""
+    scaler = Scaler.fit(frames["train"], features)
+    return scaler, {k: scaler.transform(v) for k, v in frames.items()}
