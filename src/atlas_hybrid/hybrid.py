@@ -83,7 +83,7 @@ def join_predictions(
     merged = baseline[[*keys, data.LABEL, "p"]].merge(
         trace, on=keys, how="inner", suffixes=("", "_expert"), validate="one_to_one"
     )
-    if not len(merged) == len(baseline) == len(expert):
+    if len(merged) != len(baseline) or len(merged) != len(expert):
         raise ValueError("baseline and expert predictions cover different events")
     if (merged[data.LABEL] != merged[f"{data.LABEL}_expert"]).any():
         raise ValueError("baseline and expert predictions disagree on labels")
