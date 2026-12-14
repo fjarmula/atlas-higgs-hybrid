@@ -1,4 +1,4 @@
-"""Registry of the C5c experiments E1 to E7 (PLAN C5b table). One module per experiment,
+"""Registry of the C5c experiments E1 to E8 (PLAN C5b and C6c). One module per experiment,
 each with `run(inputs) -> dict` and `render(results) -> str`; the cli writes the files."""
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ from atlas_hybrid.experiments import (
     e5_weighting,
     e6_rules,
     e7_full,
+    e8_attribution,
 )
 from atlas_hybrid.experiments.common import ExperimentInputs
 
@@ -38,5 +39,6 @@ REGISTRY: dict[str, Spec] = {
         Spec("e5", e5_weighting.run, e5_weighting.render, scores_test=True),
         Spec("e6", e6_rules.run, e6_rules.render, scores_test=True),
         Spec("e7", e7_full.run, e7_full.render, scores_test=True, needs_full=True),
+        Spec("e8", e8_attribution.run, e8_attribution.render, needs_full=True),
     )
 }

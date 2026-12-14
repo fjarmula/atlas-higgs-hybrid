@@ -1,0 +1,2265 @@
+{
+  "setup": {
+    "features_4": [
+      "PRI_tau_pt",
+      "PRI_lep_pt",
+      "PRI_met",
+      "DER_mass_vis"
+    ],
+    "extras": [
+      "DER_mass_MMC",
+      "DER_mass_transverse_met_lep",
+      "DER_pt_h",
+      "DER_deltaeta_jet_jet",
+      "DER_mass_jet_jet",
+      "DER_prodeta_jet_jet",
+      "DER_deltar_tau_lep",
+      "DER_pt_tot",
+      "DER_sum_pt",
+      "DER_pt_ratio_lep_tau",
+      "DER_met_phi_centrality",
+      "DER_lep_eta_centrality",
+      "PRI_tau_eta",
+      "PRI_tau_phi",
+      "PRI_lep_eta",
+      "PRI_lep_phi",
+      "PRI_met_phi",
+      "PRI_met_sumet",
+      "PRI_jet_num",
+      "PRI_jet_leading_pt",
+      "PRI_jet_leading_eta",
+      "PRI_jet_leading_phi",
+      "PRI_jet_subleading_pt",
+      "PRI_jet_subleading_eta",
+      "PRI_jet_subleading_phi",
+      "PRI_jet_all_pt"
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "forward_seeds": [
+      0,
+      1,
+      2
+    ],
+    "forward_steps": 5,
+    "groups": {
+      "mass": [
+        "DER_mass_MMC",
+        "DER_mass_transverse_met_lep"
+      ],
+      "momentum": [
+        "DER_pt_h",
+        "DER_pt_tot",
+        "DER_sum_pt",
+        "DER_pt_ratio_lep_tau",
+        "PRI_met_sumet"
+      ],
+      "angles": [
+        "DER_deltar_tau_lep",
+        "DER_met_phi_centrality"
+      ],
+      "directions": [
+        "PRI_tau_eta",
+        "PRI_tau_phi",
+        "PRI_lep_eta",
+        "PRI_lep_phi",
+        "PRI_met_phi"
+      ],
+      "jets": [
+        "PRI_jet_num",
+        "PRI_jet_leading_pt",
+        "PRI_jet_leading_eta",
+        "PRI_jet_leading_phi",
+        "PRI_jet_subleading_pt",
+        "PRI_jet_subleading_eta",
+        "PRI_jet_subleading_phi",
+        "PRI_jet_all_pt"
+      ],
+      "vbf": [
+        "DER_deltaeta_jet_jet",
+        "DER_mass_jet_jet",
+        "DER_prodeta_jet_jet",
+        "DER_lep_eta_centrality"
+      ]
+    },
+    "missing": "NaN -> train median (Scaler), no indicator; as E7",
+    "seed_std_config": 0.0027,
+    "noise_factor": 2.0
+  },
+  "reference": {
+    "4 features": {
+      "macro_f1": {
+        "mean": 0.7378,
+        "std": 0.0033,
+        "min": 0.7331,
+        "max": 0.7422
+      },
+      "accuracy": {
+        "mean": 0.773,
+        "std": 0.0036,
+        "min": 0.7672,
+        "max": 0.777
+      },
+      "roc_auc": {
+        "mean": 0.8359,
+        "std": 0.0006,
+        "min": 0.8348,
+        "max": 0.8364
+      }
+    },
+    "30 features": {
+      "macro_f1": {
+        "mean": 0.8048,
+        "std": 0.0014,
+        "min": 0.8028,
+        "max": 0.8061
+      },
+      "accuracy": {
+        "mean": 0.8265,
+        "std": 0.0017,
+        "min": 0.8243,
+        "max": 0.829
+      },
+      "roc_auc": {
+        "mean": 0.8962,
+        "std": 0.0022,
+        "min": 0.8941,
+        "max": 0.8989
+      }
+    },
+    "30 minus 4": {
+      "macro_f1": {
+        "metric": "macro_f1",
+        "n_seeds": 5,
+        "mean_delta": 0.0671,
+        "std_delta": 0.0045,
+        "ci95": [
+          0.0631,
+          0.071
+        ],
+        "in_seed_std": 24.836,
+        "verdict": "outside noise"
+      },
+      "roc_auc": {
+        "metric": "roc_auc",
+        "n_seeds": 5,
+        "mean_delta": 0.0603,
+        "std_delta": 0.0026,
+        "ci95": [
+          0.0581,
+          0.0626
+        ],
+        "in_seed_std": 22.3496,
+        "verdict": "outside noise"
+      }
+    }
+  },
+  "add_one": {
+    "DER_mass_MMC": {
+      "train_missing": 0.1533,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7664,
+          "std": 0.0023,
+          "min": 0.7636,
+          "max": 0.769
+        },
+        "accuracy": {
+          "mean": 0.7957,
+          "std": 0.0016,
+          "min": 0.7945,
+          "max": 0.798
+        },
+        "roc_auc": {
+          "mean": 0.863,
+          "std": 0.0006,
+          "min": 0.8624,
+          "max": 0.8638
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0286,
+          "std_delta": 0.0046,
+          "ci95": [
+            0.0245,
+            0.0327
+          ],
+          "in_seed_std": 10.59,
+          "verdict": "outside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.0271,
+          "std_delta": 0.0007,
+          "ci95": [
+            0.0265,
+            0.0278
+          ],
+          "in_seed_std": 10.0529,
+          "verdict": "outside noise"
+        }
+      }
+    },
+    "DER_mass_transverse_met_lep": {
+      "train_missing": 0.0,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.769,
+          "std": 0.0029,
+          "min": 0.7657,
+          "max": 0.7728
+        },
+        "accuracy": {
+          "mean": 0.7983,
+          "std": 0.0031,
+          "min": 0.7937,
+          "max": 0.8013
+        },
+        "roc_auc": {
+          "mean": 0.8696,
+          "std": 0.0009,
+          "min": 0.8689,
+          "max": 0.871
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0313,
+          "std_delta": 0.0031,
+          "ci95": [
+            0.0285,
+            0.034
+          ],
+          "in_seed_std": 11.5745,
+          "verdict": "outside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.0338,
+          "std_delta": 0.0015,
+          "ci95": [
+            0.0325,
+            0.0351
+          ],
+          "in_seed_std": 12.505,
+          "verdict": "outside noise"
+        }
+      }
+    },
+    "DER_pt_h": {
+      "train_missing": 0.0,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7727,
+          "std": 0.0034,
+          "min": 0.768,
+          "max": 0.7759
+        },
+        "accuracy": {
+          "mean": 0.8003,
+          "std": 0.0029,
+          "min": 0.7967,
+          "max": 0.8043
+        },
+        "roc_auc": {
+          "mean": 0.8688,
+          "std": 0.0011,
+          "min": 0.8674,
+          "max": 0.8702
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0349,
+          "std_delta": 0.0022,
+          "ci95": [
+            0.033,
+            0.0369
+          ],
+          "in_seed_std": 12.9428,
+          "verdict": "outside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.033,
+          "std_delta": 0.0012,
+          "ci95": [
+            0.0319,
+            0.034
+          ],
+          "in_seed_std": 12.2119,
+          "verdict": "outside noise"
+        }
+      }
+    },
+    "DER_deltaeta_jet_jet": {
+      "train_missing": 0.7067,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7557,
+          "std": 0.0024,
+          "min": 0.7523,
+          "max": 0.7579
+        },
+        "accuracy": {
+          "mean": 0.7886,
+          "std": 0.0017,
+          "min": 0.7867,
+          "max": 0.7907
+        },
+        "roc_auc": {
+          "mean": 0.8502,
+          "std": 0.0008,
+          "min": 0.8495,
+          "max": 0.8514
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0179,
+          "std_delta": 0.0037,
+          "ci95": [
+            0.0147,
+            0.0212
+          ],
+          "in_seed_std": 6.6404,
+          "verdict": "outside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.0143,
+          "std_delta": 0.0011,
+          "ci95": [
+            0.0134,
+            0.0153
+          ],
+          "in_seed_std": 5.3144,
+          "verdict": "outside noise"
+        }
+      }
+    },
+    "DER_mass_jet_jet": {
+      "train_missing": 0.7067,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7521,
+          "std": 0.0034,
+          "min": 0.7481,
+          "max": 0.7575
+        },
+        "accuracy": {
+          "mean": 0.7851,
+          "std": 0.002,
+          "min": 0.7833,
+          "max": 0.7883
+        },
+        "roc_auc": {
+          "mean": 0.8491,
+          "std": 0.001,
+          "min": 0.8475,
+          "max": 0.8502
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0143,
+          "std_delta": 0.0031,
+          "ci95": [
+            0.0115,
+            0.017
+          ],
+          "in_seed_std": 5.2841,
+          "verdict": "outside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.0132,
+          "std_delta": 0.0012,
+          "ci95": [
+            0.0122,
+            0.0143
+          ],
+          "in_seed_std": 4.9072,
+          "verdict": "outside noise"
+        }
+      }
+    },
+    "DER_prodeta_jet_jet": {
+      "train_missing": 0.7067,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7534,
+          "std": 0.0022,
+          "min": 0.7516,
+          "max": 0.7568
+        },
+        "accuracy": {
+          "mean": 0.7847,
+          "std": 0.0012,
+          "min": 0.7833,
+          "max": 0.786
+        },
+        "roc_auc": {
+          "mean": 0.8496,
+          "std": 0.0017,
+          "min": 0.8482,
+          "max": 0.8525
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0156,
+          "std_delta": 0.0051,
+          "ci95": [
+            0.0111,
+            0.0201
+          ],
+          "in_seed_std": 5.7652,
+          "verdict": "outside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.0138,
+          "std_delta": 0.0019,
+          "ci95": [
+            0.0121,
+            0.0154
+          ],
+          "in_seed_std": 5.0983,
+          "verdict": "outside noise"
+        }
+      }
+    },
+    "DER_deltar_tau_lep": {
+      "train_missing": 0.0,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7406,
+          "std": 0.0026,
+          "min": 0.7382,
+          "max": 0.7446
+        },
+        "accuracy": {
+          "mean": 0.7734,
+          "std": 0.0015,
+          "min": 0.7712,
+          "max": 0.7755
+        },
+        "roc_auc": {
+          "mean": 0.8423,
+          "std": 0.001,
+          "min": 0.8416,
+          "max": 0.8435
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0028,
+          "std_delta": 0.0047,
+          "ci95": [
+            -0.0013,
+            0.0069
+          ],
+          "in_seed_std": 1.0347,
+          "verdict": "inside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.0065,
+          "std_delta": 0.0006,
+          "ci95": [
+            0.0059,
+            0.007
+          ],
+          "in_seed_std": 2.4023,
+          "verdict": "outside noise"
+        }
+      }
+    },
+    "DER_pt_tot": {
+      "train_missing": 0.0,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7415,
+          "std": 0.0024,
+          "min": 0.7389,
+          "max": 0.7443
+        },
+        "accuracy": {
+          "mean": 0.7751,
+          "std": 0.0029,
+          "min": 0.7725,
+          "max": 0.7795
+        },
+        "roc_auc": {
+          "mean": 0.8387,
+          "std": 0.0014,
+          "min": 0.8367,
+          "max": 0.8401
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0037,
+          "std_delta": 0.0041,
+          "ci95": [
+            0.0001,
+            0.0073
+          ],
+          "in_seed_std": 1.365,
+          "verdict": "inside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.0028,
+          "std_delta": 0.0016,
+          "ci95": [
+            0.0014,
+            0.0042
+          ],
+          "in_seed_std": 1.0462,
+          "verdict": "inside noise"
+        }
+      }
+    },
+    "DER_sum_pt": {
+      "train_missing": 0.0,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7631,
+          "std": 0.0036,
+          "min": 0.7594,
+          "max": 0.7691
+        },
+        "accuracy": {
+          "mean": 0.7922,
+          "std": 0.0026,
+          "min": 0.789,
+          "max": 0.7963
+        },
+        "roc_auc": {
+          "mean": 0.8639,
+          "std": 0.0008,
+          "min": 0.8626,
+          "max": 0.8646
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0253,
+          "std_delta": 0.003,
+          "ci95": [
+            0.0227,
+            0.028
+          ],
+          "in_seed_std": 9.3855,
+          "verdict": "outside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.028,
+          "std_delta": 0.0011,
+          "ci95": [
+            0.027,
+            0.029
+          ],
+          "in_seed_std": 10.3684,
+          "verdict": "outside noise"
+        }
+      }
+    },
+    "DER_pt_ratio_lep_tau": {
+      "train_missing": 0.0,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7361,
+          "std": 0.0027,
+          "min": 0.7319,
+          "max": 0.7387
+        },
+        "accuracy": {
+          "mean": 0.7719,
+          "std": 0.0015,
+          "min": 0.7702,
+          "max": 0.774
+        },
+        "roc_auc": {
+          "mean": 0.8349,
+          "std": 0.0011,
+          "min": 0.8339,
+          "max": 0.8362
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": -0.0016,
+          "std_delta": 0.0047,
+          "ci95": [
+            -0.0057,
+            0.0025
+          ],
+          "in_seed_std": -0.6094,
+          "verdict": "inside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": -0.0009,
+          "std_delta": 0.0011,
+          "ci95": [
+            -0.0019,
+            0.0
+          ],
+          "in_seed_std": -0.339,
+          "verdict": "inside noise"
+        }
+      }
+    },
+    "DER_met_phi_centrality": {
+      "train_missing": 0.0,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7687,
+          "std": 0.0018,
+          "min": 0.7675,
+          "max": 0.7717
+        },
+        "accuracy": {
+          "mean": 0.7966,
+          "std": 0.0021,
+          "min": 0.795,
+          "max": 0.8003
+        },
+        "roc_auc": {
+          "mean": 0.8625,
+          "std": 0.0017,
+          "min": 0.8603,
+          "max": 0.8651
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0309,
+          "std_delta": 0.002,
+          "ci95": [
+            0.0291,
+            0.0327
+          ],
+          "in_seed_std": 11.4382,
+          "verdict": "outside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.0266,
+          "std_delta": 0.0016,
+          "ci95": [
+            0.0252,
+            0.0281
+          ],
+          "in_seed_std": 9.8701,
+          "verdict": "outside noise"
+        }
+      }
+    },
+    "DER_lep_eta_centrality": {
+      "train_missing": 0.7067,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7544,
+          "std": 0.0027,
+          "min": 0.7512,
+          "max": 0.7573
+        },
+        "accuracy": {
+          "mean": 0.7853,
+          "std": 0.0018,
+          "min": 0.7837,
+          "max": 0.7875
+        },
+        "roc_auc": {
+          "mean": 0.8518,
+          "std": 0.0009,
+          "min": 0.8505,
+          "max": 0.8527
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0167,
+          "std_delta": 0.0049,
+          "ci95": [
+            0.0124,
+            0.021
+          ],
+          "in_seed_std": 6.1705,
+          "verdict": "outside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.016,
+          "std_delta": 0.0012,
+          "ci95": [
+            0.0149,
+            0.017
+          ],
+          "in_seed_std": 5.9105,
+          "verdict": "outside noise"
+        }
+      }
+    },
+    "PRI_tau_eta": {
+      "train_missing": 0.0,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7385,
+          "std": 0.0025,
+          "min": 0.7352,
+          "max": 0.7407
+        },
+        "accuracy": {
+          "mean": 0.7749,
+          "std": 0.002,
+          "min": 0.773,
+          "max": 0.778
+        },
+        "roc_auc": {
+          "mean": 0.836,
+          "std": 0.0007,
+          "min": 0.8354,
+          "max": 0.8371
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0007,
+          "std_delta": 0.0024,
+          "ci95": [
+            -0.0014,
+            0.0028
+          ],
+          "in_seed_std": 0.2588,
+          "verdict": "inside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.0002,
+          "std_delta": 0.0008,
+          "ci95": [
+            -0.0005,
+            0.0009
+          ],
+          "in_seed_std": 0.0706,
+          "verdict": "inside noise"
+        }
+      }
+    },
+    "PRI_tau_phi": {
+      "train_missing": 0.0,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7335,
+          "std": 0.0024,
+          "min": 0.7293,
+          "max": 0.7354
+        },
+        "accuracy": {
+          "mean": 0.7703,
+          "std": 0.0017,
+          "min": 0.7675,
+          "max": 0.772
+        },
+        "roc_auc": {
+          "mean": 0.8348,
+          "std": 0.0006,
+          "min": 0.8344,
+          "max": 0.8356
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": -0.0043,
+          "std_delta": 0.0019,
+          "ci95": [
+            -0.0059,
+            -0.0026
+          ],
+          "in_seed_std": -1.5743,
+          "verdict": "inside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": -0.001,
+          "std_delta": 0.0009,
+          "ci95": [
+            -0.0018,
+            -0.0002
+          ],
+          "in_seed_std": -0.3809,
+          "verdict": "inside noise"
+        }
+      }
+    },
+    "PRI_lep_eta": {
+      "train_missing": 0.0,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7372,
+          "std": 0.0036,
+          "min": 0.7339,
+          "max": 0.7424
+        },
+        "accuracy": {
+          "mean": 0.773,
+          "std": 0.0019,
+          "min": 0.7712,
+          "max": 0.776
+        },
+        "roc_auc": {
+          "mean": 0.8385,
+          "std": 0.0008,
+          "min": 0.8374,
+          "max": 0.8396
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": -0.0006,
+          "std_delta": 0.0024,
+          "ci95": [
+            -0.0027,
+            0.0014
+          ],
+          "in_seed_std": -0.2355,
+          "verdict": "inside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.0027,
+          "std_delta": 0.0003,
+          "ci95": [
+            0.0024,
+            0.0029
+          ],
+          "in_seed_std": 0.9969,
+          "verdict": "inside noise"
+        }
+      }
+    },
+    "PRI_lep_phi": {
+      "train_missing": 0.0,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7368,
+          "std": 0.0024,
+          "min": 0.734,
+          "max": 0.7397
+        },
+        "accuracy": {
+          "mean": 0.7723,
+          "std": 0.0034,
+          "min": 0.7675,
+          "max": 0.7765
+        },
+        "roc_auc": {
+          "mean": 0.8346,
+          "std": 0.0005,
+          "min": 0.834,
+          "max": 0.8351
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": -0.001,
+          "std_delta": 0.002,
+          "ci95": [
+            -0.0027,
+            0.0008
+          ],
+          "in_seed_std": -0.3543,
+          "verdict": "inside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": -0.0013,
+          "std_delta": 0.001,
+          "ci95": [
+            -0.0021,
+            -0.0004
+          ],
+          "in_seed_std": -0.4676,
+          "verdict": "inside noise"
+        }
+      }
+    },
+    "PRI_met_phi": {
+      "train_missing": 0.0,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7339,
+          "std": 0.0016,
+          "min": 0.7315,
+          "max": 0.7357
+        },
+        "accuracy": {
+          "mean": 0.7713,
+          "std": 0.002,
+          "min": 0.7695,
+          "max": 0.774
+        },
+        "roc_auc": {
+          "mean": 0.8344,
+          "std": 0.0005,
+          "min": 0.8338,
+          "max": 0.8352
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": -0.0039,
+          "std_delta": 0.0018,
+          "ci95": [
+            -0.0054,
+            -0.0023
+          ],
+          "in_seed_std": -1.4287,
+          "verdict": "inside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": -0.0015,
+          "std_delta": 0.001,
+          "ci95": [
+            -0.0024,
+            -0.0006
+          ],
+          "in_seed_std": -0.5579,
+          "verdict": "inside noise"
+        }
+      }
+    },
+    "PRI_met_sumet": {
+      "train_missing": 0.0,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7444,
+          "std": 0.0024,
+          "min": 0.7416,
+          "max": 0.747
+        },
+        "accuracy": {
+          "mean": 0.7773,
+          "std": 0.0023,
+          "min": 0.7755,
+          "max": 0.7812
+        },
+        "roc_auc": {
+          "mean": 0.8476,
+          "std": 0.0009,
+          "min": 0.8464,
+          "max": 0.8486
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0066,
+          "std_delta": 0.0024,
+          "ci95": [
+            0.0045,
+            0.0087
+          ],
+          "in_seed_std": 2.4582,
+          "verdict": "outside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.0117,
+          "std_delta": 0.0007,
+          "ci95": [
+            0.0111,
+            0.0123
+          ],
+          "in_seed_std": 4.3409,
+          "verdict": "outside noise"
+        }
+      }
+    },
+    "PRI_jet_num": {
+      "train_missing": 0.0,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7583,
+          "std": 0.0014,
+          "min": 0.756,
+          "max": 0.7596
+        },
+        "accuracy": {
+          "mean": 0.7869,
+          "std": 0.0015,
+          "min": 0.785,
+          "max": 0.7887
+        },
+        "roc_auc": {
+          "mean": 0.8582,
+          "std": 0.0009,
+          "min": 0.8567,
+          "max": 0.8589
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0205,
+          "std_delta": 0.0035,
+          "ci95": [
+            0.0175,
+            0.0236
+          ],
+          "in_seed_std": 7.6083,
+          "verdict": "outside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.0223,
+          "std_delta": 0.0005,
+          "ci95": [
+            0.0219,
+            0.0228
+          ],
+          "in_seed_std": 8.2742,
+          "verdict": "outside noise"
+        }
+      }
+    },
+    "PRI_jet_leading_pt": {
+      "train_missing": 0.4027,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7509,
+          "std": 0.0025,
+          "min": 0.7469,
+          "max": 0.7532
+        },
+        "accuracy": {
+          "mean": 0.7829,
+          "std": 0.0023,
+          "min": 0.7798,
+          "max": 0.785
+        },
+        "roc_auc": {
+          "mean": 0.8504,
+          "std": 0.0021,
+          "min": 0.8484,
+          "max": 0.8527
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0131,
+          "std_delta": 0.0025,
+          "ci95": [
+            0.0109,
+            0.0153
+          ],
+          "in_seed_std": 4.8536,
+          "verdict": "outside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.0145,
+          "std_delta": 0.0024,
+          "ci95": [
+            0.0124,
+            0.0166
+          ],
+          "in_seed_std": 5.3698,
+          "verdict": "outside noise"
+        }
+      }
+    },
+    "PRI_jet_leading_eta": {
+      "train_missing": 0.4027,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7547,
+          "std": 0.0037,
+          "min": 0.7498,
+          "max": 0.7584
+        },
+        "accuracy": {
+          "mean": 0.7857,
+          "std": 0.0028,
+          "min": 0.7827,
+          "max": 0.789
+        },
+        "roc_auc": {
+          "mean": 0.8525,
+          "std": 0.0013,
+          "min": 0.8506,
+          "max": 0.8535
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.017,
+          "std_delta": 0.0052,
+          "ci95": [
+            0.0124,
+            0.0215
+          ],
+          "in_seed_std": 6.2807,
+          "verdict": "outside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.0166,
+          "std_delta": 0.0014,
+          "ci95": [
+            0.0154,
+            0.0179
+          ],
+          "in_seed_std": 6.1628,
+          "verdict": "outside noise"
+        }
+      }
+    },
+    "PRI_jet_leading_phi": {
+      "train_missing": 0.4027,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7467,
+          "std": 0.0023,
+          "min": 0.7439,
+          "max": 0.749
+        },
+        "accuracy": {
+          "mean": 0.7788,
+          "std": 0.0023,
+          "min": 0.775,
+          "max": 0.7808
+        },
+        "roc_auc": {
+          "mean": 0.8476,
+          "std": 0.0009,
+          "min": 0.8463,
+          "max": 0.8486
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0089,
+          "std_delta": 0.0038,
+          "ci95": [
+            0.0056,
+            0.0122
+          ],
+          "in_seed_std": 3.3043,
+          "verdict": "outside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.0117,
+          "std_delta": 0.0006,
+          "ci95": [
+            0.0112,
+            0.0122
+          ],
+          "in_seed_std": 4.332,
+          "verdict": "outside noise"
+        }
+      }
+    },
+    "PRI_jet_subleading_pt": {
+      "train_missing": 0.7067,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7414,
+          "std": 0.0035,
+          "min": 0.7361,
+          "max": 0.7456
+        },
+        "accuracy": {
+          "mean": 0.7759,
+          "std": 0.0034,
+          "min": 0.773,
+          "max": 0.7815
+        },
+        "roc_auc": {
+          "mean": 0.8422,
+          "std": 0.0015,
+          "min": 0.8411,
+          "max": 0.8447
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0036,
+          "std_delta": 0.0055,
+          "ci95": [
+            -0.0012,
+            0.0084
+          ],
+          "in_seed_std": 1.3361,
+          "verdict": "inside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.0064,
+          "std_delta": 0.002,
+          "ci95": [
+            0.0046,
+            0.0081
+          ],
+          "in_seed_std": 2.3528,
+          "verdict": "outside noise"
+        }
+      }
+    },
+    "PRI_jet_subleading_eta": {
+      "train_missing": 0.7067,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7484,
+          "std": 0.0024,
+          "min": 0.7466,
+          "max": 0.7517
+        },
+        "accuracy": {
+          "mean": 0.7802,
+          "std": 0.0011,
+          "min": 0.7785,
+          "max": 0.7815
+        },
+        "roc_auc": {
+          "mean": 0.8467,
+          "std": 0.0006,
+          "min": 0.8461,
+          "max": 0.8478
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0106,
+          "std_delta": 0.0045,
+          "ci95": [
+            0.0067,
+            0.0146
+          ],
+          "in_seed_std": 3.9357,
+          "verdict": "outside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.0109,
+          "std_delta": 0.0009,
+          "ci95": [
+            0.0101,
+            0.0117
+          ],
+          "in_seed_std": 4.0316,
+          "verdict": "outside noise"
+        }
+      }
+    },
+    "PRI_jet_subleading_phi": {
+      "train_missing": 0.7067,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7421,
+          "std": 0.0018,
+          "min": 0.7401,
+          "max": 0.7449
+        },
+        "accuracy": {
+          "mean": 0.7765,
+          "std": 0.0019,
+          "min": 0.7742,
+          "max": 0.779
+        },
+        "roc_auc": {
+          "mean": 0.842,
+          "std": 0.0015,
+          "min": 0.8405,
+          "max": 0.8444
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0043,
+          "std_delta": 0.004,
+          "ci95": [
+            0.0008,
+            0.0079
+          ],
+          "in_seed_std": 1.5959,
+          "verdict": "inside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.0062,
+          "std_delta": 0.0014,
+          "ci95": [
+            0.005,
+            0.0074
+          ],
+          "in_seed_std": 2.2922,
+          "verdict": "outside noise"
+        }
+      }
+    },
+    "PRI_jet_all_pt": {
+      "train_missing": 0.0,
+      "summary": {
+        "macro_f1": {
+          "mean": 0.7635,
+          "std": 0.0039,
+          "min": 0.7577,
+          "max": 0.7684
+        },
+        "accuracy": {
+          "mean": 0.7925,
+          "std": 0.0039,
+          "min": 0.787,
+          "max": 0.7963
+        },
+        "roc_auc": {
+          "mean": 0.864,
+          "std": 0.0015,
+          "min": 0.8618,
+          "max": 0.8659
+        }
+      },
+      "deltas": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "n_seeds": 5,
+          "mean_delta": 0.0257,
+          "std_delta": 0.0043,
+          "ci95": [
+            0.022,
+            0.0295
+          ],
+          "in_seed_std": 9.5321,
+          "verdict": "outside noise"
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "n_seeds": 5,
+          "mean_delta": 0.0281,
+          "std_delta": 0.0018,
+          "ci95": [
+            0.0266,
+            0.0297
+          ],
+          "in_seed_std": 10.4164,
+          "verdict": "outside noise"
+        }
+      }
+    }
+  },
+  "groups": {
+    "mass": {
+      "members": [
+        "DER_mass_MMC",
+        "DER_mass_transverse_met_lep"
+      ],
+      "add_to_4": {
+        "summary": {
+          "macro_f1": {
+            "mean": 0.7826,
+            "std": 0.0028,
+            "min": 0.7792,
+            "max": 0.7852
+          },
+          "accuracy": {
+            "mean": 0.8089,
+            "std": 0.0025,
+            "min": 0.8063,
+            "max": 0.8117
+          },
+          "roc_auc": {
+            "mean": 0.8796,
+            "std": 0.0006,
+            "min": 0.8787,
+            "max": 0.8804
+          }
+        },
+        "deltas": {
+          "macro_f1": {
+            "metric": "macro_f1",
+            "n_seeds": 5,
+            "mean_delta": 0.0448,
+            "std_delta": 0.0053,
+            "ci95": [
+              0.0402,
+              0.0495
+            ],
+            "in_seed_std": 16.6072,
+            "verdict": "outside noise"
+          },
+          "roc_auc": {
+            "metric": "roc_auc",
+            "n_seeds": 5,
+            "mean_delta": 0.0438,
+            "std_delta": 0.0003,
+            "ci95": [
+              0.0435,
+              0.044
+            ],
+            "in_seed_std": 16.2139,
+            "verdict": "outside noise"
+          }
+        }
+      },
+      "drop_from_30": {
+        "summary": {
+          "macro_f1": {
+            "mean": 0.7921,
+            "std": 0.0035,
+            "min": 0.788,
+            "max": 0.796
+          },
+          "accuracy": {
+            "mean": 0.8155,
+            "std": 0.0031,
+            "min": 0.8125,
+            "max": 0.8197
+          },
+          "roc_auc": {
+            "mean": 0.887,
+            "std": 0.0015,
+            "min": 0.8847,
+            "max": 0.8882
+          }
+        },
+        "deltas": {
+          "macro_f1": {
+            "metric": "macro_f1",
+            "n_seeds": 5,
+            "mean_delta": -0.0128,
+            "std_delta": 0.003,
+            "ci95": [
+              -0.0154,
+              -0.0101
+            ],
+            "in_seed_std": -4.7377,
+            "verdict": "outside noise"
+          },
+          "roc_auc": {
+            "metric": "roc_auc",
+            "n_seeds": 5,
+            "mean_delta": -0.0092,
+            "std_delta": 0.003,
+            "ci95": [
+              -0.0118,
+              -0.0066
+            ],
+            "in_seed_std": -3.4089,
+            "verdict": "outside noise"
+          }
+        }
+      }
+    },
+    "momentum": {
+      "members": [
+        "DER_pt_h",
+        "DER_pt_tot",
+        "DER_sum_pt",
+        "DER_pt_ratio_lep_tau",
+        "PRI_met_sumet"
+      ],
+      "add_to_4": {
+        "summary": {
+          "macro_f1": {
+            "mean": 0.7791,
+            "std": 0.0033,
+            "min": 0.774,
+            "max": 0.7833
+          },
+          "accuracy": {
+            "mean": 0.8053,
+            "std": 0.0033,
+            "min": 0.7997,
+            "max": 0.8083
+          },
+          "roc_auc": {
+            "mean": 0.876,
+            "std": 0.0006,
+            "min": 0.8751,
+            "max": 0.8768
+          }
+        },
+        "deltas": {
+          "macro_f1": {
+            "metric": "macro_f1",
+            "n_seeds": 5,
+            "mean_delta": 0.0413,
+            "std_delta": 0.0053,
+            "ci95": [
+              0.0367,
+              0.0459
+            ],
+            "in_seed_std": 15.3078,
+            "verdict": "outside noise"
+          },
+          "roc_auc": {
+            "metric": "roc_auc",
+            "n_seeds": 5,
+            "mean_delta": 0.0401,
+            "std_delta": 0.0011,
+            "ci95": [
+              0.0391,
+              0.0411
+            ],
+            "in_seed_std": 14.8513,
+            "verdict": "outside noise"
+          }
+        }
+      },
+      "drop_from_30": {
+        "summary": {
+          "macro_f1": {
+            "mean": 0.8035,
+            "std": 0.002,
+            "min": 0.8014,
+            "max": 0.8067
+          },
+          "accuracy": {
+            "mean": 0.8254,
+            "std": 0.0008,
+            "min": 0.8243,
+            "max": 0.8265
+          },
+          "roc_auc": {
+            "mean": 0.8949,
+            "std": 0.0007,
+            "min": 0.8939,
+            "max": 0.8956
+          }
+        },
+        "deltas": {
+          "macro_f1": {
+            "metric": "macro_f1",
+            "n_seeds": 5,
+            "mean_delta": -0.0013,
+            "std_delta": 0.0027,
+            "ci95": [
+              -0.0037,
+              0.001
+            ],
+            "in_seed_std": -0.4985,
+            "verdict": "inside noise"
+          },
+          "roc_auc": {
+            "metric": "roc_auc",
+            "n_seeds": 5,
+            "mean_delta": -0.0013,
+            "std_delta": 0.002,
+            "ci95": [
+              -0.003,
+              0.0005
+            ],
+            "in_seed_std": -0.4689,
+            "verdict": "inside noise"
+          }
+        }
+      }
+    },
+    "angles": {
+      "members": [
+        "DER_deltar_tau_lep",
+        "DER_met_phi_centrality"
+      ],
+      "add_to_4": {
+        "summary": {
+          "macro_f1": {
+            "mean": 0.77,
+            "std": 0.0018,
+            "min": 0.7681,
+            "max": 0.772
+          },
+          "accuracy": {
+            "mean": 0.7968,
+            "std": 0.0011,
+            "min": 0.7955,
+            "max": 0.7985
+          },
+          "roc_auc": {
+            "mean": 0.8718,
+            "std": 0.0008,
+            "min": 0.8709,
+            "max": 0.8725
+          }
+        },
+        "deltas": {
+          "macro_f1": {
+            "metric": "macro_f1",
+            "n_seeds": 5,
+            "mean_delta": 0.0322,
+            "std_delta": 0.0037,
+            "ci95": [
+              0.0289,
+              0.0355
+            ],
+            "in_seed_std": 11.9208,
+            "verdict": "outside noise"
+          },
+          "roc_auc": {
+            "metric": "roc_auc",
+            "n_seeds": 5,
+            "mean_delta": 0.0359,
+            "std_delta": 0.0008,
+            "ci95": [
+              0.0352,
+              0.0367
+            ],
+            "in_seed_std": 13.3147,
+            "verdict": "outside noise"
+          }
+        }
+      },
+      "drop_from_30": {
+        "summary": {
+          "macro_f1": {
+            "mean": 0.7974,
+            "std": 0.003,
+            "min": 0.7947,
+            "max": 0.801
+          },
+          "accuracy": {
+            "mean": 0.8212,
+            "std": 0.0025,
+            "min": 0.8183,
+            "max": 0.8245
+          },
+          "roc_auc": {
+            "mean": 0.8906,
+            "std": 0.0016,
+            "min": 0.8896,
+            "max": 0.8935
+          }
+        },
+        "deltas": {
+          "macro_f1": {
+            "metric": "macro_f1",
+            "n_seeds": 5,
+            "mean_delta": -0.0074,
+            "std_delta": 0.0019,
+            "ci95": [
+              -0.0091,
+              -0.0057
+            ],
+            "in_seed_std": -2.7423,
+            "verdict": "outside noise"
+          },
+          "roc_auc": {
+            "metric": "roc_auc",
+            "n_seeds": 5,
+            "mean_delta": -0.0056,
+            "std_delta": 0.0021,
+            "ci95": [
+              -0.0074,
+              -0.0038
+            ],
+            "in_seed_std": -2.0873,
+            "verdict": "outside noise"
+          }
+        }
+      }
+    },
+    "directions": {
+      "members": [
+        "PRI_tau_eta",
+        "PRI_tau_phi",
+        "PRI_lep_eta",
+        "PRI_lep_phi",
+        "PRI_met_phi"
+      ],
+      "add_to_4": {
+        "summary": {
+          "macro_f1": {
+            "mean": 0.7701,
+            "std": 0.0019,
+            "min": 0.7673,
+            "max": 0.7716
+          },
+          "accuracy": {
+            "mean": 0.7979,
+            "std": 0.0019,
+            "min": 0.795,
+            "max": 0.7997
+          },
+          "roc_auc": {
+            "mean": 0.8658,
+            "std": 0.0023,
+            "min": 0.8633,
+            "max": 0.8692
+          }
+        },
+        "deltas": {
+          "macro_f1": {
+            "metric": "macro_f1",
+            "n_seeds": 5,
+            "mean_delta": 0.0323,
+            "std_delta": 0.0047,
+            "ci95": [
+              0.0282,
+              0.0364
+            ],
+            "in_seed_std": 11.9619,
+            "verdict": "outside noise"
+          },
+          "roc_auc": {
+            "metric": "roc_auc",
+            "n_seeds": 5,
+            "mean_delta": 0.03,
+            "std_delta": 0.0025,
+            "ci95": [
+              0.0278,
+              0.0321
+            ],
+            "in_seed_std": 11.1019,
+            "verdict": "outside noise"
+          }
+        }
+      },
+      "drop_from_30": {
+        "summary": {
+          "macro_f1": {
+            "mean": 0.8064,
+            "std": 0.0024,
+            "min": 0.8023,
+            "max": 0.8085
+          },
+          "accuracy": {
+            "mean": 0.8284,
+            "std": 0.0015,
+            "min": 0.8263,
+            "max": 0.83
+          },
+          "roc_auc": {
+            "mean": 0.897,
+            "std": 0.001,
+            "min": 0.8959,
+            "max": 0.8985
+          }
+        },
+        "deltas": {
+          "macro_f1": {
+            "metric": "macro_f1",
+            "n_seeds": 5,
+            "mean_delta": 0.0016,
+            "std_delta": 0.0018,
+            "ci95": [
+              0.0,
+              0.0032
+            ],
+            "in_seed_std": 0.5914,
+            "verdict": "inside noise"
+          },
+          "roc_auc": {
+            "metric": "roc_auc",
+            "n_seeds": 5,
+            "mean_delta": 0.0008,
+            "std_delta": 0.0014,
+            "ci95": [
+              -0.0004,
+              0.0021
+            ],
+            "in_seed_std": 0.3106,
+            "verdict": "inside noise"
+          }
+        }
+      }
+    },
+    "jets": {
+      "members": [
+        "PRI_jet_num",
+        "PRI_jet_leading_pt",
+        "PRI_jet_leading_eta",
+        "PRI_jet_leading_phi",
+        "PRI_jet_subleading_pt",
+        "PRI_jet_subleading_eta",
+        "PRI_jet_subleading_phi",
+        "PRI_jet_all_pt"
+      ],
+      "add_to_4": {
+        "summary": {
+          "macro_f1": {
+            "mean": 0.7731,
+            "std": 0.003,
+            "min": 0.7687,
+            "max": 0.7768
+          },
+          "accuracy": {
+            "mean": 0.8012,
+            "std": 0.003,
+            "min": 0.7975,
+            "max": 0.8053
+          },
+          "roc_auc": {
+            "mean": 0.8687,
+            "std": 0.0011,
+            "min": 0.8677,
+            "max": 0.8698
+          }
+        },
+        "deltas": {
+          "macro_f1": {
+            "metric": "macro_f1",
+            "n_seeds": 5,
+            "mean_delta": 0.0353,
+            "std_delta": 0.0038,
+            "ci95": [
+              0.032,
+              0.0386
+            ],
+            "in_seed_std": 13.0728,
+            "verdict": "outside noise"
+          },
+          "roc_auc": {
+            "metric": "roc_auc",
+            "n_seeds": 5,
+            "mean_delta": 0.0328,
+            "std_delta": 0.0016,
+            "ci95": [
+              0.0314,
+              0.0343
+            ],
+            "in_seed_std": 12.1622,
+            "verdict": "outside noise"
+          }
+        }
+      },
+      "drop_from_30": {
+        "summary": {
+          "macro_f1": {
+            "mean": 0.8016,
+            "std": 0.0039,
+            "min": 0.7983,
+            "max": 0.8083
+          },
+          "accuracy": {
+            "mean": 0.8242,
+            "std": 0.0034,
+            "min": 0.8217,
+            "max": 0.8297
+          },
+          "roc_auc": {
+            "mean": 0.8961,
+            "std": 0.0009,
+            "min": 0.8954,
+            "max": 0.8977
+          }
+        },
+        "deltas": {
+          "macro_f1": {
+            "metric": "macro_f1",
+            "n_seeds": 5,
+            "mean_delta": -0.0032,
+            "std_delta": 0.0034,
+            "ci95": [
+              -0.0062,
+              -0.0003
+            ],
+            "in_seed_std": -1.1972,
+            "verdict": "inside noise"
+          },
+          "roc_auc": {
+            "metric": "roc_auc",
+            "n_seeds": 5,
+            "mean_delta": -0.0001,
+            "std_delta": 0.0019,
+            "ci95": [
+              -0.0017,
+              0.0016
+            ],
+            "in_seed_std": -0.0259,
+            "verdict": "inside noise"
+          }
+        }
+      }
+    },
+    "vbf": {
+      "members": [
+        "DER_deltaeta_jet_jet",
+        "DER_mass_jet_jet",
+        "DER_prodeta_jet_jet",
+        "DER_lep_eta_centrality"
+      ],
+      "add_to_4": {
+        "summary": {
+          "macro_f1": {
+            "mean": 0.7588,
+            "std": 0.0028,
+            "min": 0.7558,
+            "max": 0.762
+          },
+          "accuracy": {
+            "mean": 0.7902,
+            "std": 0.003,
+            "min": 0.7865,
+            "max": 0.7935
+          },
+          "roc_auc": {
+            "mean": 0.8567,
+            "std": 0.0003,
+            "min": 0.8564,
+            "max": 0.857
+          }
+        },
+        "deltas": {
+          "macro_f1": {
+            "metric": "macro_f1",
+            "n_seeds": 5,
+            "mean_delta": 0.0211,
+            "std_delta": 0.0039,
+            "ci95": [
+              0.0177,
+              0.0244
+            ],
+            "in_seed_std": 7.7963,
+            "verdict": "outside noise"
+          },
+          "roc_auc": {
+            "metric": "roc_auc",
+            "n_seeds": 5,
+            "mean_delta": 0.0208,
+            "std_delta": 0.0008,
+            "ci95": [
+              0.0201,
+              0.0215
+            ],
+            "in_seed_std": 7.7066,
+            "verdict": "outside noise"
+          }
+        }
+      },
+      "drop_from_30": {
+        "summary": {
+          "macro_f1": {
+            "mean": 0.8037,
+            "std": 0.0017,
+            "min": 0.8008,
+            "max": 0.8051
+          },
+          "accuracy": {
+            "mean": 0.8253,
+            "std": 0.0018,
+            "min": 0.824,
+            "max": 0.8283
+          },
+          "roc_auc": {
+            "mean": 0.8956,
+            "std": 0.0026,
+            "min": 0.8917,
+            "max": 0.8987
+          }
+        },
+        "deltas": {
+          "macro_f1": {
+            "metric": "macro_f1",
+            "n_seeds": 5,
+            "mean_delta": -0.0011,
+            "std_delta": 0.0022,
+            "ci95": [
+              -0.003,
+              0.0008
+            ],
+            "in_seed_std": -0.4082,
+            "verdict": "inside noise"
+          },
+          "roc_auc": {
+            "metric": "roc_auc",
+            "n_seeds": 5,
+            "mean_delta": -0.0006,
+            "std_delta": 0.0033,
+            "ci95": [
+              -0.0035,
+              0.0023
+            ],
+            "in_seed_std": -0.2192,
+            "verdict": "inside noise"
+          }
+        }
+      }
+    }
+  },
+  "forward": {
+    "reference": {
+      "4 features": {
+        "macro_f1": 0.7379,
+        "roc_auc": 0.8359
+      },
+      "30 features": {
+        "macro_f1": 0.8051,
+        "roc_auc": 0.8954
+      }
+    },
+    "steps": [
+      {
+        "added": "DER_pt_h",
+        "features": [
+          "PRI_tau_pt",
+          "PRI_lep_pt",
+          "PRI_met",
+          "DER_mass_vis",
+          "DER_pt_h"
+        ],
+        "macro_f1": 0.7734,
+        "roc_auc": 0.8688,
+        "candidates": 26,
+        "runner_up": [
+          {
+            "feature": "DER_mass_transverse_met_lep",
+            "macro_f1": 0.7683,
+            "roc_auc": 0.8698
+          },
+          {
+            "feature": "DER_met_phi_centrality",
+            "macro_f1": 0.768,
+            "roc_auc": 0.8617
+          },
+          {
+            "feature": "DER_mass_MMC",
+            "macro_f1": 0.7658,
+            "roc_auc": 0.8628
+          },
+          {
+            "feature": "PRI_jet_all_pt",
+            "macro_f1": 0.7633,
+            "roc_auc": 0.8641
+          }
+        ]
+      },
+      {
+        "added": "DER_lep_eta_centrality",
+        "features": [
+          "PRI_tau_pt",
+          "PRI_lep_pt",
+          "PRI_met",
+          "DER_mass_vis",
+          "DER_pt_h",
+          "DER_lep_eta_centrality"
+        ],
+        "macro_f1": 0.7831,
+        "roc_auc": 0.8753,
+        "candidates": 25,
+        "runner_up": [
+          {
+            "feature": "DER_deltar_tau_lep",
+            "macro_f1": 0.7831,
+            "roc_auc": 0.8802
+          },
+          {
+            "feature": "DER_mass_transverse_met_lep",
+            "macro_f1": 0.7818,
+            "roc_auc": 0.8784
+          },
+          {
+            "feature": "DER_mass_jet_jet",
+            "macro_f1": 0.7808,
+            "roc_auc": 0.8738
+          },
+          {
+            "feature": "DER_mass_MMC",
+            "macro_f1": 0.7806,
+            "roc_auc": 0.8786
+          }
+        ]
+      },
+      {
+        "added": "DER_met_phi_centrality",
+        "features": [
+          "PRI_tau_pt",
+          "PRI_lep_pt",
+          "PRI_met",
+          "DER_mass_vis",
+          "DER_pt_h",
+          "DER_lep_eta_centrality",
+          "DER_met_phi_centrality"
+        ],
+        "macro_f1": 0.7893,
+        "roc_auc": 0.8781,
+        "candidates": 24,
+        "runner_up": [
+          {
+            "feature": "DER_mass_MMC",
+            "macro_f1": 0.7892,
+            "roc_auc": 0.8833
+          },
+          {
+            "feature": "DER_mass_transverse_met_lep",
+            "macro_f1": 0.7891,
+            "roc_auc": 0.8827
+          },
+          {
+            "feature": "DER_deltar_tau_lep",
+            "macro_f1": 0.7876,
+            "roc_auc": 0.8834
+          },
+          {
+            "feature": "DER_sum_pt",
+            "macro_f1": 0.7865,
+            "roc_auc": 0.8788
+          }
+        ]
+      },
+      {
+        "added": "DER_mass_transverse_met_lep",
+        "features": [
+          "PRI_tau_pt",
+          "PRI_lep_pt",
+          "PRI_met",
+          "DER_mass_vis",
+          "DER_pt_h",
+          "DER_lep_eta_centrality",
+          "DER_met_phi_centrality",
+          "DER_mass_transverse_met_lep"
+        ],
+        "macro_f1": 0.7922,
+        "roc_auc": 0.8839,
+        "candidates": 23,
+        "runner_up": [
+          {
+            "feature": "DER_deltar_tau_lep",
+            "macro_f1": 0.7907,
+            "roc_auc": 0.885
+          },
+          {
+            "feature": "DER_mass_MMC",
+            "macro_f1": 0.7902,
+            "roc_auc": 0.8835
+          },
+          {
+            "feature": "PRI_jet_leading_eta",
+            "macro_f1": 0.7893,
+            "roc_auc": 0.8793
+          },
+          {
+            "feature": "DER_pt_tot",
+            "macro_f1": 0.7887,
+            "roc_auc": 0.8818
+          }
+        ]
+      },
+      {
+        "added": "PRI_jet_leading_eta",
+        "features": [
+          "PRI_tau_pt",
+          "PRI_lep_pt",
+          "PRI_met",
+          "DER_mass_vis",
+          "DER_pt_h",
+          "DER_lep_eta_centrality",
+          "DER_met_phi_centrality",
+          "DER_mass_transverse_met_lep",
+          "PRI_jet_leading_eta"
+        ],
+        "macro_f1": 0.7963,
+        "roc_auc": 0.8864,
+        "candidates": 22,
+        "runner_up": [
+          {
+            "feature": "PRI_jet_all_pt",
+            "macro_f1": 0.7956,
+            "roc_auc": 0.8866
+          },
+          {
+            "feature": "DER_pt_tot",
+            "macro_f1": 0.7953,
+            "roc_auc": 0.8874
+          },
+          {
+            "feature": "DER_prodeta_jet_jet",
+            "macro_f1": 0.7948,
+            "roc_auc": 0.8858
+          },
+          {
+            "feature": "PRI_met_sumet",
+            "macro_f1": 0.7945,
+            "roc_auc": 0.8853
+          }
+        ]
+      }
+    ]
+  }
+}

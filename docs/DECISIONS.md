@@ -374,3 +374,30 @@ Angelopoulos and Bates, arXiv:2107.07511; Gorishniy et al. 2021, arXiv:2106.1195
 Nature 637:319; Mueller et al. 2019, arXiv:1906.02629; Mukhoti et al. 2020,
 arXiv:2002.09437; Adam-Bourdarios et al. 2015, PMLR 42:19-55; Cover and Hart 1967, IEEE
 TIT 13(1):21-27.
+
+## D40. Stage C6c, E8: attribution of the 30-feature gain, validation only
+Choice: one stage `atlas e8` (in `make reproduce`) that reuses E7's input path: all 30
+DER_*/PRI_* columns joined by EventId, -999 as NaN, then the train-fitted Scaler (train
+median imputation, z-scoring) with no missing indicator. So an undefined jet column and a
+failed DER_mass_MMC both become the train median; only PRI_jet_num marks the absence.
+Three views, each paired by seed against the 4 brief features with the baseline MLP:
+add-one (26 runs of 4 + one extra), physics groups (4 + group, and 30 minus group), and
+greedy forward selection on mean val macro-F1 (AUC breaks ties). Seeds: 5 for add-one and
+groups (0 to 4), 3 for forward selection (0 to 2), 5 forward steps. Test is never loaded.
+Groups, from the column definitions in the CERN record documentation (Adam-Bourdarios et
+al. 2014), each extra column in exactly one group:
+mass (DER_mass_MMC, DER_mass_transverse_met_lep); momentum (DER_pt_h, DER_pt_tot,
+DER_sum_pt, DER_pt_ratio_lep_tau, PRI_met_sumet); angles (DER_deltar_tau_lep,
+DER_met_phi_centrality); directions (raw eta and phi of tau, lepton and MET); jets
+(PRI_jet_num and the leading, subleading and summed jet columns); vbf (DER_deltaeta_jet_jet,
+DER_mass_jet_jet, DER_prodeta_jet_jet, DER_lep_eta_centrality, defined only with 2 jets).
+Alternatives: permutation importance or SHAP on the 30-feature MLP (one model, measures
+use of a column, not the gain from adding it, and splits credit among correlated columns
+arbitrarily); 10 seeds as in E7 (about twice the runtime, past the 20-minute budget of
+`make reproduce`); a missing indicator per column (changes E7's inputs, so the 30-feature
+reference would no longer match F18).
+Why: add-one answers "which single column is missing from the 4", groups answer "which kind
+of information", and forward selection shows how few columns reach the 30-feature score.
+Forward selection picks on validation, so its curve is slightly optimistic; the add-one and
+group gains are the unbiased part.
+
