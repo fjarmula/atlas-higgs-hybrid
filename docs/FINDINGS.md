@@ -181,3 +181,121 @@ unweighted. "val" is the 4,000-event validation split, "test" the 4,000-event te
   inputs alone, about 20 times the tuning gain (F8) and 25 seed standard deviations.
   The four-feature restriction set by the brief is the main limit on every system in
   the table. This is a diagnostic for the paper's discussion, not a result row.
+
+## F12. E1: hybrid vs MLP confidence at equal coverage, band sweep (C5c), 2026-12-14
+
+- **Setup:** baseline config, seeds 0 to 9, validation only (test not loaded). Hybrid with
+  band 0.5 -/+ h, h = 0 to 0.45 (frozen h = 0.30), against the MLP alone deciding the
+  same number of events by largest |p - 0.5|. Paired bootstrap (1,000 resamples) at the
+  frozen band, seed 42. Expert alone against the MLP at the expert's coverage.
+- **Numbers:** frozen band: hybrid coverage 0.632, accuracy on decided 0.852, Recall*
+  0.322; MLP at the same coverage 0.868 and 0.337; delta accuracy -0.0157 (seed std
+  0.0024), bootstrap -0.0145, 95% interval -0.0232 to -0.0046. The delta is negative at
+  every h, from -0.0044 (h = 0.05) to -0.0385 (h = 0.45), and Recall* is lower at every h
+  (-0.005 to -0.016). Expert alone at coverage 0.598: 0.813 against the MLP's 0.879
+  (delta -0.066, all 10 seeds between -0.062 and -0.068).
+- **Files:** `results/study/e1.{json,md}`.
+- **Interpretation:** confirms F9 over 10 seeds and with an interval: at any band, the
+  brief's hybrid decides fewer events right than the MLP's own confidence would at the
+  same coverage, and the gap grows as the band widens, because a wider band leaves more
+  of the decisions to rule agreement. The rules add no information the MLP lacks on these
+  inputs; the hybrid's value is a readable reason per event, not accuracy.
+
+## F13. E2: architecture grid (C5c), 2026-12-14
+
+- **Setup:** plain MLPs, depth 1 to 4 x width 16 to 256 (20 configs), plus residual
+  LayerNorm blocks (depth 2 and 4 x width 64 and 128), other settings as the baseline;
+  seeds 0 to 4; validation only; deltas paired by seed against plain 2x32.
+- **Numbers:** mean val macro-F1 ranges 0.7324 to 0.7399 over 24 configs (range 0.0075),
+  AUC 0.8311 to 0.8366. Best on val: plain 2x128 (17,281 parameters), macro-F1 0.7399,
+  +0.0021 vs 2x32, AUC +0.0003, both inside noise. Plain 1x64 (385 parameters) is
+  +0.0001. All four residual models are below the baseline (-0.0046 to -0.0054; 4x128
+  just outside noise, -0.0054), with AUC within 0.0008.
+- **Files:** `results/study/e2.{json,md}`.
+- **Interpretation:** a 500-fold range in parameters moves macro-F1 by less than 3 seed
+  std and AUC by less than 0.006, and the val-selected best is optimistic (max of 24).
+  Capacity and architecture do not matter on four inputs; the 2x32 baseline is already
+  at the plateau. Residual blocks and LayerNorm add nothing here.
+
+## F14. E3: seed ensembles (C5c), 2026-12-14
+
+- **Setup:** baseline config, seeds 0 to 9 on validation; ensemble A = mean probability of
+  seeds 0 to 4, B = seeds 5 to 9.
+- **Numbers:** single models: macro-F1 0.7374 (std 0.0027), AUC 0.8355. Ensemble A
+  0.7402 / 0.8367, B 0.7388 / 0.8363; gain over their own members +0.0024 and +0.0019
+  macro-F1, +0.0009 and +0.0011 AUC; mean +0.0021, inside noise.
+- **Files:** `results/study/e3.{json,md}`.
+- **Interpretation:** averaging five seeds removes some seed noise but adds no
+  detectable accuracy. The AUC gain (+0.001) matches the PLAN estimate's low end.
+
+## F15. E4: derived inputs from the four brief features (C5c, D33), 2026-12-14
+
+- **Setup:** baseline config, seeds 0 to 9, paired against the raw inputs. Variants:
+  log1p of the 4 features; plus log tau/lepton pT ratio and log1p pT sum (6 inputs);
+  raw plus all derived (10 inputs). Selection on val; test scored once, at seed 42, for
+  the selected variant and raw (approved study row, no choice uses it).
+- **Numbers:** val macro-F1 delta vs raw: log1p -0.0022, log1p+ratio+sum -0.0006,
+  raw+all -0.0012; AUC deltas within 0.0005; all inside noise. Selected:
+  log1p+ratio+sum, not promoted (D33 needs +0.0054). Test, seed 42: raw 0.7464 / AUC
+  0.8382 / hybrid 0.645 at 0.857; selected 0.7459 / 0.8406 / hybrid 0.644 at 0.857.
+- **Files:** `results/study/e4.{json,md}`.
+- **Interpretation:** as F7 predicted from gradient boosting's invariance, monotone
+  transforms and ratios of the same four numbers give the MLP nothing new. The raw test
+  row reproduces the main table (0.7464, 0.644, 0.857), a check of the pipeline.
+
+## F16. E5: class weighting (C5c, D34), 2026-12-14
+
+- **Setup:** `pos_weight` = train background/signal = 1.919; baseline config, seeds 0 to 9,
+  paired against unweighted. Prior-shift check: the unweighted model at the threshold
+  1/(1 + w) = 0.343, fixed analytically, not tuned. Frozen hybrid on both. Test scored
+  once at seed 42 (approved study row).
+- **Numbers:** val, weighted minus unweighted: macro-F1 -0.0081 (95% -0.0105 to -0.0056,
+  outside noise), accuracy -0.030, AUC -0.0001; hybrid coverage -0.017, accuracy on
+  decided +0.0013, Recall* +0.083 (0.322 to 0.405). Unweighted at t = 0.343: macro-F1
+  -0.0076 vs 0.50; weighted minus that -0.0005 (inside noise). Test, seed 42: weighted
+  macro-F1 0.7339 vs 0.7464, hybrid Recall* 0.435 vs 0.339 at accuracy 0.849 vs 0.857.
+- **Files:** `results/study/e5.{json,md}`.
+- **Interpretation:** the PLAN expected +0.005 to +0.010 macro-F1; the sign was wrong.
+  Full reweighting overshoots: the model calls too many events signal and both macro-F1
+  and accuracy fall. Weighting equals the unweighted model with a lower cut (difference
+  0.0005), and AUC does not move, so the D34 argument holds: it is a threshold shift, not
+  better ranking. Its only use is a recall trade: the hybrid finds 8 points more signal
+  for a 0.8 point drop in accepted accuracy on test (0.849 vs 0.857). D17 stands.
+
+## F17. E6: MET rules as an expert variant (C5c, D35, D37), 2026-12-14
+
+- **Setup:** R1 to R4 plus R5 (SHOULDER mass, HIGH tau, HIGH MET then signal) and R6
+  (WINDOW mass, MID tau, MODERATE MET then background), designed on train (D37). R1 to R4
+  fire exactly as before (checked). Equal-coverage references: 2D and 3D oracles (F10) and
+  the seed-42 MLP. Outside the main table; test scored once.
+- **Numbers:** train purity R5 0.709 (351 events), R6 0.664 (758). Val coverage /
+  accuracy on decided / Recall*: R1-R4 0.598 / 0.813 / 0.295; +R5 0.626 / 0.808 / 0.354;
+  +R5+R6 0.680 / 0.795 / 0.354. At those coverages: 2D oracle 0.819 / 0.811 / 0.797,
+  3D (MET) oracle 0.827 / 0.820 / 0.808, MLP 0.881 / 0.870 / 0.856. Hybrid val: 0.638 /
+  0.853 / 0.333, +R5 0.646 / 0.850 / 0.351, +R5+R6 0.673 / 0.842 / 0.350. Test expert:
+  0.609 / 0.814 / 0.292; +R5 0.646 / 0.807 / 0.368; test hybrid +R5 0.654 / 0.853 / 0.360
+  against 0.644 / 0.857 / 0.339.
+- **Files:** `results/study/e6.{json,md}`, rules in `configs/default.toml`
+  (`[experiments.e6]`).
+- **Interpretation:** R5 is the one useful readable MET rule: it lifts expert Recall* by
+  6 points for 0.5 points of accuracy and lands on the 2D oracle curve (0.808 vs 0.811),
+  0.012 below the 3D oracle at the same coverage. R6 is a weak rule (0.66 purity) and
+  only trades accuracy for coverage. Every rule variant stays 0.06 below the MLP's own
+  confidence at the same coverage. This measures the expert's limit: readable rules on
+  these four features sit at 0.80 to 0.81 accuracy at 60 to 70% coverage.
+
+## F18. E7: 30-feature MLP and hybrid (C5c diagnostic, outside the main table), 2026-12-14
+
+- **Setup:** baseline config on all 30 DER/PRI columns vs the 4 brief features, seeds 0
+  to 9 paired on validation; frozen R1 to R4 and band for both hybrids. Test scored once
+  at seed 42.
+- **Numbers:** val, 30 minus 4 features: macro-F1 +0.0652 (0.7374 to 0.8025), accuracy
+  +0.052, AUC +0.059, hybrid coverage +0.093, accuracy on decided +0.040, Recall* +0.129;
+  all outside noise (14 to 48 seed std). Test: MLP accuracy 0.829 vs 0.780, macro-F1
+  0.8047 vs 0.7464; hybrid coverage 0.734 vs 0.645, accuracy on decided 0.892 vs 0.857,
+  Recall* 0.446 vs 0.339.
+- **Files:** `results/study/e7.{json,md}`.
+- **Interpretation:** confirms F11 over 10 seeds and adds the hybrid row. With the same
+  rules and band, a better MLP lifts every hybrid column, so the hybrid is limited by the
+  MLP's inputs, not by its policy. Of all C5c changes, only the inputs raised macro-F1,
+  accuracy or AUC by more than 2 seed std.
