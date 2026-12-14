@@ -226,3 +226,29 @@ mostly repeating `CLAUDE.md`; PR #1 reviewer notes were lost between stages; and
 coordinator and the C3 session both committed the same `CLAUDE.md` rule (48bee00,
 2beb524, reverted in b75bfaf). A skill holds the merge check as a step to run, which a
 template file would not.
+
+## D29. Search space encoding and trial reproducibility (C5)
+Every hidden layer shares one width (depth 1-3, width 8-128 log). Activation stays ReLU,
+the baseline's; it is not in PLAN's space. Weight decay is a yes/no choice, then
+log-uniform in 1e-6 to 1e-3 when yes, because a log scale cannot reach the baseline's 0.
+Every trial trains with the config seed, so a trial's score depends on its config only,
+and retraining the selected config gives the same model (`atlas final` checks that the
+validation macro-F1 matches the trial exactly). Trials run on one thread with seeded
+samplers (`TPESampler(seed)`, `RandomSampler(seed)`); one thread gives the same baseline
+probabilities as C2 did.
+Alternatives: a width per layer; activation in the space; a new seed per trial.
+Why: one width keeps the space at the six axes PLAN names and keeps the depth effect
+readable; per-layer widths triple the integer axes for 40 trials. A new seed per trial
+would mix seed noise into the comparison of configs; seed spread is a C6 question.
+
+## D30. Tuned rows come from separate `tune` and `final` stages
+`atlas tune` runs both searches and writes `results/tuning/` (`trials.csv`, every trial of
+both samplers; `best_so_far.csv`; `summary.json` with the best trial of each). It reads
+train and validation only. `atlas final` retrains the TPE-selected config, saves its
+predictions, runs them through `hybrid.decide` with the frozen thresholds, and writes the
+five-row tables (`results/final/table_{val,test}.md`), their summary, and the stacked bar
+figure for the test split (`results/figures/outcomes_test`). The C4 tables stay as they
+are. The random search is a control only: its best trial is reported, never deployed.
+Alternatives: one stage; adding the tuned rows inside `atlas hybrid`.
+Why: the search is the slow part (D27 asks for a split when a target grows). Keeping C4's
+files untouched means C5 cannot change a number C4 reported.
