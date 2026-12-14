@@ -90,18 +90,28 @@ only; longer experiments run after the user approves the plan below.
 
 | # | Experiment | Expected gain | Cost | Runs it | Status |
 |---|---|---|---|---|---|
-| E1 | Hybrid vs MLP confidence at equal coverage; uncertainty band sweep (PLAN C6) | Analysis; explains F9 | ~1 min | Sonnet | C6 analysis |
-| E2 | Architecture grid, depth 1 to 4 x width 16 to 256, plus residual + LayerNorm, 5 seeds each | < 0.003; confirms capacity does not matter (F7, F8) | ~8 min | Sonnet | Study only |
-| E3 | Seed ensemble of 5 baseline MLPs | AUC +0.001 to +0.003, lower variance | ~1 min | Haiku | Study only |
-| E4 | Derived inputs from the 4 features: log1p, tau/lep pT ratio, pT sum, 10 seeds | 0.000 to 0.005 (HGB invariance, F7) | ~2 min | Sonnet | Study row only (D33, approved) |
-| E5 | Class weighting (`pos_weight` = 1.92, the train b/s ratio), 10 seeds | macro-F1 +0.005 to +0.010 at 0.50, accuracy flat or lower, hybrid band shifts | ~2 min | Sonnet | Study row only (D34, approved) |
-| E6 | One or two MET rules from the 3D oracle cells, as an expert variant | accuracy on decided up to +0.008 at equal coverage (F10) | ~1 min | Opus designs, Haiku wires | Variant outside main table (D35, approved) |
-| E7 | 30-feature MLP and hybrid, outside the main table | macro-F1 +0.066 (F11) already shown; adds the hybrid row | ~2 min | Sonnet | Diagnostic only |
+| E1 | Hybrid vs MLP confidence at equal coverage; uncertainty band sweep (PLAN C6) | Analysis; explains F9 | ~1 min | Sonnet | Done (C5c), F12 |
+| E2 | Architecture grid, depth 1 to 4 x width 16 to 256, plus residual + LayerNorm, 5 seeds each | < 0.003; confirms capacity does not matter (F7, F8) | ~8 min | Sonnet | Done (C5c), F13 |
+| E3 | Seed ensemble of 5 baseline MLPs | AUC +0.001 to +0.003, lower variance | ~1 min | Haiku | Done (C5c), F14 |
+| E4 | Derived inputs from the 4 features: log1p, tau/lep pT ratio, pT sum, 10 seeds | 0.000 to 0.005 (HGB invariance, F7) | ~2 min | Sonnet | Done (C5c), F15; not promoted |
+| E5 | Class weighting (`pos_weight` = 1.92, the train b/s ratio), 10 seeds | macro-F1 +0.005 to +0.010 at 0.50, accuracy flat or lower, hybrid band shifts | ~2 min | Sonnet | Done (C5c), F16; macro-F1 fell |
+| E6 | One or two MET rules from the 3D oracle cells, as an expert variant | accuracy on decided up to +0.008 at equal coverage (F10) | ~1 min | Opus designs, Haiku wires | Done (C5c), F17, D37 |
+| E7 | 30-feature MLP and hybrid, outside the main table | macro-F1 +0.066 (F11) already shown; adds the hybrid row | ~2 min | Sonnet | Done (C5c), F18 |
 
 E1, E2, E3 and E7 change no frozen item and can run as C6 analyses. E4 to E6 would change
 a frozen input, loss or rule base in the main table; each is proposed as a decision and
 runs as a study row only: the user approved D33 to D35 as recommended, so the main
 table keeps the four raw inputs, D17 and the frozen R1 to R4.
+
+### C5c. Experiments E1 to E7
+Runs the C5b table (D36). Code in `src/atlas_hybrid/experiments/` (one module per
+experiment, registry in `registry.py`, shared runner in `common.py`), settings in
+`[experiments]` of `configs/default.toml`, stages `atlas e1` to `atlas e7` (`make
+experiments`, part of `make reproduce`, about 3.5 min). Outputs
+`results/study/e<n>.{json,md}`; findings F12 to F18. Validation for every choice; test
+loaded only for E4 to E7 and scored once at the config seed. The E6 rules R5 and R6 are
+in `[experiments.e6]` (D37); the main table, R1 to R4, inputs and thresholds are
+unchanged.
 
 ### C6. Findings beyond the brief
 Candidate analyses, chosen at checkpoint C5 by what the data shows:
