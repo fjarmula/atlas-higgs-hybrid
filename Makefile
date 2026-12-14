@@ -1,5 +1,5 @@
 # Single entry point for humans and agents. Every target runs through uv.
-.PHONY: sync lint format test check
+.PHONY: sync lint format test check data eda baseline
 
 sync:
 	uv sync
@@ -18,7 +18,6 @@ test:
 check: lint test
 
 # Pipeline stages. Each reads configs/default.toml and writes to data/ and results/.
-.PHONY: data eda baseline
 data:
 	uv run atlas data
 
