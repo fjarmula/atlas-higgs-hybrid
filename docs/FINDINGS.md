@@ -98,3 +98,86 @@ unweighted. "val" is the 4,000-event validation split, "test" the 4,000-event te
   `make reproduce` has not caught failing on this machine but does not guarantee
   elsewhere. Logistic regression barely beats the majority class because the signal
   sits in a visible-mass window, which a linear model cannot express.
+
+## F7. Reference models on the 4 features (C5b probe P1, P2), 2026-12-14
+
+- **Setup:** fitted on train, scored on val. HistGradientBoosting (defaults, raw GeV
+  inputs), k-NN on z-scored inputs with k chosen by 5-fold CV log-loss on train (k = 63),
+  logistic regression, and the baseline MLP (seed 42). HGB learning curve on 25%, 50%,
+  100% of train.
+- **Numbers:** val macro-F1 / accuracy / AUC: MLP 0.7359 / 0.771 / 0.835; HGB 0.7261 /
+  0.760 / 0.822; k-NN 0.7105 / 0.747 / 0.809; logistic regression 0.5131 / 0.668 / 0.679.
+  HGB macro-F1 at 3,000 / 6,000 / 12,000 training events: 0.7086 / 0.7207 / 0.7261.
+- **Files:** `results/study/probes.json` (`p1_reference`, `p2_learning_curve`),
+  `results/study/probes.md`.
+- **Interpretation:** two unrelated flexible model families land below the small MLP,
+  so the MLP is not leaving an easy pattern unused. Doubling the data gave HGB +0.012
+  and the next doubling +0.005, so the curve is flattening; more events of the same
+  four features would add little. Gradient boosting is invariant to monotone input
+  transforms, so its not beating the MLP also suggests log scaling will add little.
+
+## F8. Seed spread and the tuning gain (C5b probe P3), 2026-12-14
+
+- **Setup:** baseline and tuned (TPE trial 38) configs, each trained with seeds 0 to 9,
+  same early stopping; paired bootstrap (1,000 resamples of val events) of the
+  macro-F1 difference tuned minus baseline at seed 42.
+- **Numbers:** val macro-F1 mean (std, min to max): baseline 0.7374 (0.0027, 0.7331 to
+  0.7422); tuned 0.7370 (0.0019, 0.7344 to 0.7405). AUC: baseline 0.8355 (0.0009),
+  tuned 0.8344 (0.0007). Bootstrap difference +0.0035, 95% interval -0.0025 to +0.0097.
+- **Files:** `results/study/probes.json` (`p3_seeds`).
+- **Interpretation:** answers F5 note 3. Averaged over seeds the tuned config is not
+  better than the baseline (0.7370 vs 0.7374), and the seed-42 gain is inside the
+  bootstrap interval. The tuning result is "no measurable improvement". The tuned
+  model's test row in `results/final/table_test.md` (0.784 vs 0.780) is within one seed
+  standard deviation of accuracy (0.0027). This supersedes the reading of F4 that TPE
+  found a better model; F4's numbers stand.
+
+## F9. Accuracy vs coverage: rules vs MLP confidence (C5b probe P4), 2026-12-14
+
+- **Setup:** on val, decide the events with the largest |p - 0.5| up to a target
+  coverage, for the baseline MLP and HGB; compare with the expert and the hybrid.
+- **Numbers:** MLP accuracy on decided at coverage 0.40 / 0.50 / 0.60 / 0.609 / 0.70 /
+  0.80: 0.921 / 0.905 / 0.879 / 0.878 / 0.850 / 0.825. HGB at 0.609: 0.865. Expert
+  (val): 0.813 at coverage 0.598. Baseline hybrid (val, F3): 0.853 at 0.638.
+- **Files:** `results/study/probes.json` (`p4_selective`), `results/hybrid/summary.json`.
+- **Interpretation:** at the expert's coverage, the MLP's own confidence picks events it
+  gets right 87.8% of the time, against the expert's 81.3%. The hybrid's 0.853 at
+  coverage 0.638 sits between the MLP curve's 0.879 (0.60) and 0.850 (0.70), so it is at
+  or below what the MLP alone reaches at the same coverage. With these rules the expert
+  does not add information the MLP lacks; the hybrid's gain over the plain MLP row comes
+  from abstaining, not from the rules.
+
+## F10. Expert ceiling: best cell labelling on binned features (C5b probe P5), 2026-12-14
+
+- **Setup:** cut each feature at train deciles (2D) or sextiles (3D), label each cell by
+  its train majority, take cells in order of train purity until a target train coverage
+  is reached, score on val. This is the best any rule base on these features can do at
+  this granularity. Also AUC of single features and the MLP inside the val events the
+  expert leaves uncertain.
+- **Numbers:** val accuracy at coverage about 0.609: 2D mass x tau pT (100 cells)
+  0.819; 3D adding MET (216 cells) 0.827; 3D adding lepton pT (216 cells) 0.801;
+  current R1 to R4 0.813 at 0.598. 2D oracle at 0.40 coverage 0.863, at 1.00 0.732.
+  Inside the 1,609 uncertain val events (signal fraction 0.417), AUC: tau pT 0.597,
+  MET 0.522, visible mass 0.541, lepton pT 0.482, MLP p 0.729.
+- **Files:** `results/study/probes.json` (`p5_oracle`).
+- **Interpretation:** four rules on two features reach 0.813, and 100 purity-ranked
+  cells on the same two features reach only 0.819 at the same coverage, so R1 to R4
+  are within 0.006 of the limit of rules on mass and tau pT. MET can add at most about
+  0.008 at this coverage, and that upper bound uses 216 cells; a handful of readable
+  rules would recover part of it. Lepton pT adds nothing (finer cells overfit). Inside
+  the uncertain region no single feature has AUC above 0.60, while the MLP has 0.73:
+  what is left there is in feature interactions that one-dimensional facts cannot
+  state. This is the argued limit of the expert system on these inputs.
+
+## F11. 30-feature diagnostic (C5b probe P6, outside the main table), 2026-12-14
+
+- **Setup:** all 30 `DER_*` and `PRI_*` columns of the same events (identifiers, weights,
+  label excluded; -999 as NaN), HGB and the baseline MLP config, train to val.
+- **Numbers:** val macro-F1 / accuracy / AUC: HGB 0.8083 / 0.828 / 0.897; baseline MLP
+  config 0.8024 / 0.827 / 0.896. Same models on 4 features: 0.7261 / 0.760 / 0.822 and
+  0.7359 / 0.771 / 0.835.
+- **Files:** `results/study/probes.json` (`p6_full`).
+- **Interpretation:** the same untuned MLP gains +0.066 macro-F1 and +0.061 AUC from the
+  inputs alone, about 20 times the tuning gain (F8) and 25 seed standard deviations.
+  The four-feature restriction set by the brief is the main limit on every system in
+  the table. This is a diagnostic for the paper's discussion, not a result row.
