@@ -49,6 +49,8 @@ Never use `pip` or edit `uv.lock` by hand.
   Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `perf`.
 - One logical change per commit. Code and its tests may share a commit.
 - One branch per stage (`feat/c1-data`, ...). Never commit to `main` directly.
+- Merging: user approves the branch, then open a PR, run the `pr-reviewer` agent
+  (`.claude/agents/`), which comments and merges with a merge commit.
 - Every commit ends with the `Co-Authored-By` trailer the harness provides.
 
 ## Working style

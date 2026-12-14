@@ -49,6 +49,11 @@ Both `CLAUDE.md` ("Lessons") and the skill ("Changelog") are updated after each 
 Remote: `github.com/fjarmula/atlas-higgs-hybrid`. C0 went to `main` directly, because
 `main` did not exist yet. From C1 on, each stage branch is pushed and merged through a
 pull request after review, so each checkpoint has one reviewable diff.
+**Amended 2026-12-14 (user):** the user approves the branch; a `pr-reviewer` subagent
+(Sonnet, `.claude/agents/pr-reviewer.md`) then reviews the PR against `CLAUDE.md`, posts
+its review as a comment and merges. Merge commits, not squash, so each stage's small
+commits stay visible on `main`. The review is posted as a comment because GitHub does not
+let an account approve its own pull request.
 
 ## D9. Sample first, then split; both stratified with exact sizes
 Alternative: split the full partition, then subsample each split.
