@@ -310,3 +310,33 @@ already gets from MLP confidence (F9), and inside the uncertain region no single
 reaches AUC 0.60 (F10), so more one-feature facts cannot close the gap.
 Approved by the user (2026-12-14) as recommended: the limit is argued from F10; R1 to R4
 stay frozen; MET rules are an optional variant outside the main table.
+
+## D36. Stage C5c: how E1 to E7 run, and when they may read test
+Choice: one module per experiment under `src/atlas_hybrid/experiments/`, one stage each
+(`atlas e1` to `atlas e7`, all in `make reproduce`), settings in `[experiments]`. Every
+choice is made on validation. Test is loaded only for the approved variant rows (E4 to
+E6 under D33 to D35, and the E7 diagnostic) and scored once, at the config seed, after
+selection; each such result carries a `test_note` and its FINDINGS entry says so. E1 to
+E3 never load test. Seeded runs go to worker processes, one torch thread each, so the
+numbers do not depend on the worker count (tested). A gain is "outside noise" only when
+its seed mean exceeds 2 x 0.0027 (F8), the D33 promotion rule; paired seed deltas and
+their 95% interval are reported beside it.
+Alternatives: one study module for all seven (conflicting parallel edits, a 1,000-line
+file); score test for every experiment (test would inform choices still open);
+run seeds in series (E2's 120 runs take about 10 min instead of about 2).
+Why: keeps test unseen for everything that is still a choice, and keeps the grid
+cheap enough for `make reproduce`.
+
+## D37. E6 rule variant: two MET rules designed on train only
+Choice: the variant names the frozen unnamed intervals (mass 56.0 to 79.9 GeV as
+SHOULDER, tau pT 25.8 to 41.2 GeV as MID) and adds a MET fact at train quantiles 0.3
+and 0.8 (MODERATE, HIGH). R5: SHOULDER mass, HIGH tau, HIGH MET then signal (train
+purity 0.71 on 351 expert-uncertain events). R6: WINDOW mass, MID tau, MODERATE MET then
+background (train signal fraction about 0.33). Variants R1-R4+R5 and R1-R4+R5+R6.
+R1 to R4 fire exactly as before (checked in `atlas e6`); R5 and R6 cover only events the
+frozen rules leave uncertain, so no new conflicts.
+Alternatives: pick cells from the 3D oracle (opaque, 141 cells); a MET-only rule
+(conflicts with R2 and R3 on high- and low-mass events).
+Why: R5 has a physics reason (neutrinos from both taus raise MET and lower the visible
+mass below the peak); the train table of the uncertain region shows no purer readable
+MET region. Designed from train alone, before any val or test score of the variant.
