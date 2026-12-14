@@ -441,6 +441,29 @@ def run_findings(cfg: Config) -> None:
     print(md)
 
 
+def run_figures(cfg: Config) -> None:
+    """C6 paper figures, drawn only from tracked result files; trains nothing."""
+    res = cfg.root / "results"
+
+    def load(name: str) -> dict:
+        return json.loads((res / "study" / f"{name}.json").read_text())
+
+    tuning_summary = json.loads((res / "tuning" / "summary.json").read_text())
+    figures = {
+        "c6_tuning_best_so_far": plots.tuning_best_so_far(
+            pd.read_csv(res / "tuning" / "best_so_far.csv"),
+            tuning_summary["baseline_trial_macro_f1"],
+        ),
+        "c6_band_sweep": plots.band_sweep(load("e1")),
+        "c6_architecture_grid": plots.architecture_grid(load("e2"), cfg.experiments.seed_std),
+        "c6_expert_vs_oracle": plots.expert_vs_oracle(load("probes"), load("e6")),
+        "c6_features_4_vs_30": plots.features_4_vs_30(load("e7")),
+    }
+    for name, fig in figures.items():
+        _save_figure(fig, res / "figures" / name)
+    print(f"figures: {', '.join(figures)}")
+
+
 STAGES = {
     "data": run_data,
     "eda": run_eda,
@@ -451,6 +474,7 @@ STAGES = {
     "final": run_final,
     "probe": run_probe,
     "findings": run_findings,
+    "figures": run_figures,
     **{name: (lambda cfg, n=name: run_experiment(cfg, n)) for name in REGISTRY},
 }
 

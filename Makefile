@@ -55,9 +55,13 @@ experiments: e1 e2 e3 e4 e5 e6 e7
 findings:
 	uv run atlas findings
 
+# C6 paper figures from tracked results only (no training).
+figures:
+	uv run atlas figures
+
 # Rerun every stage and fail if any file under results/ differs from git or is new.
 # Enforces the byte-identical invariant; needs data/raw (no download if the checksum matches).
 # A stage that adds a target adds it here too.
-reproduce: data eda baseline expert hybrid tune final probe experiments findings
+reproduce: data eda baseline expert hybrid tune final probe experiments findings figures
 	@test -z "$$(git status --porcelain -- results/)" || \
 		{ git status --short -- results/; echo "reproduce: results/ differs from git"; exit 1; }
