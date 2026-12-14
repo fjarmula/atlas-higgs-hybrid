@@ -368,3 +368,82 @@ unweighted. "val" is the 4,000-event validation split, "test" the 4,000-event te
 | `c6_features_4_vs_30` | F11, F18 | inputs, not models or rules, limit every system |
 | `outcomes_test` (C5) | F3, F21 | share correct, wrong and reviewed per system |
 | none (tables) | F20, F21 | review-queue content; which table differences exceed noise |
+
+## F22. Calibration of the baseline MLP and what the 0.20 / 0.80 band means (C6b probe A), 2026-12-14
+
+- **Setup:** baseline config, seeds 0 to 9, validation only. Brier, log loss, ECE (10
+  equal-width and 10 equal-count bins), reliability table at seed 42; accuracy of the MLP
+  on events outside the band. Temperature scaling and isotonic regression cross-fitted on
+  two stratified halves of validation; frozen hybrid (R1 to R4, 0.50 / 0.20 / 0.80) on raw
+  and recalibrated p. Train ECE at seed 42.
+- **Numbers:** seed means: ECE 0.015 (equal-width), 0.017 (equal-count); Brier 0.154; mean
+  p 0.347 against signal fraction 0.343. Train ECE 0.008. Fitted temperature 1.016.
+  Events with p <= 0.20 or p >= 0.80: 0.475 of val, MLP accuracy 0.909 (p >= 0.80: 0.890;
+  p <= 0.20: 0.914). Largest reliability gap at seed 42: bin 0.6 to 0.7, mean p 0.648 vs
+  signal fraction 0.603. Frozen hybrid, raw / temperature / isotonic: coverage 0.632 /
+  0.630 / 0.636, accuracy on decided 0.852 / 0.853 / 0.853, Recall* 0.322 / 0.320 / 0.333.
+- **Files:** none in `results/`; script and JSON in the session notes folder
+  (`c6b-probes/probe_a.{py,json}`, D39).
+- **Interpretation:** the MLP's p is already close to calibrated (ECE 0.015, temperature
+  1.02), so "p >= 0.80" does mean at least 80% right (0.89 to 0.91 measured). The band is
+  not distorted by miscalibration, and recalibration moves every hybrid column by under
+  0.011. Calibration, label smoothing and focal loss cannot change the equal-coverage
+  comparison of F12: they barely reorder events, and this model needs no recalibration.
+
+## F23. Data scaling beyond the 20,000-event cap (C6b probe B, diagnostic), 2026-12-14
+
+- **Setup:** 230,000 extra events from the training partition with every frozen-split
+  EventId removed (0 missing values in the four features). Nested stratified training
+  sets of 1,500 to 96,000 events (the frozen train split for n <= 12,000, plus extra events
+  above), and all 242,000 for HGB and k-NN. Scaler fitted per training set; scored on the
+  frozen val split only. Baseline MLP (seeds 0 to 2), HGB defaults, k-NN k = 50 to 400 on
+  all events. Outside the brief's cap: a diagnostic, never a table row.
+- **Numbers:** MLP val macro-F1 / AUC (mean of 3 seeds): 1,500: 0.729 / 0.821; 3,000:
+  0.729 / 0.829; 6,000: 0.736 / 0.834; 12,000: 0.738 / 0.836; 24,000: 0.737 / 0.838;
+  48,000: 0.740 / 0.839; 96,000: 0.741 / 0.840 (std 0.001 to 0.006). HGB: 12,000: 0.726 /
+  0.822; 96,000: 0.732 / 0.832; 242,000: 0.737 / 0.835. k-NN on 242,000: best macro-F1
+  0.732 (k = 50), best AUC 0.831 (k = 100).
+- **Files:** none in `results/`; `c6b-probes/probe_b.{py,json}` in the session notes
+  folder (D39).
+- **Interpretation:** eight times the data lifts the MLP by +0.003 macro-F1 and +0.0045
+  AUC, about one seed std; HGB at 20 times the data and k-NN at 242,000 events reach the
+  MLP's 12,000-event level, not beyond it. Three model families converge on macro-F1
+  about 0.74 and AUC about 0.84, so that is close to the ceiling of these four features
+  (a rough Bayes-limit estimate, slightly optimistic for k-NN because k was read on val).
+  The plateau is set by the inputs, not by the 20,000 cap or the model (with F11, F13, F18).
+
+## F24. Readiness audit: more experiments or wrap up (C6b), 2026-12-14
+
+- **Setup:** brief deliverables checked against `results/`; questions a reader of a
+  15-page paper would ask, matched to F entries; idea search (web, Sonnet subagent, sources
+  in D39); candidates ranked by what each teaches, cost and risk to frozen items; probes
+  F22 and F23 for the two candidates that a run could settle.
+- **Numbers:** deliverables: five-row table, loss figure, stacked bar, two worked cases,
+  tuning summary, review counts all exist (`results/final/`, `results/figures/`,
+  `results/hybrid/worked_cases.md`); missing only the C7 notebook and C8 paper. Reader
+  questions already answered: model limit or input limit (F7, F11, F13, F18, F23); tuning
+  real or noise (F8, F21); rules near their limit (F10, F17); hybrid vs MLP confidence
+  (F9, F12); class balance (F16); is p calibrated (F22); more data (F23); what goes to
+  review (F20); table noise (F21). Ranked candidates (value / cost / frozen-risk):
+  1. Chow's rule and risk-coverage framing of F12, as paper text with the E1 curve: high
+     / none / none. Explains why ranking by |p - 0.5| beats rule agreement at equal coverage
+     when p is calibrated (F22).
+  2. Calibration: done (F22); one reliability figure for the paper.
+  3. Learning curve and Bayes-ceiling estimate: done (F23).
+  4. Split-conformal band (set of size 2 = review): low / about 1 min / none if outside
+     the table. With calibrated p it yields another band on |p - 0.5| with a marginal
+     coverage guarantee; the equal-coverage ranking stays that of F12.
+  5. Numerical embeddings, FT-Transformer, TabPFN: would only confirm the plateau (three
+     families meet at the same ceiling in F23); TabPFN needs a dependency.
+  6. Label smoothing, focal loss: would only confirm; they target calibration, which F22
+     shows is not a problem.
+- **Files:** this entry; D39.
+- **Interpretation:** verdict (a), ready to wrap up: C7 notebook, then C8 paper. No open
+  candidate can move a main-table number beyond noise (the ceiling estimate in F23 is
+  0.003 macro-F1 above the baseline), and the two questions only runs could answer
+  (calibration, data) are now answered. What remains is explanation, which belongs in the
+  paper. Two notes for C7 and C8: the brief asks for a short report and says a conference
+  paper is outside the assignment, so the paper must still contain every brief item
+  (data card, rule list, decision table, one tuning benefit and one failure); and if the
+  paper cites F22 or F23, C7 ports `probe_a` and `probe_b` into an `atlas` stage so the
+  numbers reach `results/` by code (D39).
