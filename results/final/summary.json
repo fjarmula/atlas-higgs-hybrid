@@ -1,0 +1,164 @@
+{
+  "val": {
+    "rows": {
+      "Baseline MLP": {
+        "n": 4000,
+        "decided": 4000,
+        "coverage": 1.0,
+        "accuracy_on_decided": 0.771,
+        "recall_star": 0.593,
+        "reviews": 0,
+        "reviewed_positives": 0,
+        "positives_labelled_negative": 558
+      },
+      "Expert": {
+        "n": 4000,
+        "decided": 2391,
+        "coverage": 0.5978,
+        "accuracy_on_decided": 0.813,
+        "recall_star": 0.2954,
+        "reviews": 1609,
+        "reviewed_positives": 671,
+        "positives_labelled_negative": 295
+      },
+      "Baseline hybrid": {
+        "n": 4000,
+        "decided": 2552,
+        "coverage": 0.638,
+        "accuracy_on_decided": 0.8534,
+        "recall_star": 0.3326,
+        "reviews": 1448,
+        "reviewed_positives": 646,
+        "positives_labelled_negative": 269
+      },
+      "Tuned MLP": {
+        "n": 4000,
+        "decided": 4000,
+        "coverage": 1.0,
+        "accuracy_on_decided": 0.7722,
+        "recall_star": 0.609,
+        "reviews": 0,
+        "reviewed_positives": 0,
+        "positives_labelled_negative": 536
+      },
+      "Tuned hybrid": {
+        "n": 4000,
+        "decided": 2510,
+        "coverage": 0.6275,
+        "accuracy_on_decided": 0.8526,
+        "recall_star": 0.3217,
+        "reviews": 1490,
+        "reviewed_positives": 668,
+        "positives_labelled_negative": 262
+      }
+    },
+    "outcomes": {
+      "Baseline MLP": {
+        "correct": 3084,
+        "incorrect": 916,
+        "review": 0
+      },
+      "Expert": {
+        "correct": 1944,
+        "incorrect": 447,
+        "review": 1609
+      },
+      "Baseline hybrid": {
+        "correct": 2178,
+        "incorrect": 374,
+        "review": 1448
+      },
+      "Tuned MLP": {
+        "correct": 3089,
+        "incorrect": 911,
+        "review": 0
+      },
+      "Tuned hybrid": {
+        "correct": 2140,
+        "incorrect": 370,
+        "review": 1490
+      }
+    }
+  },
+  "test": {
+    "rows": {
+      "Baseline MLP": {
+        "n": 4000,
+        "decided": 4000,
+        "coverage": 1.0,
+        "accuracy_on_decided": 0.7802,
+        "recall_star": 0.6054,
+        "reviews": 0,
+        "reviewed_positives": 0,
+        "positives_labelled_negative": 541
+      },
+      "Expert": {
+        "n": 4000,
+        "decided": 2435,
+        "coverage": 0.6088,
+        "accuracy_on_decided": 0.8136,
+        "recall_star": 0.2918,
+        "reviews": 1565,
+        "reviewed_positives": 686,
+        "positives_labelled_negative": 285
+      },
+      "Baseline hybrid": {
+        "n": 4000,
+        "decided": 2578,
+        "coverage": 0.6445,
+        "accuracy_on_decided": 0.8569,
+        "recall_star": 0.3392,
+        "reviews": 1422,
+        "reviewed_positives": 657,
+        "positives_labelled_negative": 249
+      },
+      "Tuned MLP": {
+        "n": 4000,
+        "decided": 4000,
+        "coverage": 1.0,
+        "accuracy_on_decided": 0.7845,
+        "recall_star": 0.6193,
+        "reviews": 0,
+        "reviewed_positives": 0,
+        "positives_labelled_negative": 522
+      },
+      "Tuned hybrid": {
+        "n": 4000,
+        "decided": 2549,
+        "coverage": 0.6372,
+        "accuracy_on_decided": 0.8607,
+        "recall_star": 0.3333,
+        "reviews": 1451,
+        "reviewed_positives": 675,
+        "positives_labelled_negative": 239
+      }
+    },
+    "outcomes": {
+      "Baseline MLP": {
+        "correct": 3121,
+        "incorrect": 879,
+        "review": 0
+      },
+      "Expert": {
+        "correct": 1981,
+        "incorrect": 454,
+        "review": 1565
+      },
+      "Baseline hybrid": {
+        "correct": 2209,
+        "incorrect": 369,
+        "review": 1422
+      },
+      "Tuned MLP": {
+        "correct": 3138,
+        "incorrect": 862,
+        "review": 0
+      },
+      "Tuned hybrid": {
+        "correct": 2194,
+        "incorrect": 355,
+        "review": 1451
+      }
+    }
+  }
+}
