@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import time
 from dataclasses import asdict
 from pathlib import Path
 
@@ -20,6 +19,14 @@ from atlas_hybrid.features import Scaler
 def _write_json(obj: dict, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2) + "\n")
+
+
+def _save_figure(fig, path_stem: Path) -> None:
+    """PDF for the paper, PNG for quick review. No timestamps, so reruns give identical files."""
+    path_stem.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path_stem.with_suffix(".pdf"), metadata={"CreationDate": None})
+    fig.savefig(path_stem.with_suffix(".png"), dpi=150)
+    plt.close(fig)
 
 
 def run_data(cfg: Config) -> None:
@@ -46,9 +53,7 @@ def run_eda(cfg: Config) -> None:
         ),
     }
     for name, fig in figures.items():
-        fig.savefig(out / f"{name}.pdf")
-        fig.savefig(out / f"{name}.png", dpi=150)
-        plt.close(fig)
+        _save_figure(fig, out / name)
     print(f"eda: {len(train)} training events -> {out}")
 
 
@@ -64,15 +69,17 @@ def run_baseline(cfg: Config) -> None:
     x = {k: scaler.transform(v) for k, v in parts.items()}
     y = {k: v[data.LABEL].to_numpy() for k, v in parts.items()}
 
-    start = time.perf_counter()
     result = mlp.train_mlp(
         x["train"], y["train"], x["val"], y["val"], cfg.baseline, cfg.train, cfg.seed
     )
-    seconds = time.perf_counter() - start
 
     out = cfg.root / "results" / "baseline"
     out.mkdir(parents=True, exist_ok=True)
     result.history.to_csv(out / "loss_history.csv", index=False)
+    _save_figure(
+        plots.loss_curves(result.history, result.best_epoch),
+        cfg.root / "results" / "figures" / "baseline_loss",
+    )
     val_p = mlp.predict_proba(result.model, x["val"])
     summary = {
         "seed": cfg.seed,
@@ -82,7 +89,6 @@ def run_baseline(cfg: Config) -> None:
         "n_parameters": mlp.n_parameters(result.model),
         "epochs_run": len(result.history),
         "best_epoch": result.best_epoch,
-        "train_seconds": round(seconds, 1),
         "val": metrics.probability_scores(y["val"], val_p),
     }
     _write_json(summary, out / "summary.json")
