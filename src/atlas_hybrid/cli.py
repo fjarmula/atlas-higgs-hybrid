@@ -6,7 +6,10 @@ import argparse
 import json
 from pathlib import Path
 
-from atlas_hybrid import data
+import matplotlib.pyplot as plt
+import pandas as pd
+
+from atlas_hybrid import data, plots
 from atlas_hybrid.config import DEFAULT_CONFIG, Config, load_config
 
 
@@ -26,7 +29,26 @@ def run_data(cfg: Config) -> None:
         print(f"{name:>5}: n={s['n']:>5}  signal={s['signal']:>5}  frac={s['signal_fraction']}")
 
 
-STAGES = {"data": run_data}
+def run_eda(cfg: Config) -> None:
+    """Exploratory figures from the training split only."""
+    table = pd.read_csv(cfg.data.processed_path)
+    train = table[table[data.SPLIT] == "train"]
+    out = cfg.root / "results" / "figures"
+    out.mkdir(parents=True, exist_ok=True)
+    figures = {
+        "eda_feature_distributions": plots.feature_distributions(train, cfg.data.features),
+        "eda_signal_fraction_map": plots.signal_fraction_map(
+            train, "DER_mass_vis", "PRI_tau_pt", bins=10
+        ),
+    }
+    for name, fig in figures.items():
+        fig.savefig(out / f"{name}.pdf")
+        fig.savefig(out / f"{name}.png", dpi=150)
+        plt.close(fig)
+    print(f"eda: {len(train)} training events -> {out}")
+
+
+STAGES = {"data": run_data, "eda": run_eda}
 
 
 def main(argv: list[str] | None = None) -> None:
