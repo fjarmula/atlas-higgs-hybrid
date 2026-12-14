@@ -47,8 +47,13 @@ def mlp_class(p: np.ndarray) -> np.ndarray:
     return (np.asarray(p) >= THRESHOLD).astype(int)
 
 
-def decide(p: np.ndarray, expert: np.ndarray) -> HybridOutput:
-    """Apply the brief's policy to MLP probabilities `p` and expert codes (1, 0, UNCERTAIN)."""
+def decide(p: np.ndarray, expert: np.ndarray, low: float = LOW, high: float = HIGH) -> HybridOutput:
+    """Apply the brief's policy to MLP probabilities `p` and expert codes (1, 0, UNCERTAIN).
+
+    `low` and `high` default to the frozen band; only the band-sweep experiment moves them.
+    """
+    if not 0 <= low <= THRESHOLD <= high <= 1:
+        raise ValueError("band must satisfy 0 <= low <= 0.5 <= high <= 1")
     p = np.asarray(p, dtype=float)
     expert = np.asarray(expert)
     if p.shape != expert.shape:
@@ -60,7 +65,7 @@ def decide(p: np.ndarray, expert: np.ndarray) -> HybridOutput:
 
     mlp = mlp_class(p)
     uncertain = expert == UNCERTAIN
-    confident = (p >= HIGH) | (p <= LOW)
+    confident = (p >= high) | (p <= low)
     reason = np.select(
         [~uncertain & (expert == mlp), ~uncertain, confident],
         [AGREE, DISAGREE, CONFIDENT],
