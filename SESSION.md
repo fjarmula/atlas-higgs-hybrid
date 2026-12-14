@@ -4,9 +4,9 @@ Living handoff note. Update it at every checkpoint; keep it short. History lives
 
 ## Now
 
-- **Stage:** C4 (baseline hybrid and evaluation), awaiting user review.
-- **Branch:** `feat/c4-hybrid`; C3 is merged into `main` (PR #3).
-- Reproduce: `make data && make baseline && make expert && make hybrid`.
+- **Stage:** agent-environment pass between C4 and C5, awaiting user review.
+- **Branch:** `chore/agent-env`; C4 is merged into `main` (PR #4).
+- Reproduce and check: `make reproduce` (every stage; fails if `results/` differs from git).
 
 ## Next
 
@@ -15,6 +15,8 @@ control, same budget, trial 0 is the baseline (D14). Optuna is added in C5. The 
 MLP's val and test probabilities go through `hybrid.decide` unchanged (thresholds frozen)
 to give the last two rows; `metrics.review_scores` and `tables.results_table` build them.
 Per-event C4 outputs: `results/runs/hybrid/predictions.csv` (git-ignored).
+Cleanup from the PR #4 review: `hybrid.py:86` reads `not len(merged) == ...`; use `!=`.
+C5 adds its tuning target to `make reproduce`.
 
 ## Open questions for the user
 
@@ -31,3 +33,5 @@ None.
 | 2026-12-14 | C3 | Submitted for review |
 | 2026-12-14 | C3 | Merged via PR #3 |
 | 2026-12-14 | C4 | Submitted for review |
+| 2026-12-14 | C4 | Merged via PR #4 |
+| 2026-12-14 | agent env | Submitted for review (D27, D28) |
