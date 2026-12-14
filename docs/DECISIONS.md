@@ -204,3 +204,25 @@ Why: a fixed rule rules out picking cases that flatter the method. Group A uses
 agreement on signal so the one signal rule (R1) appears; agreement on background would
 show only the simpler background rules. The cases are illustrations, not evidence, so
 the true label is printed but is not used to choose them.
+
+## D27. Byte-identical results enforced by `make reproduce`
+`make reproduce` reruns every pipeline stage and fails if any file under `results/`
+differs from git or is new. It is a Make target, not a pytest test, because tests never
+read the real data. The checkpoint skill and `pr-reviewer` both run it; the reviewer links
+the main checkout's `data/raw` into its worktree, so no download is needed.
+Alternatives: keep the invariant as a written rule; hash single files in a test.
+Why: the written rule did not stop PDF timestamps blocking PR #1, the reviewer asked twice
+for an enforced check, and on PR #4 it could not rerun at all. A full rerun takes about
+25 s today. The tuning stage adds its target to `reproduce`; if its runtime grows past a
+few minutes, the target is split rather than dropped.
+
+## D28. Stage sessions start from a short brief built by a `stage-brief` skill
+The coordinating session confirms the previous PR is merged and `main` is pulled, carries
+the reviewer's notes into the brief, and fills a template of stage-specific fields only.
+Only the session that owns a branch commits to it.
+Alternatives: hand-written briefs (C1 to C4); a template file in `docs/`.
+Why: C2 was branched from an unmerged C1; the C3 and C4 briefs were 740 and 644 words,
+mostly repeating `CLAUDE.md`; PR #1 reviewer notes were lost between stages; and the
+coordinator and the C3 session both committed the same `CLAUDE.md` rule (48bee00,
+2beb524, reverted in b75bfaf). A skill holds the merge check as a step to run, which a
+template file would not.
