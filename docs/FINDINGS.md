@@ -154,16 +154,16 @@ unweighted. "val" is the 4,000-event validation split, "test" the 4,000-event te
   is reached, score on val. This is the best any rule base on these features can do at
   this granularity. Also AUC of single features and the MLP inside the val events the
   expert leaves uncertain.
-- **Numbers:** val accuracy at coverage about 0.609: 2D mass x tau pT (100 cells)
-  0.819; 3D adding MET (216 cells) 0.827; 3D adding lepton pT (216 cells) 0.801;
-  current R1 to R4 0.813 at 0.598. 2D oracle at 0.40 coverage 0.863, at 1.00 0.732.
+- **Numbers:** val accuracy at coverage about 0.609 (cells used of non-empty train
+  cells): 2D mass x tau pT (61 of 100) 0.819; 3D adding MET (141 of 214) 0.827; 3D
+  adding lepton pT (132 of 216) 0.801; current R1 to R4 0.813 at 0.598. 2D oracle at 0.40 coverage 0.863, at 1.00 0.732.
   Inside the 1,609 uncertain val events (signal fraction 0.417), AUC: tau pT 0.597,
   MET 0.522, visible mass 0.541, lepton pT 0.482, MLP p 0.729.
 - **Files:** `results/study/probes.json` (`p5_oracle`).
 - **Interpretation:** four rules on two features reach 0.813, and 100 purity-ranked
   cells on the same two features reach only 0.819 at the same coverage, so R1 to R4
   are within 0.006 of the limit of rules on mass and tau pT. MET can add at most about
-  0.008 at this coverage, and that upper bound uses 216 cells; a handful of readable
+  0.008 at this coverage, and that upper bound uses 141 cells; a handful of readable
   rules would recover part of it. Lepton pT adds nothing (finer cells overfit). Inside
   the uncertain region no single feature has AUC above 0.60, while the MLP has 0.73:
   what is left there is in feature interactions that one-dimensional facts cannot

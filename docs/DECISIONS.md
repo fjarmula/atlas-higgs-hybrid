@@ -274,7 +274,8 @@ events and never the excluded columns. Settings live in `[study]`; the stage is 
 Alternatives: score probes on test; tune HGB and k-NN on validation.
 Why: probes inform choices that are still open, so test must stay unseen. Tuning the
 references on validation would make them optimistic against an MLP that was not.
-The oracle's 3D cells are finer than the 2D ones (216 vs 100), so its 3D numbers are an
+The oracle's 3D cells are finer than the 2D ones (up to 216 vs 100; 214 and 216 are
+non-empty in train for the MET and lepton pT variants), so its 3D numbers are an
 upper bound, not a like-for-like comparison.
 
 ## D33. Derived inputs for the MLP run as a study row only (E4)
@@ -301,7 +302,7 @@ main table.
 ## D35. The expert's limit is argued, not patched; R1 to R4 stay frozen (E6)
 Proposal: keep R1 to R4 frozen and report F10 as the expert's limit: 100 purity-ranked
 cells on mass and tau pT reach 0.819 at the expert's coverage against R1 to R4's 0.813;
-adding MET gives at most 0.827 with 216 cells; lepton pT gives 0.801. Optionally, run one
+adding MET gives at most 0.827 with 141 of 214 non-empty cells; lepton pT gives 0.801. Optionally, run one
 or two MET rules as an expert variant outside the main table.
 Approval needed: only for the variant to enter the main table (rule base frozen after C3).
 Why: the possible gain (under 0.008 accuracy on decided) is below what the hybrid policy
