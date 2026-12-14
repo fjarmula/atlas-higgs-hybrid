@@ -51,3 +51,112 @@ def test_outcome_bars_one_bar_segment_per_system_and_outcome():
     ax = fig.axes[0]
     assert len(ax.patches) == 6
     assert [t.get_text() for t in ax.get_yticklabels()] == ["A", "B"]
+
+
+def test_tuning_best_so_far_has_step_line_and_dots_per_sampler_plus_baseline():
+    rows = [(s, t, 0.73 + 0.001 * t, 0.73 + 0.001 * t) for s in ("tpe", "random") for t in range(5)]
+    df = pd.DataFrame(rows, columns=["sampler", "trial", "macro_f1", "best_so_far"])
+    fig = plots.tuning_best_so_far(df, 0.73)
+    ax = fig.axes[0]
+    assert len(fig.axes) == 1
+    assert len(ax.lines) == 5  # 2 dot series, 2 step lines, baseline
+    assert ax.get_ylim()[0] == 0.73 - 0.02
+
+
+def _e1() -> dict:
+    rows = [
+        {
+            "halfwidth": h,
+            "coverage": 0.95 - h,
+            "accuracy": 0.78 + h / 10,
+            "mlp_accuracy": 0.79 + h / 10,
+            "frozen": h == 0.3,
+        }
+        for h in (0.0, 0.15, 0.3, 0.45)
+    ]
+    seeds = [{"coverage": 0.6, "accuracy": 0.8}, {"coverage": 0.62, "accuracy": 0.82}]
+    return {"per_band": rows, "expert_vs_mlp": {"per_seed": seeds}}
+
+
+def test_band_sweep_marks_frozen_band_and_expert_point():
+    fig = plots.band_sweep(_e1())
+    ax = fig.axes[0]
+    labels = [t.get_text() for t in ax.get_legend().get_texts()]
+    assert "frozen 0.20/0.80" in labels
+    assert "expert R1-R4" in labels
+    assert len(ax.lines) == 2
+
+
+def _stat(mean: float) -> dict:
+    return {"mean": mean, "std": 0.003, "min": mean - 0.005, "max": mean + 0.005}
+
+
+def test_architecture_grid_has_line_per_depth_and_residual_series():
+    configs = [
+        {
+            "name": f"plain {d}x{w}",
+            "kind": "plain",
+            "depth": d,
+            "width": w,
+            "n_parameters": d * w * w,
+            "macro_f1": _stat(0.74),
+        }
+        for d in (1, 2)
+        for w in (16, 32)
+    ]
+    configs.append(
+        {
+            "name": "residual 2x64",
+            "kind": "residual",
+            "depth": 2,
+            "width": 64,
+            "n_parameters": 9000,
+            "macro_f1": _stat(0.75),
+        }
+    )
+    fig = plots.architecture_grid({"configs": configs, "baseline_config": "plain 2x32"}, 0.0027)
+    ax = fig.axes[0]
+    assert ax.get_xscale() == "log"
+    assert len(ax.containers) == 3  # depth 1, depth 2, residual
+    assert len(ax.patches) == 1  # baseline band
+
+
+def test_expert_vs_oracle_draws_curves_and_expert_hybrid_points():
+    curve = [
+        {"val_coverage": 0.4, "val_accuracy": 0.9},
+        {"val_coverage": 0.9, "val_accuracy": 0.8},
+    ]
+    probes = {
+        "p4_selective": {
+            "baseline_mlp": [
+                {"target_coverage": 0.4, "accuracy": 0.92},
+                {"target_coverage": 0.9, "accuracy": 0.82},
+            ]
+        },
+        "p5_oracle": {
+            "curves": {
+                "2D mass x tau_pt": curve,
+                "3D mass x tau_pt x PRI_met": curve,
+                "3D mass x tau_pt x PRI_lep_pt": curve,
+            }
+        },
+    }
+    point = {"coverage": 0.6, "accuracy_on_decided": 0.81}
+    keys = ("R1-R4", "R1-R4+R5", "R1-R4+R5+R6")
+    e6 = {"val": dict.fromkeys(keys, point), "hybrid_val": dict.fromkeys(keys, point)}
+    ax = plots.expert_vs_oracle(probes, e6).axes[0]
+    assert len(ax.lines) == 4  # MLP + three oracle curves
+    assert ax.get_xlim()[0] == 0.35
+    assert sum(len(c.get_offsets()) for c in ax.collections) == 6  # 3 expert + 3 hybrid
+
+
+def test_features_4_vs_30_draws_two_bars_for_each_of_six_metrics():
+    metrics = ("macro_f1", "accuracy", "roc_auc", "coverage", "accuracy_on_decided", "recall_star")
+    summary = {
+        "4 features": {m: _stat(0.6) for m in metrics},
+        "30 features": {m: _stat(0.7) for m in metrics},
+    }
+    ax = plots.features_4_vs_30({"summary": summary}).axes[0]
+    assert len(ax.containers) == 4  # two bar sets, two error-bar sets
+    assert len(ax.patches) == 12
+    assert ax.get_ylim() == (0.0, 1.0)

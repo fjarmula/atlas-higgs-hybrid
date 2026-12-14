@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-from atlas_hybrid import data, hybrid, metrics, mlp, plots, rules, study, tables, tuning
+from atlas_hybrid import data, findings, hybrid, metrics, mlp, plots, rules, study, tables, tuning
 from atlas_hybrid.config import DEFAULT_CONFIG, Config, load_config
 from atlas_hybrid.experiments.common import ExperimentInputs
 from atlas_hybrid.experiments.registry import REGISTRY
@@ -408,6 +408,62 @@ def run_experiment(cfg: Config, name: str) -> None:
     print((out / f"{name}.md").read_text())
 
 
+def run_findings(cfg: Config) -> None:
+    """C6: review queue and bootstrap intervals from the saved per-event outputs.
+
+    Reads the decisions `atlas hybrid` and `atlas final` saved; trains and selects nothing.
+    """
+    runs = cfg.root / "results" / "runs"
+    features = list(cfg.data.features)
+    events = {
+        "baseline": pd.read_csv(runs / "hybrid" / "predictions.csv"),
+        "tuned": pd.read_csv(runs / "tuned_hybrid" / "predictions.csv"),
+    }
+    queue = {
+        f"{name.capitalize()} hybrid": {
+            k: findings.review_queue(ev[ev[data.SPLIT] == k].reset_index(drop=True), features)
+            for k in ("val", "test")
+        }
+        for name, ev in events.items()
+    }
+    queue = study.rounded(queue)
+    study_out = cfg.root / "results" / "study"
+    _write_json(queue, study_out / "c6_review_queue.json")
+    (study_out / "c6_review_queue.md").write_text(findings.render_review_queue(queue, features))
+
+    decisions = _five_rows(events, "test")
+    y = decisions.pop("y")
+    boot = study.rounded(findings.bootstrap_table(y, decisions, cfg.study.n_bootstrap, cfg.seed))
+    final = cfg.root / "results" / "final"
+    _write_json(boot, final / "bootstrap_test.json")
+    md = findings.render_bootstrap(boot)
+    (final / "bootstrap_test.md").write_text(md)
+    print(md)
+
+
+def run_figures(cfg: Config) -> None:
+    """C6 paper figures, drawn only from tracked result files; trains nothing."""
+    res = cfg.root / "results"
+
+    def load(name: str) -> dict:
+        return json.loads((res / "study" / f"{name}.json").read_text())
+
+    tuning_summary = json.loads((res / "tuning" / "summary.json").read_text())
+    figures = {
+        "c6_tuning_best_so_far": plots.tuning_best_so_far(
+            pd.read_csv(res / "tuning" / "best_so_far.csv"),
+            tuning_summary["baseline_trial_macro_f1"],
+        ),
+        "c6_band_sweep": plots.band_sweep(load("e1")),
+        "c6_architecture_grid": plots.architecture_grid(load("e2"), cfg.experiments.seed_std),
+        "c6_expert_vs_oracle": plots.expert_vs_oracle(load("probes"), load("e6")),
+        "c6_features_4_vs_30": plots.features_4_vs_30(load("e7")),
+    }
+    for name, fig in figures.items():
+        _save_figure(fig, res / "figures" / name)
+    print(f"figures: {', '.join(figures)}")
+
+
 STAGES = {
     "data": run_data,
     "eda": run_eda,
@@ -417,6 +473,8 @@ STAGES = {
     "tune": run_tune,
     "final": run_final,
     "probe": run_probe,
+    "findings": run_findings,
+    "figures": run_figures,
     **{name: (lambda cfg, n=name: run_experiment(cfg, n)) for name in REGISTRY},
 }
 

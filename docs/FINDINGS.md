@@ -300,3 +300,71 @@ unweighted. "val" is the 4,000-event validation split, "test" the 4,000-event te
   rules and band, a better MLP lifts every hybrid column, so the hybrid is limited by the
   MLP's inputs, not by its policy. Of all C5c changes, only the inputs raised macro-F1,
   accuracy or AUC by more than 2 seed std.
+
+## F19. TPE vs random search, best-so-far curve (C6), 2026-12-14
+
+- **Setup:** the C5 trial log drawn as best-so-far validation macro-F1 per trial, 40
+  trials per sampler, same space and seed (F4); no new runs.
+- **Numbers:** final best TPE 0.7395 (reached at trial 38), random 0.7389 (reached at
+  trial 10); baseline config 0.7359. Median trial: TPE 0.7351, random 0.7320. Trials within
+  2 seed std (0.0054) of their sampler's best: TPE 23 of 40, random 18 of 40.
+- **Files:** `results/tuning/best_so_far.csv`, figure `results/figures/c6_tuning_best_so_far`.
+- **Interpretation:** TPE spends more of its budget near the top (higher median, more
+  trials near the best), but both curves end 0.0006 apart, inside one seed std (F8). On
+  this space the sampler does not change the outcome; random search found its best by
+  trial 10.
+
+## F20. What the review queue holds (C6), 2026-12-14
+
+- **Setup:** saved per-event decisions of the baseline and tuned hybrids (thresholds 0.50,
+  0.20, 0.80), validation and test; accepted vs reviewed events and each reason code.
+  Descriptive: no choice is made from it.
+- **Numbers:** baseline hybrid, test: 1,422 reviewed (0.356 of events) with signal
+  fraction 0.462, against 0.277 among the 2,578 accepted; the queue holds 0.479 of all
+  signal events. Mean |p - 0.5|: reviewed 0.147, accepted 0.360; 0.969 of reviewed events
+  have 0.20 < p < 0.80. Reasons: uncertain_band 1,225 (0.86 of reviews), disagree 197;
+  accepted agree 2,238 (accuracy 0.855), uncertain_confident 340 (accuracy 0.871).
+  Median tau pT reviewed 35.0 vs accepted 27.7 GeV; median MET of disagree events 76.7 GeV
+  and visible mass 89.1 GeV, against 35.7 and 73.6 over all test events. Validation
+  agrees: reviewed signal fraction 0.446 vs 0.284, 0.471 of signal reviewed. Tuned
+  hybrid, test: 1,451 reviewed, signal fraction 0.465, 0.492 of signal reviewed.
+- **Files:** `results/study/c6_review_queue.{json,md}`.
+- **Interpretation:** the queue is where the MLP is unsure, not where the rules are:
+  86% of reviews are expert-silent events inside the band, and almost every reviewed
+  event has p in (0.20, 0.80). It is signal-rich (0.46 vs 0.34 overall), which is why
+  Recall* stays near 0.34: about half of the signal goes to a human. Rule conflicts are
+  rare (5% of events), close to 50/50 signal (0.477 on test), and have a median MET about
+  twice the overall median.
+
+## F21. Bootstrap intervals of the test table (C6), 2026-12-14
+
+- **Setup:** 1,000 resamples of the 4,000 test events with replacement (seed 42), the
+  five main-table rows with models fixed; percentile 95% intervals per row and for five
+  paired row differences on the same resamples. Seed noise is not in these intervals
+  (F8 measures it).
+- **Numbers:** row intervals are about +/-0.013 for accuracy on decided, +/-0.014 for
+  coverage and +/-0.024 for Recall* (e.g. baseline hybrid 0.857, 0.844 to 0.870).
+  Paired differences: hybrid - expert accuracy +0.043 (+0.035 to +0.052), coverage +0.036,
+  Recall* +0.047, all beyond noise; tuned - baseline MLP accuracy +0.004 (-0.001 to
+  +0.010), not beyond noise, Recall* +0.014 (+0.004 to +0.025); tuned - baseline hybrid
+  accuracy +0.004 (-0.000 to +0.008) and Recall* -0.006 (-0.013 to +0.002), not beyond
+  noise, coverage -0.007 (-0.013 to -0.002).
+- **Files:** `results/final/bootstrap_test.{json,md}`; the main table
+  `results/final/table_test.md` is unchanged.
+- **Interpretation:** the differences between the brief's systems (MLP, expert, hybrid)
+  are many times event noise. The tuned rows differ from the baseline rows by less than
+  event noise in accuracy, and their small Recall* and coverage shifts come from the
+  tuned model calling more events signal, which F8's seed spread shows is not a better
+  model. Paper claims about tuned vs baseline rows should cite "no measurable difference".
+
+## C6 summary: which figure supports which finding
+
+| Figure (`results/figures/`) | Findings | Claim it supports |
+|---|---|---|
+| `c6_tuning_best_so_far` | F4, F8, F19 | TPE and random end 0.0006 apart, inside seed noise |
+| `c6_architecture_grid` | F13 | capacity and architecture do not matter on four inputs |
+| `c6_band_sweep` | F9, F12 | the hybrid is below the MLP's own confidence at every band |
+| `c6_expert_vs_oracle` | F10, F17 | readable rules sit on the best-cell oracle curve, far below the MLP |
+| `c6_features_4_vs_30` | F11, F18 | inputs, not models or rules, limit every system |
+| `outcomes_test` (C5) | F3, F21 | share correct, wrong and reviewed per system |
+| none (tables) | F20, F21 | review-queue content; which table differences exceed noise |

@@ -114,15 +114,20 @@ in `[experiments.e6]` (D37); the main table, R1 to R4, inputs and thresholds are
 unchanged.
 
 ### C6. Findings beyond the brief
-Candidate analyses, chosen at checkpoint C5 by what the data shows:
-- Architecture study: validation macro-F1 vs depth and width over several seeds, to
-  say whether capacity matters at all with four input features.
-- TPE vs random search: best-so-far validation score per trial, same budget.
-- Seed and bootstrap spread of every table entry (is a difference larger than noise?).
-- What the review queue contains: signal fraction, kinematics, MLP confidence.
-- Coverage vs accuracy as the uncertainty band (0.20 / 0.80) is varied (analysis only,
-  the frozen thresholds stay in the main table).
-- Cost of the 4-feature restriction: same MLP on all 30 features.
+Short version, no new training (D38). Stages `atlas findings` and `atlas figures` (both in
+`make reproduce`, under a minute together). Status of the candidate analyses:
+- Architecture study: done in C5c, F13; figure `c6_architecture_grid`.
+- TPE vs random search, best-so-far per trial: F19; figure `c6_tuning_best_so_far`.
+- Seed spread: done in C5b, F8. Bootstrap spread of every test table entry: F21,
+  `results/final/bootstrap_test.{json,md}` (event resampling, models fixed).
+- Review queue (signal fraction, kinematics, MLP confidence, reason codes): F20,
+  `results/study/c6_review_queue.{json,md}`.
+- Coverage vs accuracy as the band varies: done in C5c, F12; figure `c6_band_sweep`.
+- Expert vs oracle: F10, F17; figure `c6_expert_vs_oracle`.
+- Cost of the 4-feature restriction: done in C5b/C5c, F11, F18; figure
+  `c6_features_4_vs_30`.
+Figures are in `results/figures/c6_*.{pdf,png}`; the FINDINGS "C6 summary" maps each
+figure to its findings for C8.
 
 ### C7. Notebook
 Thin `notebooks/report.ipynb` that calls the package and reproduces every number and figure.
