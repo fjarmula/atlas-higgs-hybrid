@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-from atlas_hybrid import data, hybrid, metrics, mlp, plots, rules, tables, tuning
+from atlas_hybrid import data, hybrid, metrics, mlp, plots, rules, study, tables, tuning
 from atlas_hybrid.config import DEFAULT_CONFIG, Config, load_config
 from atlas_hybrid.features import Scaler
 
@@ -63,7 +63,9 @@ def _splits(cfg: Config) -> dict[str, pd.DataFrame]:
     return {name: table[table[data.SPLIT] == name].reset_index(drop=True) for name in data.SPLITS}
 
 
-def _model_inputs(cfg: Config):
+def _model_inputs(
+    cfg: Config,
+) -> tuple[dict[str, pd.DataFrame], Scaler, dict[str, np.ndarray], dict[str, np.ndarray]]:
     """Splits, the training-fitted scaler, scaled inputs and labels per split."""
     parts = _splits(cfg)
     scaler = Scaler.fit(parts["train"], cfg.data.features)
@@ -72,7 +74,12 @@ def _model_inputs(cfg: Config):
     return parts, scaler, x, y
 
 
-def _save_predictions(model, parts, x, path: Path) -> None:
+def _save_predictions(
+    model: torch.nn.Module,
+    parts: dict[str, pd.DataFrame],
+    x: dict[str, np.ndarray],
+    path: Path,
+) -> None:
     """Per-event val and test probabilities, keyed by EventId and split."""
     path.parent.mkdir(parents=True, exist_ok=True)
     preds = pd.concat(
@@ -336,6 +343,39 @@ def run_final(cfg: Config) -> None:
     print((final / "table_test.md").read_text())
 
 
+def run_probe(cfg: Config) -> None:
+    """Ceiling probe: train and validation only; the test split is dropped on load."""
+    torch.set_num_threads(1)
+    parts = {k: v for k, v in _splits(cfg).items() if k != "test"}
+    selected = json.loads((cfg.root / "results" / "tuning" / "summary.json").read_text())
+    tuned = tuning.row_config(
+        pd.Series(selected["best"][selected["selected_by"]]), cfg.baseline.activation
+    )
+    raw = study.read_full_raw(cfg.data.raw_path, cfg.data.partition, cfg.data.missing_value)
+    events = pd.concat(parts.values(), ignore_index=True)
+    full, full_cols = study.join_full_features(events, raw, data.LABEL, data.SPLIT)
+    expert = rules.ExpertSystem.fit(parts["train"], cfg.expert).infer(parts["val"])
+    results = study.build_probes(
+        parts,
+        full,
+        full_cols,
+        features=cfg.data.features,
+        label=data.LABEL,
+        study=cfg.study,
+        baseline=cfg.baseline,
+        tuned=tuned,
+        train_cfg=cfg.train,
+        seed=cfg.seed,
+        expert_decision=expert.decision,
+    )
+    out = cfg.root / "results" / "study"
+    _write_json(results, out / "probes.json")
+    (out / "probes.md").write_text(study.render_markdown(results))
+    print(f"probe: wrote {out}")
+    for name, s in results["p1_reference"]["scores"].items():
+        print(f"{name:>35}: {s}")
+
+
 STAGES = {
     "data": run_data,
     "eda": run_eda,
@@ -344,6 +384,7 @@ STAGES = {
     "hybrid": run_hybrid,
     "tune": run_tune,
     "final": run_final,
+    "probe": run_probe,
 }
 
 

@@ -86,3 +86,14 @@ id = "R4"
 if = ["PRI_tau_pt:LOW"]
 then = 0
 reason = "soft tau near the 20 GeV selection threshold, where jets faking taus are common"
+
+# Ceiling probe (`atlas probe`): train and validation only, never the test split.
+[study]
+seeds = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+knn_k = [15, 31, 63, 127]
+cv_folds = 5
+oracle_bins = 10
+oracle_bins_3d = 6
+coverages = [0.4, 0.5, 0.6, 0.609, 0.7, 0.8, 1.0]
+learning_fractions = [0.25, 0.5, 1.0]
+n_bootstrap = 1000
