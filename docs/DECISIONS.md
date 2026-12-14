@@ -277,15 +277,17 @@ references on validation would make them optimistic against an MLP that was not.
 The oracle's 3D cells are finer than the 2D ones (216 vs 100), so its 3D numbers are an
 upper bound, not a like-for-like comparison.
 
-## D33. Proposed, awaiting approval: derived inputs for the MLP (E4)
+## D33. Derived inputs for the MLP run as a study row only (E4)
 Proposal: add log1p of each feature, tau/lepton pT ratio and pT sum as MLP inputs, all
 computed from the four brief features. Run first as a study row with 10 seeds.
 Approval needed: changes the MLP inputs of the main table (frozen in PLAN, "Inputs").
 Expected gain 0.000 to 0.005 macro-F1 (F7: gradient boosting, invariant to monotone
 transforms, does not beat the MLP; F6: MET skewness 27.7). Recommendation: run as a
 study only; promote only if the 10-seed mean gain exceeds 2 seed std (0.005).
+Approved by the user (2026-12-14) as recommended: study row only; the main table keeps
+the four raw inputs.
 
-## D34. Proposed, awaiting approval: class weighting in the loss (E5)
+## D34. Class weighting runs as a study row only; D17 stands (E5)
 Proposal: `pos_weight` = train background/signal ratio (1.92) in `BCEWithLogitsLoss`.
 Approval needed: reverses D17. The MLP predicts signal for 29% of val events against 34%
 true signal (F6), so macro-F1 at the fixed 0.50 cut likely rises by 0.005 to 0.010, while
@@ -293,8 +295,10 @@ accuracy may fall and probabilities no longer estimate P(signal), which shifts w
 hybrid's 0.20 / 0.80 band means. Recommendation: study row only; keep D17 in the main
 table, because the gain is a threshold shift the brief fixes, not better ranking (AUC
 unchanged by construction up to training noise).
+Approved by the user (2026-12-14) as recommended: study row only; D17 stands in the
+main table.
 
-## D35. Proposed, awaiting approval: the expert's limit is argued, not patched (E6)
+## D35. The expert's limit is argued, not patched; R1 to R4 stay frozen (E6)
 Proposal: keep R1 to R4 frozen and report F10 as the expert's limit: 100 purity-ranked
 cells on mass and tau pT reach 0.819 at the expert's coverage against R1 to R4's 0.813;
 adding MET gives at most 0.827 with 216 cells; lepton pT gives 0.801. Optionally, run one
@@ -303,3 +307,5 @@ Approval needed: only for the variant to enter the main table (rule base frozen 
 Why: the possible gain (under 0.008 accuracy on decided) is below what the hybrid policy
 already gets from MLP confidence (F9), and inside the uncertain region no single feature
 reaches AUC 0.60 (F10), so more one-feature facts cannot close the gap.
+Approved by the user (2026-12-14) as recommended: the limit is argued from F10; R1 to R4
+stay frozen; MET rules are an optional variant outside the main table.

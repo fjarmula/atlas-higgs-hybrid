@@ -4,21 +4,19 @@ Living handoff note. Update it at every checkpoint; keep it short. History lives
 
 ## Now
 
-- **Stage:** C5b, audit and ceiling study, awaiting user review.
+- **Stage:** C5b, audit and ceiling study, approved by the user; PR next.
 - **Branch:** `feat/c5b-study`.
 - Reproduce and check: `make reproduce` (about 10 min; `make tune` about 7, `make probe` about 2).
 
 ## Next
 
-User decides D33 to D35 (derived inputs, class weighting, expert limit vs MET rules).
-Then C6 runs the approved experiments from the C5b table in `docs/PLAN.md` (E1 to E7),
+D33 to D35 approved as recommended (study rows only; expert limit argued).
+C6 runs the approved experiments from the C5b table in `docs/PLAN.md` (E1 to E7),
 logging each in `docs/FINDINGS.md`. Probe numbers: `results/study/probes.md`.
 
 ## Open questions for the user
 
-- D33: derived inputs (log1p, ratios) as a study row only, or also in the main table?
-- D34: class weighting as a study row only (recommended), or reverse D17?
-- D35: report the expert's limit (recommended), and run MET rules as a variant?
+None.
 
 ## Log
 
@@ -37,3 +35,4 @@ logging each in `docs/FINDINGS.md`. Probe numbers: `results/study/probes.md`.
 | 2026-12-14 | C5 | Submitted for review (D29, D30) |
 | 2026-12-14 | C5 | Merged via PR #6 |
 | 2026-12-14 | C5b | Submitted for review (D31 to D35) |
+| 2026-12-14 | C5b | Approved; D33 to D35 as recommended |
