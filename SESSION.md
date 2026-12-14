@@ -17,8 +17,7 @@ FINDINGS "C6 summary" and F24).
 
 ## Open questions for the user
 
-- `make reproduce` took 36.6 min wall on this run (E8 4.3 min, E9 0.25 min when run
-  alone), past the 20-min budget. Keep, or cut E8 seeds (5 to 3) and forward steps?
+None.
 
 ## Log
 

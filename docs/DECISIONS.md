@@ -400,6 +400,9 @@ Why: add-one answers "which single column is missing from the 4", groups answer 
 of information", and forward selection shows how few columns reach the 30-feature score.
 Forward selection picks on validation, so its curve is slightly optimistic; the add-one and
 group gains are the unbiased part.
+Runtime: `make reproduce` took 36.6 min wall on the C6c run (E8 4.3 min, E9 0.25 min when
+run alone), past the 20-min budget; the user kept the seeds and steps as they are
+(2026-12-14).
 
 ## D41. Stage C6c, E9: expert variants with one extra column, and one test row
 Choice: stage `atlas e9` (in `make reproduce`). Two variants, each R1 to R4 plus two rules,
