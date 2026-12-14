@@ -97,3 +97,56 @@ oracle_bins_3d = 6
 coverages = [0.4, 0.5, 0.6, 0.609, 0.7, 0.8, 1.0]
 learning_fractions = [0.25, 0.5, 1.0]
 n_bootstrap = 1000
+
+# C5c experiments E1 to E7 (`atlas e1` ... `atlas e7`, PLAN C5b table). Train and
+# validation for every choice; test only for an approved variant row, once (D36).
+[experiments]
+seeds = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+# Val macro-F1 seed std of the baseline (F8). A gain counts only above 2 of these.
+seed_std = 0.0027
+noise_factor = 2.0
+# Worker processes for seeded runs; 0 = one per CPU. Never changes a number.
+workers = 0
+# E2 architecture grid (plain MLPs) and residual + LayerNorm variants, 5 seeds each.
+arch_depths = [1, 2, 3, 4]
+arch_widths = [16, 32, 64, 128, 256]
+residual_depths = [2, 4]
+residual_widths = [64, 128]
+arch_seeds = [0, 1, 2, 3, 4]
+# E3: two disjoint ensembles of this many seeds from `seeds`.
+ensemble_size = 5
+# E1: hybrid band (0.5 - h, 0.5 + h); the frozen band is h = 0.30.
+band_halfwidths = [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45]
+
+# E6 expert variant (D35): the frozen facts with the unnamed intervals named, plus a MET
+# fact, so R1 to R4 fire exactly as before. Outside the main table.
+[[experiments.e6.facts]]
+feature = "DER_mass_vis"
+quantiles = [0.2, 0.6, 0.9]
+levels = ["LOW", "SHOULDER", "WINDOW", "HIGH"]
+
+[[experiments.e6.facts]]
+feature = "PRI_tau_pt"
+quantiles = [0.3, 0.7]
+levels = ["LOW", "MID", "HIGH"]
+
+[[experiments.e6.facts]]
+feature = "PRI_met"
+quantiles = [0.3, 0.8]
+levels = ["", "MODERATE", "HIGH"]
+
+[[experiments.e6.rules]]
+id = "R5"
+if = ["DER_mass_vis:SHOULDER", "PRI_tau_pt:HIGH", "PRI_met:HIGH"]
+then = 1
+reason = "neutrinos from both taus carry mass into MET, pulling visible mass below the peak"
+
+[[experiments.e6.rules]]
+id = "R6"
+if = ["DER_mass_vis:WINDOW", "PRI_tau_pt:MID", "PRI_met:MODERATE"]
+then = 0
+reason = "in the mass window, a softer tau with moderate MET is mostly Z -> tau tau and fakes"
+
+# Rule sets compared in E6, each R1 to R4 plus these extra rules.
+[experiments.e6]
+variants = [["R5"], ["R5", "R6"]]

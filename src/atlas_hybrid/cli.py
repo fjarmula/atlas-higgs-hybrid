@@ -14,6 +14,8 @@ import torch
 
 from atlas_hybrid import data, hybrid, metrics, mlp, plots, rules, study, tables, tuning
 from atlas_hybrid.config import DEFAULT_CONFIG, Config, load_config
+from atlas_hybrid.experiments import REGISTRY
+from atlas_hybrid.experiments.common import ExperimentInputs
 from atlas_hybrid.features import Scaler, scale_splits
 
 
@@ -371,6 +373,41 @@ def run_probe(cfg: Config) -> None:
         print(f"{name:>35}: {s}")
 
 
+def run_experiment(cfg: Config, name: str) -> None:
+    """One C5c experiment. The test split is loaded only for an approved variant row."""
+    torch.set_num_threads(1)
+    spec = REGISTRY[name]
+    parts = _splits(cfg)
+    if not spec.scores_test:
+        del parts["test"]
+    full, full_cols = None, ()
+    if spec.needs_full:
+        raw = study.read_full_raw(cfg.data.raw_path, cfg.data.partition, cfg.data.missing_value)
+        events = pd.concat(parts.values(), ignore_index=True)
+        full, cols = study.join_full_features(events, raw, data.LABEL, data.SPLIT)
+        full_cols = tuple(cols)
+    inputs = ExperimentInputs(
+        train=parts["train"],
+        val=parts["val"],
+        test=parts.get("test"),
+        full=full,
+        full_cols=full_cols,
+        features=cfg.data.features,
+        label=data.LABEL,
+        split=data.SPLIT,
+        baseline=cfg.baseline,
+        train_cfg=cfg.train,
+        expert=cfg.expert,
+        seed=cfg.seed,
+        cfg=cfg.experiments,
+    )
+    results = study.rounded(spec.run(inputs))
+    out = cfg.root / "results" / "study"
+    _write_json(results, out / f"{name}.json")
+    (out / f"{name}.md").write_text(spec.render(results))
+    print((out / f"{name}.md").read_text())
+
+
 STAGES = {
     "data": run_data,
     "eda": run_eda,
@@ -380,6 +417,7 @@ STAGES = {
     "tune": run_tune,
     "final": run_final,
     "probe": run_probe,
+    **{name: (lambda cfg, n=name: run_experiment(cfg, n)) for name in REGISTRY},
 }
 
 
