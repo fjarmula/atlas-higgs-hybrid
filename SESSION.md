@@ -18,10 +18,7 @@ The rule base is frozen from here on (R1-R4, D20, D21).
 
 ## Open questions for the user
 
-- The mass feature has three named levels (LOW / WINDOW / HIGH) instead of LOW / HIGH,
-  because a resonance needs a window (D20). Accept, or prefer a |m - m0| distance fact?
-- With R1-R4 no event can get both classes, so conflicts are 0 by construction (D21).
-  Acceptable, or add an overlapping rule so the conflict path is exercised on data?
+None.
 
 ## Log
 
