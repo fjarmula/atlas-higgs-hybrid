@@ -18,9 +18,12 @@ test:
 check: lint test
 
 # Pipeline stages. Each reads configs/default.toml and writes to data/ and results/.
-.PHONY: data eda
+.PHONY: data eda baseline
 data:
 	uv run atlas data
 
 eda:
 	uv run atlas eda
+
+baseline:
+	uv run atlas baseline
