@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from atlas_hybrid.features import Scaler
+from atlas_hybrid.features import Scaler, scale_splits
 
 FEATS = ("a", "b")
 
@@ -47,3 +47,12 @@ def test_constant_column_stays_finite():
 def test_output_dtype_float32():
     train = _train()
     assert Scaler.fit(train, FEATS).transform(train).dtype == np.float32
+
+
+def test_scale_splits_fits_on_train_only():
+    train = _train()
+    other = train.assign(**{f: train[f] * 100 for f in FEATS})
+    scaler, x = scale_splits({"train": train, "val": other}, FEATS)
+    assert scaler == Scaler.fit(train, FEATS)
+    assert np.allclose(x["train"], scaler.transform(train))
+    assert np.allclose(x["val"], scaler.transform(other))

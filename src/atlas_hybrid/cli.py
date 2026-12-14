@@ -14,7 +14,9 @@ import torch
 
 from atlas_hybrid import data, hybrid, metrics, mlp, plots, rules, study, tables, tuning
 from atlas_hybrid.config import DEFAULT_CONFIG, Config, load_config
-from atlas_hybrid.features import Scaler
+from atlas_hybrid.experiments.common import ExperimentInputs
+from atlas_hybrid.experiments.registry import REGISTRY
+from atlas_hybrid.features import Scaler, scale_splits
 
 
 def _write_json(obj: dict, path: Path) -> None:
@@ -68,8 +70,7 @@ def _model_inputs(
 ) -> tuple[dict[str, pd.DataFrame], Scaler, dict[str, np.ndarray], dict[str, np.ndarray]]:
     """Splits, the training-fitted scaler, scaled inputs and labels per split."""
     parts = _splits(cfg)
-    scaler = Scaler.fit(parts["train"], cfg.data.features)
-    x = {k: scaler.transform(v) for k, v in parts.items()}
+    scaler, x = scale_splits(parts, cfg.data.features)
     y = {k: v[data.LABEL].to_numpy() for k, v in parts.items()}
     return parts, scaler, x, y
 
@@ -92,7 +93,12 @@ def _save_predictions(
 
 
 def run_baseline(cfg: Config) -> None:
-    """Train the frozen baseline once; save its curves, settings and probabilities."""
+    """Train the frozen baseline once; save its curves, settings and probabilities.
+
+    One thread, as in every other training stage: thread count can change float
+    reduction order and so the saved numbers.
+    """
+    torch.set_num_threads(1)
     parts, scaler, x, y = _model_inputs(cfg)
 
     result = mlp.train_mlp(
@@ -347,26 +353,17 @@ def run_probe(cfg: Config) -> None:
     """Ceiling probe: train and validation only; the test split is dropped on load."""
     torch.set_num_threads(1)
     parts = {k: v for k, v in _splits(cfg).items() if k != "test"}
-    selected = json.loads((cfg.root / "results" / "tuning" / "summary.json").read_text())
-    tuned = tuning.row_config(
-        pd.Series(selected["best"][selected["selected_by"]]), cfg.baseline.activation
-    )
-    raw = study.read_full_raw(cfg.data.raw_path, cfg.data.partition, cfg.data.missing_value)
-    events = pd.concat(parts.values(), ignore_index=True)
-    full, full_cols = study.join_full_features(events, raw, data.LABEL, data.SPLIT)
-    expert = rules.ExpertSystem.fit(parts["train"], cfg.expert).infer(parts["val"])
-    results = study.build_probes(
+    results = study.run_probe(
         parts,
-        full,
-        full_cols,
+        study.read_full_raw(cfg.data.raw_path, cfg.data.partition, cfg.data.missing_value),
+        tuning_summary=json.loads((cfg.root / "results" / "tuning" / "summary.json").read_text()),
+        expert=cfg.expert,
         features=cfg.data.features,
         label=data.LABEL,
         study=cfg.study,
         baseline=cfg.baseline,
-        tuned=tuned,
         train_cfg=cfg.train,
         seed=cfg.seed,
-        expert_decision=expert.decision,
     )
     out = cfg.root / "results" / "study"
     _write_json(results, out / "probes.json")
@@ -374,6 +371,41 @@ def run_probe(cfg: Config) -> None:
     print(f"probe: wrote {out}")
     for name, s in results["p1_reference"]["scores"].items():
         print(f"{name:>35}: {s}")
+
+
+def run_experiment(cfg: Config, name: str) -> None:
+    """One C5c experiment. The test split is loaded only for an approved variant row."""
+    torch.set_num_threads(1)
+    spec = REGISTRY[name]
+    parts = _splits(cfg)
+    if not spec.scores_test:
+        del parts["test"]
+    full, full_cols = None, ()
+    if spec.needs_full:
+        raw = study.read_full_raw(cfg.data.raw_path, cfg.data.partition, cfg.data.missing_value)
+        events = pd.concat(parts.values(), ignore_index=True)
+        full, cols = study.join_full_features(events, raw, data.LABEL, data.SPLIT)
+        full_cols = tuple(cols)
+    inputs = ExperimentInputs(
+        train=parts["train"],
+        val=parts["val"],
+        test=parts.get("test"),
+        full=full,
+        full_cols=full_cols,
+        features=cfg.data.features,
+        label=data.LABEL,
+        split=data.SPLIT,
+        baseline=cfg.baseline,
+        train_cfg=cfg.train,
+        expert=cfg.expert,
+        seed=cfg.seed,
+        cfg=cfg.experiments,
+    )
+    results = study.rounded(spec.run(inputs))
+    out = cfg.root / "results" / "study"
+    _write_json(results, out / f"{name}.json")
+    (out / f"{name}.md").write_text(spec.render(results))
+    print((out / f"{name}.md").read_text())
 
 
 STAGES = {
@@ -385,6 +417,7 @@ STAGES = {
     "tune": run_tune,
     "final": run_final,
     "probe": run_probe,
+    **{name: (lambda cfg, n=name: run_experiment(cfg, n)) for name in REGISTRY},
 }
 
 

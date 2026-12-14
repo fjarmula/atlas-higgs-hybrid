@@ -77,3 +77,38 @@ def test_separable_problem_is_learned():
 @pytest.mark.parametrize("act", ["relu", "tanh", "gelu"])
 def test_activations_build(act):
     assert n_parameters(build_mlp(3, MLPConfig(hidden=(4,), activation=act))) == 21
+
+
+def test_residual_mlp_shape_and_training():
+    from atlas_hybrid.mlp import build_residual_mlp
+
+    cfg = MLPConfig(hidden=(8, 8))
+    model = build_residual_mlp(3, cfg)
+    assert sum(isinstance(m, nn.LayerNorm) for m in model.modules()) == 3
+    x, y = _toy()
+    res = train_mlp(x, y, x, y, cfg, TrainConfig(3, 2), 0, build=build_residual_mlp)
+    p = predict_proba(res.model, x)
+    assert p.shape == (len(x),) and ((p >= 0) & (p <= 1)).all()
+
+
+def test_residual_mlp_needs_one_width():
+    from atlas_hybrid.mlp import build_residual_mlp
+
+    with pytest.raises(ValueError, match="one width"):
+        build_residual_mlp(3, MLPConfig(hidden=(8, 4)))
+
+
+def test_pos_weight_raises_predicted_signal():
+    x, y = _toy(n=400, separable=False)
+    cfg, tc = MLPConfig(hidden=(8,)), TrainConfig(20, 20)
+    plain = predict_proba(train_mlp(x, y, x, y, cfg, tc, 0).model, x).mean()
+    heavy = predict_proba(train_mlp(x, y, x, y, cfg, tc, 0, pos_weight=4.0).model, x).mean()
+    assert heavy > plain
+
+
+def test_pos_weight_none_matches_default():
+    x, y = _toy()
+    tc = TrainConfig(3, 2)
+    a = train_mlp(x, y, x, y, MLPConfig(hidden=(8,)), tc, 0)
+    b = train_mlp(x, y, x, y, MLPConfig(hidden=(8,)), tc, 0, pos_weight=None)
+    assert a.history.equals(b.history)

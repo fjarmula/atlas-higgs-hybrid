@@ -1,0 +1,287 @@
+{
+  "setup": {
+    "features": [
+      "PRI_tau_pt",
+      "PRI_lep_pt",
+      "PRI_met",
+      "DER_mass_vis"
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "config_seed": 42,
+    "seed_std": 0.0027,
+    "noise_factor": 2.0,
+    "baseline_hidden": [
+      32,
+      32
+    ],
+    "n_train": 12000,
+    "n_val": 4000
+  },
+  "variants": [
+    {
+      "variant": "raw",
+      "columns": [
+        "PRI_tau_pt",
+        "PRI_lep_pt",
+        "PRI_met",
+        "DER_mass_vis"
+      ],
+      "n_inputs": 4,
+      "val": {
+        "macro_f1": {
+          "mean": 0.7374,
+          "std": 0.0027,
+          "min": 0.7331,
+          "max": 0.7422
+        },
+        "accuracy": {
+          "mean": 0.7724,
+          "std": 0.0027,
+          "min": 0.7672,
+          "max": 0.777
+        },
+        "roc_auc": {
+          "mean": 0.8355,
+          "std": 0.0009,
+          "min": 0.8337,
+          "max": 0.8364
+        }
+      },
+      "predicted_signal": 0.2922
+    },
+    {
+      "variant": "log1p",
+      "columns": [
+        "log1p_PRI_tau_pt",
+        "log1p_PRI_lep_pt",
+        "log1p_PRI_met",
+        "log1p_DER_mass_vis"
+      ],
+      "n_inputs": 4,
+      "val": {
+        "macro_f1": {
+          "mean": 0.7352,
+          "std": 0.0035,
+          "min": 0.7304,
+          "max": 0.7424
+        },
+        "accuracy": {
+          "mean": 0.7714,
+          "std": 0.0024,
+          "min": 0.769,
+          "max": 0.7775
+        },
+        "roc_auc": {
+          "mean": 0.8355,
+          "std": 0.0006,
+          "min": 0.8345,
+          "max": 0.8362
+        }
+      },
+      "predicted_signal": 0.2875,
+      "delta_macro_f1": {
+        "metric": "macro_f1",
+        "n_seeds": 10,
+        "mean_delta": -0.0022,
+        "std_delta": 0.0046,
+        "ci95": [
+          -0.0051,
+          0.0007
+        ],
+        "in_seed_std": -0.8097,
+        "verdict": "inside noise"
+      },
+      "delta_roc_auc": {
+        "metric": "roc_auc",
+        "n_seeds": 10,
+        "mean_delta": -0.0,
+        "std_delta": 0.0009,
+        "ci95": [
+          -0.0005,
+          0.0005
+        ],
+        "in_seed_std": -0.002,
+        "verdict": "inside noise"
+      }
+    },
+    {
+      "variant": "log1p+ratio+sum",
+      "columns": [
+        "log1p_PRI_tau_pt",
+        "log1p_PRI_lep_pt",
+        "log1p_PRI_met",
+        "log1p_DER_mass_vis",
+        "log_tau_lep_ratio",
+        "log1p_pt_sum"
+      ],
+      "n_inputs": 6,
+      "val": {
+        "macro_f1": {
+          "mean": 0.7367,
+          "std": 0.0039,
+          "min": 0.7309,
+          "max": 0.7406
+        },
+        "accuracy": {
+          "mean": 0.7724,
+          "std": 0.0025,
+          "min": 0.7682,
+          "max": 0.7762
+        },
+        "roc_auc": {
+          "mean": 0.8353,
+          "std": 0.0013,
+          "min": 0.8325,
+          "max": 0.8371
+        }
+      },
+      "predicted_signal": 0.2891,
+      "delta_macro_f1": {
+        "metric": "macro_f1",
+        "n_seeds": 10,
+        "mean_delta": -0.0006,
+        "std_delta": 0.0062,
+        "ci95": [
+          -0.0045,
+          0.0032
+        ],
+        "in_seed_std": -0.2388,
+        "verdict": "inside noise"
+      },
+      "delta_roc_auc": {
+        "metric": "roc_auc",
+        "n_seeds": 10,
+        "mean_delta": -0.0002,
+        "std_delta": 0.002,
+        "ci95": [
+          -0.0015,
+          0.001
+        ],
+        "in_seed_std": -0.0903,
+        "verdict": "inside noise"
+      }
+    },
+    {
+      "variant": "raw+log1p+ratio+sum",
+      "columns": [
+        "PRI_tau_pt",
+        "PRI_lep_pt",
+        "PRI_met",
+        "DER_mass_vis",
+        "log1p_PRI_tau_pt",
+        "log1p_PRI_lep_pt",
+        "log1p_PRI_met",
+        "log1p_DER_mass_vis",
+        "log_tau_lep_ratio",
+        "log1p_pt_sum"
+      ],
+      "n_inputs": 10,
+      "val": {
+        "macro_f1": {
+          "mean": 0.7362,
+          "std": 0.0021,
+          "min": 0.7327,
+          "max": 0.7383
+        },
+        "accuracy": {
+          "mean": 0.7716,
+          "std": 0.0019,
+          "min": 0.7685,
+          "max": 0.7742
+        },
+        "roc_auc": {
+          "mean": 0.8361,
+          "std": 0.0007,
+          "min": 0.8352,
+          "max": 0.8372
+        }
+      },
+      "predicted_signal": 0.2908,
+      "delta_macro_f1": {
+        "metric": "macro_f1",
+        "n_seeds": 10,
+        "mean_delta": -0.0012,
+        "std_delta": 0.003,
+        "ci95": [
+          -0.003,
+          0.0006
+        ],
+        "in_seed_std": -0.4446,
+        "verdict": "inside noise"
+      },
+      "delta_roc_auc": {
+        "metric": "roc_auc",
+        "n_seeds": 10,
+        "mean_delta": 0.0005,
+        "std_delta": 0.0013,
+        "ci95": [
+          -0.0003,
+          0.0013
+        ],
+        "in_seed_std": 0.1939,
+        "verdict": "inside noise"
+      }
+    }
+  ],
+  "selected": {
+    "variant": "log1p+ratio+sum",
+    "val_macro_f1_mean": 0.7367,
+    "delta_macro_f1": -0.0006,
+    "verdict": "inside noise",
+    "promote": false
+  },
+  "test": {
+    "test_note": "test scored once for the val-selected variant and the raw baseline at the config seed; no choice uses it",
+    "rows": [
+      {
+        "variant": "raw",
+        "seed": 42,
+        "probability": {
+          "macro_f1": 0.7464,
+          "accuracy": 0.7802,
+          "roc_auc": 0.8382
+        },
+        "hybrid": {
+          "n": 4000,
+          "decided": 2578,
+          "coverage": 0.6445,
+          "accuracy_on_decided": 0.8569,
+          "recall_star": 0.3392,
+          "reviews": 1422,
+          "reviewed_positives": 657,
+          "positives_labelled_negative": 249
+        }
+      },
+      {
+        "variant": "log1p+ratio+sum",
+        "seed": 42,
+        "probability": {
+          "macro_f1": 0.7459,
+          "accuracy": 0.78,
+          "roc_auc": 0.8406
+        },
+        "hybrid": {
+          "n": 4000,
+          "decided": 2575,
+          "coverage": 0.6438,
+          "accuracy_on_decided": 0.8567,
+          "recall_star": 0.3319,
+          "reviews": 1425,
+          "reviewed_positives": 667,
+          "positives_labelled_negative": 249
+        }
+      }
+    ]
+  }
+}

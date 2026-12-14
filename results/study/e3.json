@@ -1,0 +1,171 @@
+{
+  "setup": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "ensemble_size": 5,
+    "features": [
+      "PRI_tau_pt",
+      "PRI_lep_pt",
+      "PRI_met",
+      "DER_mass_vis"
+    ],
+    "split": "validation"
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "best_epoch": 33,
+      "macro_f1": 0.7371,
+      "accuracy": 0.7745,
+      "roc_auc": 0.8363,
+      "predicted_signal": 0.2802
+    },
+    {
+      "seed": 1,
+      "best_epoch": 64,
+      "macro_f1": 0.7391,
+      "accuracy": 0.7725,
+      "roc_auc": 0.8364,
+      "predicted_signal": 0.2993
+    },
+    {
+      "seed": 2,
+      "best_epoch": 85,
+      "macro_f1": 0.7375,
+      "accuracy": 0.774,
+      "roc_auc": 0.8348,
+      "predicted_signal": 0.2843
+    },
+    {
+      "seed": 3,
+      "best_epoch": 81,
+      "macro_f1": 0.7331,
+      "accuracy": 0.7672,
+      "roc_auc": 0.8361,
+      "predicted_signal": 0.2995
+    },
+    {
+      "seed": 4,
+      "best_epoch": 73,
+      "macro_f1": 0.7422,
+      "accuracy": 0.777,
+      "roc_auc": 0.8356,
+      "predicted_signal": 0.2898
+    },
+    {
+      "seed": 5,
+      "best_epoch": 52,
+      "macro_f1": 0.7394,
+      "accuracy": 0.7725,
+      "roc_auc": 0.8359,
+      "predicted_signal": 0.3008
+    },
+    {
+      "seed": 6,
+      "best_epoch": 74,
+      "macro_f1": 0.7341,
+      "accuracy": 0.7695,
+      "roc_auc": 0.8343,
+      "predicted_signal": 0.2923
+    },
+    {
+      "seed": 7,
+      "best_epoch": 27,
+      "macro_f1": 0.7348,
+      "accuracy": 0.771,
+      "roc_auc": 0.8337,
+      "predicted_signal": 0.2878
+    },
+    {
+      "seed": 8,
+      "best_epoch": 56,
+      "macro_f1": 0.7379,
+      "accuracy": 0.7725,
+      "roc_auc": 0.8363,
+      "predicted_signal": 0.2938
+    },
+    {
+      "seed": 9,
+      "best_epoch": 48,
+      "macro_f1": 0.7385,
+      "accuracy": 0.773,
+      "roc_auc": 0.8358,
+      "predicted_signal": 0.2943
+    }
+  ],
+  "summary": {
+    "macro_f1": {
+      "mean": 0.7374,
+      "std": 0.0027,
+      "min": 0.7331,
+      "max": 0.7422
+    },
+    "accuracy": {
+      "mean": 0.7724,
+      "std": 0.0027,
+      "min": 0.7672,
+      "max": 0.777
+    },
+    "roc_auc": {
+      "mean": 0.8355,
+      "std": 0.0009,
+      "min": 0.8337,
+      "max": 0.8364
+    }
+  },
+  "ensembles": [
+    {
+      "name": "A",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "macro_f1": 0.7402,
+      "accuracy": 0.7748,
+      "roc_auc": 0.8367,
+      "predicted_signal": 0.2925,
+      "member_macro_f1": 0.7378,
+      "member_roc_auc": 0.8359,
+      "delta_macro_f1": 0.0024,
+      "delta_roc_auc": 0.0009,
+      "verdict": "inside noise"
+    },
+    {
+      "name": "B",
+      "seeds": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "macro_f1": 0.7388,
+      "accuracy": 0.7732,
+      "roc_auc": 0.8363,
+      "predicted_signal": 0.294,
+      "member_macro_f1": 0.7369,
+      "member_roc_auc": 0.8352,
+      "delta_macro_f1": 0.0019,
+      "delta_roc_auc": 0.0011,
+      "verdict": "inside noise"
+    }
+  ],
+  "mean_delta": {
+    "delta_macro_f1": 0.0021,
+    "delta_roc_auc": 0.001,
+    "verdict": "inside noise"
+  }
+}

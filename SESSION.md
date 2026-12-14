@@ -4,15 +4,15 @@ Living handoff note. Update it at every checkpoint; keep it short. History lives
 
 ## Now
 
-- **Stage:** C5b, audit and ceiling study, approved by the user; PR next.
-- **Branch:** `feat/c5b-study`.
-- Reproduce and check: `make reproduce` (about 10 min; `make tune` about 7, `make probe` about 2).
+- **Stage:** C5c, experiments E1 to E7, submitted for review.
+- **Branch:** `feat/c5c-experiments`.
+- Reproduce and check: `make reproduce` (about 13 min; `make tune` about 7,
+  `make probe` about 2, `make experiments` about 3.5).
 
 ## Next
 
-D33 to D35 approved as recommended (study rows only; expert limit argued).
-C6 runs the approved experiments from the C5b table in `docs/PLAN.md` (E1 to E7),
-logging each in `docs/FINDINGS.md`. Probe numbers: `results/study/probes.md`.
+User review of C5c (F12 to F18, D36, D37); then PR and `pr-reviewer`. Then C6 findings,
+C7 notebook, C8 paper.
 
 ## Open questions for the user
 
@@ -36,3 +36,6 @@ None.
 | 2026-12-14 | C5 | Merged via PR #6 |
 | 2026-12-14 | C5b | Submitted for review (D31 to D35) |
 | 2026-12-14 | C5b | Approved; D33 to D35 as recommended |
+| 2026-12-14 | C5b | Merged via PR #7 |
+| 2026-12-14 | C5c | Paused (usage limit), resumed |
+| 2026-12-14 | C5c | Submitted for review (D36, D37) |

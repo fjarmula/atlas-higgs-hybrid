@@ -6,6 +6,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+from atlas_hybrid.experiments.common import ExperimentsConfig
 from atlas_hybrid.mlp import MLPConfig, TrainConfig
 from atlas_hybrid.rules import ExpertConfig, FactSpec, Rule
 from atlas_hybrid.study import StudyConfig
@@ -49,6 +50,38 @@ class Config:
     expert: ExpertConfig
     tuning: TuningConfig
     study: StudyConfig = StudyConfig()
+    experiments: ExperimentsConfig = ExperimentsConfig()
+
+
+def _facts(section: list[dict]) -> tuple[FactSpec, ...]:
+    return tuple(
+        FactSpec(f["feature"], tuple(f["quantiles"]), tuple(lv or None for lv in f["levels"]))
+        for f in section
+    )
+
+
+def _rules(section: list[dict]) -> tuple[Rule, ...]:
+    return tuple(Rule(r["id"], tuple(r["if"]), r["then"], r["reason"]) for r in section)
+
+
+def _experiments(raw: dict, expert: ExpertConfig) -> ExperimentsConfig:
+    """`[experiments]`; the E6 variants are the frozen rules plus named extra rules."""
+    section = dict(raw)
+    e6 = section.pop("e6", None)
+    variants: tuple[tuple[str, ExpertConfig], ...] = ()
+    if e6:
+        facts, extra = _facts(e6["facts"]), {r.id: r for r in _rules(e6["rules"])}
+        variants = tuple(
+            (
+                "+".join(["R1-R4", *ids]),
+                ExpertConfig(facts=facts, rules=expert.rules + tuple(extra[i] for i in ids)),
+            )
+            for ids in e6["variants"]
+        )
+    return ExperimentsConfig(
+        **{k: tuple(v) if isinstance(v, list) else v for k, v in section.items()},
+        expert_variants=variants,
+    )
 
 
 def load_config(path: Path = DEFAULT_CONFIG) -> Config:
@@ -73,13 +106,7 @@ def load_config(path: Path = DEFAULT_CONFIG) -> Config:
     base = dict(raw["mlp"]["baseline"])
     base["hidden"] = tuple(base["hidden"])
     expert = ExpertConfig(
-        facts=tuple(
-            FactSpec(f["feature"], tuple(f["quantiles"]), tuple(lv or None for lv in f["levels"]))
-            for f in raw["expert"]["facts"]
-        ),
-        rules=tuple(
-            Rule(r["id"], tuple(r["if"]), r["then"], r["reason"]) for r in raw["expert"]["rules"]
-        ),
+        facts=_facts(raw["expert"]["facts"]), rules=_rules(raw["expert"]["rules"])
     )
     t = raw["tuning"]
     tuning = TuningConfig(
@@ -100,4 +127,5 @@ def load_config(path: Path = DEFAULT_CONFIG) -> Config:
         expert=expert,
         tuning=tuning,
         study=study,
+        experiments=_experiments(raw.get("experiments", {}), expert),
     )
