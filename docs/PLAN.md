@@ -49,7 +49,7 @@ chosen a different, argued option; those rows say so.
 - Tests: determinism under a fixed seed, output in [0, 1].
 
 ### C3. Expert system
-- Facts from training quantiles in GeV (LOW / MID / HIGH; MID gives no firm fact).
+- Facts from training quantiles in GeV (LOW / WINDOW / HIGH for visible mass, LOW / HIGH for tau pT; intervals between named levels give no firm fact, D20).
 - Rules motivated by the physics (visible mass window for H to tau tau, hard tau pT).
 - Document training class counts inside each rule's region (rule support table).
 - Inference engine records fired rules and conflict status per event.
