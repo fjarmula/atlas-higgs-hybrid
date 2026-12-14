@@ -1,0 +1,47 @@
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from atlas_hybrid.config import Config, DataConfig, SplitConfig
+
+FEATURES = ("PRI_tau_pt", "PRI_lep_pt", "PRI_met", "DER_mass_vis")
+EXCLUDED = ("EventId", "Weight", "KaggleWeight", "KaggleSet", "Label")
+
+
+def make_raw(n=600, signal_frac=0.3, seed=0):
+    rng = np.random.default_rng(seed)
+    raw = pd.DataFrame(rng.uniform(1.0, 200.0, size=(n, len(FEATURES))), columns=list(FEATURES))
+    raw.insert(0, "EventId", np.arange(100000, 100000 + n))
+    n_sig = round(signal_frac * n)
+    raw["Label"] = ["s"] * n_sig + ["b"] * (n - n_sig)
+    raw["KaggleSet"] = rng.choice(["t", "b", "v"], size=n, p=[0.6, 0.2, 0.2])
+    raw["Weight"] = rng.uniform(0.001, 1.0, size=n)
+    raw["KaggleWeight"] = rng.uniform(0.001, 1.0, size=n)
+    return raw.sample(frac=1.0, random_state=seed).reset_index(drop=True)
+
+
+def make_config(n_events=100, seed=7):
+    data = DataConfig(
+        url="https://example.invalid/x.csv.gz",
+        adler32="00000001",
+        raw_path=Path("/nonexistent/raw.csv.gz"),
+        processed_path=Path("/nonexistent/events.csv"),
+        partition="t",
+        n_events=n_events,
+        features=FEATURES,
+        excluded=EXCLUDED,
+        missing_value=-999.0,
+    )
+    return Config(seed=seed, root=Path("/nonexistent"), data=data, split=SplitConfig(0.6, 0.2, 0.2))
+
+
+@pytest.fixture
+def raw():
+    return make_raw()
+
+
+@pytest.fixture
+def cfg():
+    return make_config()
