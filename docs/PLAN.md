@@ -64,12 +64,15 @@ chosen a different, argued option; those rows say so.
 ### C5. Tuning
 - Bayesian search with Optuna's TPE sampler as the selection method; random search with
   the same budget and space run alongside as a control (D14).
-- Space: depth 1-3, width 8-128 (log), dropout 0-0.3, lr 1e-4-1e-2 (log),
-  batch size {32, 64, 128, 256}, weight decay 0 or 1e-6-1e-3 (log).
-  Trial 0 is the baseline config. Budget fixed in the config (initially 40 trials each).
+- Space (`[tuning]` in `configs/default.toml`, D29): depth 1-3, one width 8-128 (log)
+  for every layer, dropout 0-0.3, lr 1e-4-1e-2 (log), batch size {32, 64, 128, 256},
+  weight decay 0 or 1e-6-1e-3 (log). Trial 0 is the baseline config. 40 trials each.
 - Selection: validation macro-F1 at 0.50; ties by fewer parameters, then trial order.
-  Every trial logged to `results/`.
-- Tuned MLP and tuned hybrid rows. Stacked bar figure for all five systems.
+  `atlas tune` logs every trial to `results/tuning/trials.csv`, best-so-far per sampler
+  to `results/tuning/best_so_far.csv` (D30).
+- `atlas final` retrains the TPE pick with the config seed and writes the five-row tables
+  (`results/final/table_{val,test}.md`) and the stacked bar figure
+  (`results/figures/outcomes_test`).
 
 ### C6. Findings beyond the brief
 Candidate analyses, chosen at checkpoint C5 by what the data shows:

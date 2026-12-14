@@ -1,6 +1,11 @@
 import numpy as np
 
-from atlas_hybrid.metrics import decided_scores, probability_scores, review_scores
+from atlas_hybrid.metrics import (
+    decided_scores,
+    outcome_counts,
+    probability_scores,
+    review_scores,
+)
 
 
 def test_threshold_is_inclusive_at_half():
@@ -69,3 +74,9 @@ def test_decided_scores_keys_subset_of_review_scores():
     y = np.array([1, 0, 1, 0])
     decision = np.array([1, -1, 0, 0])
     assert set(decided_scores(y, decision)) <= set(review_scores(y, decision))
+
+
+def test_outcome_counts_split_every_event_once():
+    y = np.array([1, 0, 1, 0, 1])
+    decision = np.array([1, 1, -1, 0, 0])
+    assert outcome_counts(y, decision) == {"correct": 2, "incorrect": 2, "review": 1}

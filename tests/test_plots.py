@@ -40,3 +40,14 @@ def test_loss_curves_has_two_lines_and_best_epoch_marker():
     fig = plots.loss_curves(history, best_epoch=3)
     assert len(fig.axes) == 1
     assert len(fig.axes[0].lines) == 3  # train, val, vline
+
+
+def test_outcome_bars_one_bar_segment_per_system_and_outcome():
+    counts = {
+        "A": {"correct": 6, "incorrect": 2, "review": 2},
+        "B": {"correct": 5, "incorrect": 5, "review": 0},
+    }
+    fig = plots.outcome_bars(counts)
+    ax = fig.axes[0]
+    assert len(ax.patches) == 6
+    assert [t.get_text() for t in ax.get_yticklabels()] == ["A", "B"]

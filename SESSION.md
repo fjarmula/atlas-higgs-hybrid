@@ -4,19 +4,17 @@ Living handoff note. Update it at every checkpoint; keep it short. History lives
 
 ## Now
 
-- **Stage:** agent-environment pass between C4 and C5, awaiting user review.
-- **Branch:** `chore/agent-env`; C4 is merged into `main` (PR #4).
-- Reproduce and check: `make reproduce` (every stage; fails if `results/` differs from git).
+- **Stage:** C5, tuning, awaiting user review.
+- **Branch:** `feat/c5-tuning`.
+- Reproduce and check: `make reproduce` (now about 8 min; `make tune` is about 7 of it).
 
 ## Next
 
-C5, tuning: Optuna TPE selects by validation macro-F1 at 0.50, random search as the
-control, same budget, trial 0 is the baseline (D14). Optuna is added in C5. The tuned
-MLP's val and test probabilities go through `hybrid.decide` unchanged (thresholds frozen)
-to give the last two rows; `metrics.review_scores` and `tables.results_table` build them.
-Per-event C4 outputs: `results/runs/hybrid/predictions.csv` (git-ignored).
-Cleanup from the PR #4 review: `hybrid.py:86` reads `not len(merged) == ...`; use `!=`.
-C5 adds its tuning target to `make reproduce`.
+C6, findings beyond the brief (PLAN C6). Inputs ready: `results/tuning/best_so_far.csv`
+(TPE vs random, figure not drawn yet), `results/tuning/trials.csv` (80 trials),
+per-event outputs in `results/runs/tuned_hybrid/predictions.csv` (git-ignored).
+Tuning gain is small: validation macro-F1 0.7359 (baseline) to 0.7395 (TPE trial 38),
+so the seed and bootstrap spread analysis decides whether it is more than noise.
 
 ## Open questions for the user
 
@@ -35,3 +33,5 @@ None.
 | 2026-12-14 | C4 | Submitted for review |
 | 2026-12-14 | C4 | Merged via PR #4 |
 | 2026-12-14 | agent env | Submitted for review (D27, D28) |
+| 2026-12-14 | agent env | Merged via PR #5 |
+| 2026-12-14 | C5 | Submitted for review (D29, D30) |

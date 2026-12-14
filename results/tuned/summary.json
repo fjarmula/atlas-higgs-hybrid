@@ -1,0 +1,28 @@
+{
+  "seed": 42,
+  "trial": 38,
+  "mlp": {
+    "hidden": [
+      85,
+      85,
+      85
+    ],
+    "activation": "relu",
+    "dropout": 0.16158960429649255,
+    "lr": 0.00010576559649730745,
+    "batch_size": 64,
+    "weight_decay": 3.3154248663377136e-05
+  },
+  "train": {
+    "max_epochs": 300,
+    "patience": 20
+  },
+  "n_parameters": 15131,
+  "epochs_run": 147,
+  "best_epoch": 127,
+  "val": {
+    "macro_f1": 0.7394619173615242,
+    "accuracy": 0.77225,
+    "roc_auc": 0.8343164485002743
+  }
+}

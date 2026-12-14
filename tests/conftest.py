@@ -7,6 +7,7 @@ import pytest
 from atlas_hybrid.config import Config, DataConfig, SplitConfig
 from atlas_hybrid.mlp import MLPConfig, TrainConfig
 from atlas_hybrid.rules import ExpertConfig, FactSpec, Rule
+from atlas_hybrid.tuning import TuningConfig
 
 FEATURES = ("PRI_tau_pt", "PRI_lep_pt", "PRI_met", "DER_mass_vis")
 EXCLUDED = ("EventId", "Weight", "KaggleWeight", "KaggleSet", "Label")
@@ -50,6 +51,19 @@ def make_config(n_events=100, seed=7):
                 Rule("R2", ("DER_mass_vis:HIGH",), 0, "test"),
             ),
         ),
+        tuning=make_tuning(),
+    )
+
+
+def make_tuning(n_trials=4):
+    return TuningConfig(
+        n_trials=n_trials,
+        depth=(1, 2),
+        width=(4, 16),
+        dropout=(0.0, 0.3),
+        lr=(1e-4, 1e-2),
+        batch_size=(16, 32),
+        weight_decay=(1e-6, 1e-3),
     )
 
 

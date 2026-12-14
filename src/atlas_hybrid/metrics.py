@@ -49,3 +49,17 @@ def review_scores(y: np.ndarray, decision: np.ndarray, uncertain: int = -1) -> d
         "reviewed_positives": int((positive & undecided).sum()),
         "positives_labelled_negative": int((positive & (decision == 0)).sum()),
     }
+
+
+OUTCOMES = ("correct", "incorrect", "review")
+
+
+def outcome_counts(y: np.ndarray, decision: np.ndarray, uncertain: int = -1) -> dict[str, int]:
+    """Events a system decides correctly, decides wrongly, or hands to review."""
+    decided = decision != uncertain
+    correct = int((decided & (decision == y)).sum())
+    return {
+        "correct": correct,
+        "incorrect": int(decided.sum()) - correct,
+        "review": int((~decided).sum()),
+    }

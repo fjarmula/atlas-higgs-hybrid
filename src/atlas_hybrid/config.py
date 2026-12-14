@@ -8,6 +8,7 @@ from pathlib import Path
 
 from atlas_hybrid.mlp import MLPConfig, TrainConfig
 from atlas_hybrid.rules import ExpertConfig, FactSpec, Rule
+from atlas_hybrid.tuning import TuningConfig
 
 DEFAULT_CONFIG = Path(__file__).resolve().parents[2] / "configs" / "default.toml"
 
@@ -45,6 +46,7 @@ class Config:
     train: TrainConfig
     baseline: MLPConfig
     expert: ExpertConfig
+    tuning: TuningConfig
 
 
 def load_config(path: Path = DEFAULT_CONFIG) -> Config:
@@ -77,6 +79,12 @@ def load_config(path: Path = DEFAULT_CONFIG) -> Config:
             Rule(r["id"], tuple(r["if"]), r["then"], r["reason"]) for r in raw["expert"]["rules"]
         ),
     )
+    t = raw["tuning"]
+    tuning = TuningConfig(
+        n_trials=t["n_trials"],
+        **{k: tuple(t[k]) for k in ("depth", "width", "dropout", "lr", "batch_size")},
+        weight_decay=tuple(t["weight_decay"]),
+    )
     return Config(
         seed=raw["seed"],
         root=root,
@@ -85,4 +93,5 @@ def load_config(path: Path = DEFAULT_CONFIG) -> Config:
         train=TrainConfig(**raw["train"]),
         baseline=MLPConfig(**base),
         expert=expert,
+        tuning=tuning,
     )
