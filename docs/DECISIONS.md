@@ -252,3 +252,54 @@ are. The random search is a control only: its best trial is reported, never depl
 Alternatives: one stage; adding the tuned rows inside `atlas hybrid`.
 Why: the search is the slow part (D27 asks for a split when a target grows). Keeping C4's
 files untouched means C5 cannot change a number C4 reported.
+
+## D31. Stage C5b: audit and ceiling study before C6, findings in an append-only log
+User request (2026-12-14): results are poor; find a better architecture and a better
+expert, or show why the 4-feature setup cannot do much better; keep what was found.
+Choice: a stage between C5 and C6 that audits the pipeline, runs cheap ceiling probes,
+and ranks follow-up experiments. Every experiment goes to `docs/FINDINGS.md`; entries are
+never edited, a later one supersedes an earlier one by reference.
+Alternatives: go straight to a larger tuning search; fold the probes into C6.
+Why: before spending compute on search, the probes tell whether any search can move the
+numbers. They show it cannot by much on four features (F7, F8, F10, F11), which changes
+what C6 should measure. An append-only log keeps superseded readings (F4 vs F8) visible.
+
+## D32. Ceiling probe on train and validation only, written by `atlas probe`
+`atlas probe` drops the test split on load and scores everything on validation. k-NN's k
+is chosen by 5-fold CV log-loss on train, HGB uses defaults with the config seed, the
+expert oracle bins at train quantiles (deciles in 2D, sextiles in 3D) and ranks cells by
+train purity. The 30-feature diagnostic reads all `DER_*` and `PRI_*` columns of the same
+events and never the excluded columns. Settings live in `[study]`; the stage is part of
+`make reproduce` (about 2 min).
+Alternatives: score probes on test; tune HGB and k-NN on validation.
+Why: probes inform choices that are still open, so test must stay unseen. Tuning the
+references on validation would make them optimistic against an MLP that was not.
+The oracle's 3D cells are finer than the 2D ones (216 vs 100), so its 3D numbers are an
+upper bound, not a like-for-like comparison.
+
+## D33. Proposed, awaiting approval: derived inputs for the MLP (E4)
+Proposal: add log1p of each feature, tau/lepton pT ratio and pT sum as MLP inputs, all
+computed from the four brief features. Run first as a study row with 10 seeds.
+Approval needed: changes the MLP inputs of the main table (frozen in PLAN, "Inputs").
+Expected gain 0.000 to 0.005 macro-F1 (F7: gradient boosting, invariant to monotone
+transforms, does not beat the MLP; F6: MET skewness 27.7). Recommendation: run as a
+study only; promote only if the 10-seed mean gain exceeds 2 seed std (0.005).
+
+## D34. Proposed, awaiting approval: class weighting in the loss (E5)
+Proposal: `pos_weight` = train background/signal ratio (1.92) in `BCEWithLogitsLoss`.
+Approval needed: reverses D17. The MLP predicts signal for 29% of val events against 34%
+true signal (F6), so macro-F1 at the fixed 0.50 cut likely rises by 0.005 to 0.010, while
+accuracy may fall and probabilities no longer estimate P(signal), which shifts what the
+hybrid's 0.20 / 0.80 band means. Recommendation: study row only; keep D17 in the main
+table, because the gain is a threshold shift the brief fixes, not better ranking (AUC
+unchanged by construction up to training noise).
+
+## D35. Proposed, awaiting approval: the expert's limit is argued, not patched (E6)
+Proposal: keep R1 to R4 frozen and report F10 as the expert's limit: 100 purity-ranked
+cells on mass and tau pT reach 0.819 at the expert's coverage against R1 to R4's 0.813;
+adding MET gives at most 0.827 with 216 cells; lepton pT gives 0.801. Optionally, run one
+or two MET rules as an expert variant outside the main table.
+Approval needed: only for the variant to enter the main table (rule base frozen after C3).
+Why: the possible gain (under 0.008 accuracy on decided) is below what the hybrid policy
+already gets from MLP confidence (F9), and inside the uncertain region no single feature
+reaches AUC 0.60 (F10), so more one-feature facts cannot close the gap.

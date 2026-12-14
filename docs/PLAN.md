@@ -74,6 +74,34 @@ chosen a different, argued option; those rows say so.
   (`results/final/table_{val,test}.md`) and the stacked bar figure
   (`results/figures/outcomes_test`).
 
+### C5b. Audit and ceiling study
+Added after C5 because the user found the results poor (D31). Planning and cheap probes
+only; longer experiments run after the user approves the plan below.
+- `docs/FINDINGS.md`: append-only log, one entry per experiment (F1 to F5 seeded from
+  C2 to C5).
+- Read-only audit of leakage, labels, scaling, early stopping, seeds, metrics (F6).
+- `atlas probe` (`src/atlas_hybrid/study.py`, `[study]` in the config, D32): writes
+  `results/study/probes.{json,md}` from train and validation only. Reference models
+  (HGB, k-NN, logistic regression), HGB learning curve, seed spread of the baseline and
+  tuned MLP with a paired bootstrap, accuracy vs coverage, expert oracle on binned
+  cells, 30-feature diagnostic (F7 to F11). Part of `make reproduce`.
+- Ranked follow-up experiments. Gains are val macro-F1 unless stated; the seed std of
+  the baseline is 0.0027 (F8), so a gain below about 0.005 is not detectable.
+
+| # | Experiment | Expected gain | Cost | Runs it | Needs approval |
+|---|---|---|---|---|---|
+| E1 | Hybrid vs MLP confidence at equal coverage; uncertainty band sweep (PLAN C6) | Analysis; explains F9 | ~1 min | Sonnet | No |
+| E2 | Architecture grid, depth 1 to 4 x width 16 to 256, plus residual + LayerNorm, 5 seeds each | < 0.003; confirms capacity does not matter (F7, F8) | ~8 min | Sonnet | No (study only) |
+| E3 | Seed ensemble of 5 baseline MLPs | AUC +0.001 to +0.003, lower variance | ~1 min | Haiku | No (study only) |
+| E4 | Derived inputs from the 4 features: log1p, tau/lep pT ratio, pT sum, 10 seeds | 0.000 to 0.005 (HGB invariance, F7) | ~2 min | Sonnet | Main table only (D33) |
+| E5 | Class weighting (`pos_weight` = 1.92, the train b/s ratio), 10 seeds | macro-F1 +0.005 to +0.010 at 0.50, accuracy flat or lower, hybrid band shifts | ~2 min | Sonnet | Main table only (D34) |
+| E6 | One or two MET rules from the 3D oracle cells, as an expert variant | accuracy on decided up to +0.008 at equal coverage (F10) | ~1 min | Opus designs, Haiku wires | Rule base frozen (D35) |
+| E7 | 30-feature MLP and hybrid, outside the main table | macro-F1 +0.066 (F11) already shown; adds the hybrid row | ~2 min | Sonnet | No (diagnostic) |
+
+E1, E2, E3 and E7 change no frozen item and can run as C6 analyses. E4 to E6 would change
+a frozen input, loss or rule base in the main table; each is proposed as a decision and
+runs as a study row until the user approves it.
+
 ### C6. Findings beyond the brief
 Candidate analyses, chosen at checkpoint C5 by what the data shows:
 - Architecture study: validation macro-F1 vs depth and width over several seeds, to
