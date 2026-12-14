@@ -18,6 +18,14 @@ def _write_json(obj: dict, path: Path) -> None:
     path.write_text(json.dumps(obj, indent=2) + "\n")
 
 
+def _save_figure(fig, path_stem: Path) -> None:
+    """PDF for the paper, PNG for quick review. No timestamps, so reruns give identical files."""
+    path_stem.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path_stem.with_suffix(".pdf"), metadata={"CreationDate": None})
+    fig.savefig(path_stem.with_suffix(".png"), dpi=150)
+    plt.close(fig)
+
+
 def run_data(cfg: Config) -> None:
     data.download(cfg.data)
     table = data.build_event_table(data.read_raw(cfg.data), cfg)
@@ -42,9 +50,7 @@ def run_eda(cfg: Config) -> None:
         ),
     }
     for name, fig in figures.items():
-        fig.savefig(out / f"{name}.pdf")
-        fig.savefig(out / f"{name}.png", dpi=150)
-        plt.close(fig)
+        _save_figure(fig, out / name)
     print(f"eda: {len(train)} training events -> {out}")
 
 
