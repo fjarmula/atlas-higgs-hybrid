@@ -31,6 +31,8 @@ Alternative: scikit-learn `MLPClassifier`.
 Why: the brief says "reuse your lab implementation". The lab MLP (labs 2 to 4) is a
 PyTorch `Linear(16) -> ReLU -> Linear(1) -> Sigmoid` with BCE loss. PyTorch also gives
 per-epoch train and validation loss and explicit early stopping, both required.
+**Partly superseded by D13 (2026-12-14):** PyTorch stays; the lab architecture is no
+longer required.
 
 ## D6. Paper sources not tracked
 By user request `paper/*.tex` is ignored and only the PDF is committed.
@@ -66,3 +68,27 @@ if it does not match, so every result traces back to a known input.
 Alternative: Overleaf (the user offered both).
 Why: a local build lets the page limit (15) be checked and the PDF be committed in the
 same workflow as the code. Overleaf stays the fallback.
+
+## D13. MLP architecture is ours; the baseline is a fixed, untuned default
+User override (2026-12-14): the lab MLP need not be reused, only PyTorch.
+Choice: a configurable MLP (depth, width, activation, dropout). The baseline is
+2 hidden layers x 32 ReLU units, Adam lr 1e-3, batch 64, early stopping on validation loss.
+Alternatives: the lab's 1 x 16 net; picking the baseline by a validation sweep.
+Why: two layers of 32 is a common small default for a handful of tabular inputs and
+is fixed before any validation score is seen, so the baseline stays an honest
+"no tuning" reference. A sweep would make the baseline already tuned and leave stage 4
+nothing to measure. Whether depth or width matters is answered separately, by the
+architecture study in C6 and by the tuning search space.
+
+## D14. Tuning: Bayesian search (TPE), random search as a control
+User override (2026-12-14): no grid search.
+Choice: Optuna's TPE sampler selects the tuned model. Random search over the same space
+with the same trial budget runs as a control. Both are seeded; trial 0 is the baseline.
+Alternatives: random search alone; a hand-written Gaussian-process optimizer (as in lab 5);
+grid search (excluded by the user).
+Why: the space mixes log-scaled continuous (lr, weight decay), integer (width, depth) and
+categorical (batch size) parameters. TPE handles that mix directly, while a GP needs
+encodings for the categorical part. Optuna's seeded samplers make trials reproducible and
+log every trial. The random-search control tells whether the model-based sampler earned
+its extra complexity on this problem; "it did not" is a valid result.
+Optuna is added as a dependency in C5, the stage that first uses it.
