@@ -1,0 +1,437 @@
+{
+  "setup": {
+    "seed": 42,
+    "frozen_rules": [
+      "R1",
+      "R2",
+      "R3",
+      "R4"
+    ],
+    "systems": {
+      "R1-R4": {
+        "train_coverage": 0.6088,
+        "rules": [
+          "IF DER_mass_vis:WINDOW AND PRI_tau_pt:HIGH THEN 1",
+          "IF DER_mass_vis:HIGH THEN 0",
+          "IF DER_mass_vis:LOW THEN 0",
+          "IF PRI_tau_pt:LOW THEN 0"
+        ],
+        "cuts": {
+          "DER_mass_vis": [
+            56.0,
+            79.9,
+            117.5
+          ],
+          "PRI_tau_pt": [
+            25.8,
+            41.2
+          ]
+        }
+      },
+      "R1-R4+R5": {
+        "train_coverage": 0.6381,
+        "rules": [
+          "IF DER_mass_vis:WINDOW AND PRI_tau_pt:HIGH THEN 1",
+          "IF DER_mass_vis:HIGH THEN 0",
+          "IF DER_mass_vis:LOW THEN 0",
+          "IF PRI_tau_pt:LOW THEN 0",
+          "IF DER_mass_vis:SHOULDER AND PRI_tau_pt:HIGH AND PRI_met:HIGH THEN 1"
+        ],
+        "cuts": {
+          "DER_mass_vis": [
+            56.0,
+            79.9,
+            117.5
+          ],
+          "PRI_tau_pt": [
+            25.8,
+            41.2
+          ],
+          "PRI_met": [
+            24.3,
+            56.8
+          ]
+        }
+      },
+      "R1-R4+R5+R6": {
+        "train_coverage": 0.7013,
+        "rules": [
+          "IF DER_mass_vis:WINDOW AND PRI_tau_pt:HIGH THEN 1",
+          "IF DER_mass_vis:HIGH THEN 0",
+          "IF DER_mass_vis:LOW THEN 0",
+          "IF PRI_tau_pt:LOW THEN 0",
+          "IF DER_mass_vis:SHOULDER AND PRI_tau_pt:HIGH AND PRI_met:HIGH THEN 1",
+          "IF DER_mass_vis:WINDOW AND PRI_tau_pt:MID AND PRI_met:MODERATE THEN 0"
+        ],
+        "cuts": {
+          "DER_mass_vis": [
+            56.0,
+            79.9,
+            117.5
+          ],
+          "PRI_tau_pt": [
+            25.8,
+            41.2
+          ],
+          "PRI_met": [
+            24.3,
+            56.8
+          ]
+        }
+      }
+    }
+  },
+  "support": {
+    "R1-R4": [
+      {
+        "kind": "rule",
+        "name": "R1",
+        "condition": "IF DER_mass_vis:WINDOW AND PRI_tau_pt:HIGH THEN 1",
+        "class": 1,
+        "n": 1637,
+        "signal": 1184,
+        "background": 453,
+        "purity": 0.7233
+      },
+      {
+        "kind": "rule",
+        "name": "R2",
+        "condition": "IF DER_mass_vis:HIGH THEN 0",
+        "class": 0,
+        "n": 1199,
+        "signal": 80,
+        "background": 1119,
+        "purity": 0.9333
+      },
+      {
+        "kind": "rule",
+        "name": "R3",
+        "condition": "IF DER_mass_vis:LOW THEN 0",
+        "class": 0,
+        "n": 2397,
+        "signal": 391,
+        "background": 2006,
+        "purity": 0.8369
+      },
+      {
+        "kind": "rule",
+        "name": "R4",
+        "condition": "IF PRI_tau_pt:LOW THEN 0",
+        "class": 0,
+        "n": 3605,
+        "signal": 594,
+        "background": 3011,
+        "purity": 0.8352
+      }
+    ],
+    "R1-R4+R5": [
+      {
+        "kind": "rule",
+        "name": "R1",
+        "condition": "IF DER_mass_vis:WINDOW AND PRI_tau_pt:HIGH THEN 1",
+        "class": 1,
+        "n": 1637,
+        "signal": 1184,
+        "background": 453,
+        "purity": 0.7233
+      },
+      {
+        "kind": "rule",
+        "name": "R2",
+        "condition": "IF DER_mass_vis:HIGH THEN 0",
+        "class": 0,
+        "n": 1199,
+        "signal": 80,
+        "background": 1119,
+        "purity": 0.9333
+      },
+      {
+        "kind": "rule",
+        "name": "R3",
+        "condition": "IF DER_mass_vis:LOW THEN 0",
+        "class": 0,
+        "n": 2397,
+        "signal": 391,
+        "background": 2006,
+        "purity": 0.8369
+      },
+      {
+        "kind": "rule",
+        "name": "R4",
+        "condition": "IF PRI_tau_pt:LOW THEN 0",
+        "class": 0,
+        "n": 3605,
+        "signal": 594,
+        "background": 3011,
+        "purity": 0.8352
+      },
+      {
+        "kind": "rule",
+        "name": "R5",
+        "condition": "IF DER_mass_vis:SHOULDER AND PRI_tau_pt:HIGH AND PRI_met:HIGH THEN 1",
+        "class": 1,
+        "n": 351,
+        "signal": 249,
+        "background": 102,
+        "purity": 0.7094
+      }
+    ],
+    "R1-R4+R5+R6": [
+      {
+        "kind": "rule",
+        "name": "R1",
+        "condition": "IF DER_mass_vis:WINDOW AND PRI_tau_pt:HIGH THEN 1",
+        "class": 1,
+        "n": 1637,
+        "signal": 1184,
+        "background": 453,
+        "purity": 0.7233
+      },
+      {
+        "kind": "rule",
+        "name": "R2",
+        "condition": "IF DER_mass_vis:HIGH THEN 0",
+        "class": 0,
+        "n": 1199,
+        "signal": 80,
+        "background": 1119,
+        "purity": 0.9333
+      },
+      {
+        "kind": "rule",
+        "name": "R3",
+        "condition": "IF DER_mass_vis:LOW THEN 0",
+        "class": 0,
+        "n": 2397,
+        "signal": 391,
+        "background": 2006,
+        "purity": 0.8369
+      },
+      {
+        "kind": "rule",
+        "name": "R4",
+        "condition": "IF PRI_tau_pt:LOW THEN 0",
+        "class": 0,
+        "n": 3605,
+        "signal": 594,
+        "background": 3011,
+        "purity": 0.8352
+      },
+      {
+        "kind": "rule",
+        "name": "R5",
+        "condition": "IF DER_mass_vis:SHOULDER AND PRI_tau_pt:HIGH AND PRI_met:HIGH THEN 1",
+        "class": 1,
+        "n": 351,
+        "signal": 249,
+        "background": 102,
+        "purity": 0.7094
+      },
+      {
+        "kind": "rule",
+        "name": "R6",
+        "condition": "IF DER_mass_vis:WINDOW AND PRI_tau_pt:MID AND PRI_met:MODERATE THEN 0",
+        "class": 0,
+        "n": 758,
+        "signal": 255,
+        "background": 503,
+        "purity": 0.6636
+      }
+    ]
+  },
+  "val": {
+    "R1-R4": {
+      "n": 4000,
+      "decided": 2391,
+      "coverage": 0.5978,
+      "accuracy_on_decided": 0.813,
+      "recall_star": 0.2954,
+      "reviews": 1609,
+      "reviewed_positives": 671,
+      "positives_labelled_negative": 295
+    },
+    "R1-R4+R5": {
+      "n": 4000,
+      "decided": 2505,
+      "coverage": 0.6262,
+      "accuracy_on_decided": 0.808,
+      "recall_star": 0.3538,
+      "reviews": 1495,
+      "reviewed_positives": 591,
+      "positives_labelled_negative": 295
+    },
+    "R1-R4+R5+R6": {
+      "n": 4000,
+      "decided": 2722,
+      "coverage": 0.6805,
+      "accuracy_on_decided": 0.7954,
+      "recall_star": 0.3538,
+      "reviews": 1278,
+      "reviewed_positives": 515,
+      "positives_labelled_negative": 371
+    }
+  },
+  "references": {
+    "R1-R4": {
+      "oracle_2d": {
+        "val_coverage": 0.609,
+        "val_accuracy": 0.8186
+      },
+      "oracle_3d": {
+        "val_coverage": 0.6055,
+        "val_accuracy": 0.827
+      },
+      "mlp": {
+        "val_coverage": 0.5978,
+        "val_accuracy": 0.8808
+      }
+    },
+    "R1-R4+R5": {
+      "oracle_2d": {
+        "val_coverage": 0.6335,
+        "val_accuracy": 0.811
+      },
+      "oracle_3d": {
+        "val_coverage": 0.6355,
+        "val_accuracy": 0.8202
+      },
+      "mlp": {
+        "val_coverage": 0.6262,
+        "val_accuracy": 0.8703
+      }
+    },
+    "R1-R4+R5+R6": {
+      "oracle_2d": {
+        "val_coverage": 0.7023,
+        "val_accuracy": 0.7967
+      },
+      "oracle_3d": {
+        "val_coverage": 0.7045,
+        "val_accuracy": 0.8077
+      },
+      "mlp": {
+        "val_coverage": 0.6805,
+        "val_accuracy": 0.8556
+      }
+    }
+  },
+  "hybrid_val": {
+    "R1-R4": {
+      "n": 4000,
+      "decided": 2552,
+      "coverage": 0.638,
+      "accuracy_on_decided": 0.8534,
+      "recall_star": 0.3326,
+      "reviews": 1448,
+      "reviewed_positives": 646,
+      "positives_labelled_negative": 269,
+      "reasons": {
+        "agree": 2219,
+        "disagree": 172,
+        "uncertain_confident": 333,
+        "uncertain_band": 1276
+      }
+    },
+    "R1-R4+R5": {
+      "n": 4000,
+      "decided": 2586,
+      "coverage": 0.6465,
+      "accuracy_on_decided": 0.8496,
+      "recall_star": 0.3508,
+      "reviews": 1414,
+      "reviewed_positives": 621,
+      "positives_labelled_negative": 269,
+      "reasons": {
+        "agree": 2320,
+        "disagree": 185,
+        "uncertain_confident": 266,
+        "uncertain_band": 1229
+      }
+    },
+    "R1-R4+R5+R6": {
+      "n": 4000,
+      "decided": 2693,
+      "coverage": 0.6733,
+      "accuracy_on_decided": 0.8418,
+      "recall_star": 0.3501,
+      "reviews": 1307,
+      "reviewed_positives": 585,
+      "positives_labelled_negative": 306,
+      "reasons": {
+        "agree": 2499,
+        "disagree": 223,
+        "uncertain_confident": 194,
+        "uncertain_band": 1084
+      }
+    }
+  },
+  "test": {
+    "R1-R4": {
+      "expert": {
+        "n": 4000,
+        "decided": 2435,
+        "coverage": 0.6088,
+        "accuracy_on_decided": 0.8136,
+        "recall_star": 0.2918,
+        "reviews": 1565,
+        "reviewed_positives": 686,
+        "positives_labelled_negative": 285
+      },
+      "hybrid": {
+        "n": 4000,
+        "decided": 2578,
+        "coverage": 0.6445,
+        "accuracy_on_decided": 0.8569,
+        "recall_star": 0.3392,
+        "reviews": 1422,
+        "reviewed_positives": 657,
+        "positives_labelled_negative": 249
+      }
+    },
+    "R1-R4+R5": {
+      "expert": {
+        "n": 4000,
+        "decided": 2584,
+        "coverage": 0.646,
+        "accuracy_on_decided": 0.8069,
+        "recall_star": 0.3676,
+        "reviews": 1416,
+        "reviewed_positives": 582,
+        "positives_labelled_negative": 285
+      },
+      "hybrid": {
+        "n": 4000,
+        "decided": 2617,
+        "coverage": 0.6542,
+        "accuracy_on_decided": 0.8525,
+        "recall_star": 0.3596,
+        "reviews": 1383,
+        "reviewed_positives": 629,
+        "positives_labelled_negative": 249
+      }
+    },
+    "R1-R4+R5+R6": {
+      "expert": {
+        "n": 4000,
+        "decided": 2811,
+        "coverage": 0.7027,
+        "accuracy_on_decided": 0.7986,
+        "recall_star": 0.3676,
+        "reviews": 1189,
+        "reviewed_positives": 515,
+        "positives_labelled_negative": 352
+      },
+      "hybrid": {
+        "n": 4000,
+        "decided": 2739,
+        "coverage": 0.6847,
+        "accuracy_on_decided": 0.8467,
+        "recall_star": 0.3574,
+        "reviews": 1261,
+        "reviewed_positives": 598,
+        "positives_labelled_negative": 283
+      }
+    }
+  },
+  "test_note": "rule variants fixed from train before any val or test score; test scored once; outside the main table (D35)"
+}
