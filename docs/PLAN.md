@@ -90,13 +90,13 @@ only; longer experiments run after the user approves the plan below.
 
 | # | Experiment | Expected gain | Cost | Runs it | Status |
 |---|---|---|---|---|---|
-| E1 | Hybrid vs MLP confidence at equal coverage; uncertainty band sweep (PLAN C6) | Analysis; explains F9 | ~1 min | Sonnet | No |
-| E2 | Architecture grid, depth 1 to 4 x width 16 to 256, plus residual + LayerNorm, 5 seeds each | < 0.003; confirms capacity does not matter (F7, F8) | ~8 min | Sonnet | No (study only) |
-| E3 | Seed ensemble of 5 baseline MLPs | AUC +0.001 to +0.003, lower variance | ~1 min | Haiku | No (study only) |
+| E1 | Hybrid vs MLP confidence at equal coverage; uncertainty band sweep (PLAN C6) | Analysis; explains F9 | ~1 min | Sonnet | C6 analysis |
+| E2 | Architecture grid, depth 1 to 4 x width 16 to 256, plus residual + LayerNorm, 5 seeds each | < 0.003; confirms capacity does not matter (F7, F8) | ~8 min | Sonnet | Study only |
+| E3 | Seed ensemble of 5 baseline MLPs | AUC +0.001 to +0.003, lower variance | ~1 min | Haiku | Study only |
 | E4 | Derived inputs from the 4 features: log1p, tau/lep pT ratio, pT sum, 10 seeds | 0.000 to 0.005 (HGB invariance, F7) | ~2 min | Sonnet | Study row only (D33, approved) |
 | E5 | Class weighting (`pos_weight` = 1.92, the train b/s ratio), 10 seeds | macro-F1 +0.005 to +0.010 at 0.50, accuracy flat or lower, hybrid band shifts | ~2 min | Sonnet | Study row only (D34, approved) |
 | E6 | One or two MET rules from the 3D oracle cells, as an expert variant | accuracy on decided up to +0.008 at equal coverage (F10) | ~1 min | Opus designs, Haiku wires | Variant outside main table (D35, approved) |
-| E7 | 30-feature MLP and hybrid, outside the main table | macro-F1 +0.066 (F11) already shown; adds the hybrid row | ~2 min | Sonnet | No (diagnostic) |
+| E7 | 30-feature MLP and hybrid, outside the main table | macro-F1 +0.066 (F11) already shown; adds the hybrid row | ~2 min | Sonnet | Diagnostic only |
 
 E1, E2, E3 and E7 change no frozen item and can run as C6 analyses. E4 to E6 would change
 a frozen input, loss or rule base in the main table; each is proposed as a decision and
