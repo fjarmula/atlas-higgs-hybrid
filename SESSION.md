@@ -4,13 +4,12 @@ Living handoff note. Update it at every checkpoint; keep it short. History lives
 
 ## Now
 
-- **Stage:** C6b readiness audit (docs only), submitted for review.
-- **Branch:** `docs/c6b-readiness`.
-- Verdict (F24): ready to wrap up. Probes F22, F23 ran outside the pipeline (D39).
+- **Stage:** C6b merged via PR #10. Next: C6c feature attribution.
+- **Branch:** `main`.
 
 ## Next
 
-User review of C6b (F22 to F24, D39); then PR and `pr-reviewer`. Then C7 notebook (port
+C6c feature attribution (E8, E9). Then C7 notebook (port
 probes A and B to a stage if the paper cites them, D39), C8 paper (figures and claims in
 FINDINGS "C6 summary" and F24).
 
@@ -43,3 +42,4 @@ None.
 | 2026-12-14 | C6 | Submitted for review (D38) |
 | 2026-12-14 | C6 | Merged via PR #9 |
 | 2026-12-14 | C6b | Submitted for review (F22 to F24, D39) |
+| 2026-12-14 | C6b | Merged via PR #10 |
