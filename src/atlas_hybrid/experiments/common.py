@@ -39,6 +39,14 @@ class ExperimentsConfig:
     ensemble_size: int = 5
     band_halfwidths: tuple[float, ...] = (0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45)
     expert_variants: tuple[tuple[str, ExpertConfig], ...] = field(default=())
+    # E8 attribution (D40): fewer seeds than E7 to keep `make reproduce` short.
+    attribution_seeds: tuple[int, ...] = (0, 1, 2, 3, 4)
+    forward_seeds: tuple[int, ...] = (0, 1, 2)
+    forward_steps: int = 5
+    feature_groups: tuple[tuple[str, tuple[str, ...]], ...] = field(default=())
+    # E9 (D41): the extra column E8 ranks first, and rule variants over the extra columns.
+    e9_feature: str = ""
+    e9_variants: tuple[tuple[str, ExpertConfig], ...] = field(default=())
 
 
 @dataclass(frozen=True)

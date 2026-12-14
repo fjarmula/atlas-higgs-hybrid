@@ -374,3 +374,53 @@ Angelopoulos and Bates, arXiv:2107.07511; Gorishniy et al. 2021, arXiv:2106.1195
 Nature 637:319; Mueller et al. 2019, arXiv:1906.02629; Mukhoti et al. 2020,
 arXiv:2002.09437; Adam-Bourdarios et al. 2015, PMLR 42:19-55; Cover and Hart 1967, IEEE
 TIT 13(1):21-27.
+
+## D40. Stage C6c, E8: attribution of the 30-feature gain, validation only
+Choice: one stage `atlas e8` (in `make reproduce`) that reuses E7's input path: all 30
+DER_*/PRI_* columns joined by EventId, -999 as NaN, then the train-fitted Scaler (train
+median imputation, z-scoring) with no missing indicator. So an undefined jet column and a
+failed DER_mass_MMC both become the train median; only PRI_jet_num marks the absence.
+Three views, each paired by seed against the 4 brief features with the baseline MLP:
+add-one (26 runs of 4 + one extra), physics groups (4 + group, and 30 minus group), and
+greedy forward selection on mean val macro-F1 (AUC breaks ties). Seeds: 5 for add-one and
+groups (0 to 4), 3 for forward selection (0 to 2), 5 forward steps. Test is never loaded.
+Groups, from the column definitions in the CERN record documentation (Adam-Bourdarios et
+al. 2014), each extra column in exactly one group:
+mass (DER_mass_MMC, DER_mass_transverse_met_lep); momentum (DER_pt_h, DER_pt_tot,
+DER_sum_pt, DER_pt_ratio_lep_tau, PRI_met_sumet); angles (DER_deltar_tau_lep,
+DER_met_phi_centrality); directions (raw eta and phi of tau, lepton and MET); jets
+(PRI_jet_num and the leading, subleading and summed jet columns); vbf (DER_deltaeta_jet_jet,
+DER_mass_jet_jet, DER_prodeta_jet_jet, DER_lep_eta_centrality, defined only with 2 jets).
+Alternatives: permutation importance or SHAP on the 30-feature MLP (one model, measures
+use of a column, not the gain from adding it, and splits credit among correlated columns
+arbitrarily); 10 seeds as in E7 (about twice the runtime, past the 20-minute budget of
+`make reproduce`); a missing indicator per column (changes E7's inputs, so the 30-feature
+reference would no longer match F18).
+Why: add-one answers "which single column is missing from the 4", groups answer "which kind
+of information", and forward selection shows how few columns reach the 30-feature score.
+Forward selection picks on validation, so its curve is slightly optimistic; the add-one and
+group gains are the unbiased part.
+Runtime: `make reproduce` took 36.6 min wall on the C6c run (E8 4.3 min, E9 0.25 min when
+run alone), past the 20-min budget; the user kept the seeds and steps as they are
+(2026-12-14).
+
+## D41. Stage C6c, E9: expert variants with one extra column, and one test row
+Choice: stage `atlas e9` (in `make reproduce`). Two variants, each R1 to R4 plus two rules,
+facts named as in E6 (D37) so R1 to R4 fire exactly as before (checked):
+R1-R4+R7+R8 over DER_pt_h, the column E8 ranks first by val macro-F1 (cuts at train
+quantiles 0.5 and 0.8: 38.2 and 92.0 GeV): R7 LOW pT(H) and MID tau then background, R8
+HIGH pT(H), WINDOW mass and MID tau then signal. R1-R4+R9+R10 over
+DER_mass_transverse_met_lep (cut at train quantile 0.6: 57.9 GeV): R9 HIGH transverse
+mass and MID tau then background, R10 HIGH transverse mass and SHOULDER mass then
+background. Every cut and rule comes from train class counts in the region R1 to R4 leave
+uncertain; no val or test score was read before they were fixed. The test split scores
+each variant once, and the MLP and the hybrid (frozen R1 to R4, frozen band) with
+inputs 4 + DER_pt_h once, at the config seed. All outside the main table.
+Alternatives: only the E8 top column (the task's wording); DER_pt_h gives no readable
+region purer than 0.73 on train, so the variant alone would show only that pT(H) does not
+make good rules. The transverse mass is second in E8 (0.0036 macro-F1 behind, 1.3 seed
+std, so a tie) and first by AUC gain, and its high tail is 0.86 pure background on train,
+so it is the fair test of whether an extra column helps a rule base.
+Why: separates two questions: does the column help the MLP (E8), and can a person write
+it as a rule (E9). The test row is the one number a reader would ask for: what the brief's
+system scores with one more input.

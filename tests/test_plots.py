@@ -160,3 +160,20 @@ def test_features_4_vs_30_draws_two_bars_for_each_of_six_metrics():
     assert len(ax.containers) == 4  # two bar sets, two error-bar sets
     assert len(ax.patches) == 12
     assert ax.get_ylim() == (0.0, 1.0)
+
+
+def test_feature_attribution_has_two_panels_and_one_bar_per_extra():
+    def row(d: float) -> dict:
+        return {"deltas": {"macro_f1": {"mean_delta": d, "std_delta": 0.002}}}
+
+    e8 = {
+        "setup": {"groups": {"mass": ["a", "b"], "jets": ["c", "d"]}, "noise_factor": 2.0},
+        "add_one": {"a": row(0.03), "b": row(0.01), "c": row(0.0), "d": row(-0.01)},
+        "forward": {
+            "reference": {"4 features": {"macro_f1": 0.73}, "30 features": {"macro_f1": 0.80}},
+            "steps": [{"added": "a", "macro_f1": 0.76}, {"added": "c", "macro_f1": 0.78}],
+        },
+    }
+    fig = plots.feature_attribution(e8, 0.002)
+    assert len(fig.axes) == 2
+    assert len(fig.axes[0].patches) == 4

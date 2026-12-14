@@ -129,6 +129,19 @@ Short version, no new training (D38). Stages `atlas findings` and `atlas figures
 Figures are in `results/figures/c6_*.{pdf,png}`; the FINDINGS "C6 summary" maps each
 figure to its findings for C8.
 
+### C6c. Feature attribution (E8, E9)
+Asks which information the four brief inputs lack (D40, D41). Outside the main table.
+- `atlas e8` (`src/atlas_hybrid/experiments/e8_attribution.py`), validation only: add-one
+  (4 + each of 26 extra columns, seeds 0 to 4), physics groups from `[experiments.e8.groups]`
+  (4 + group, 30 minus group), greedy forward selection (seeds 0 to 2, 5 steps). Inputs as
+  E7. Outputs `results/study/e8.{json,md}`; F25, F26.
+- `atlas e9` (`src/atlas_hybrid/experiments/e9_expert_extra.py`): variants R1-R4+R7+R8
+  (DER_pt_h) and R1-R4+R9+R10 (DER_mass_transverse_met_lep) from `[experiments.e9]`, with
+  F10 bounds and MLP confidence at equal coverage; one test row for the MLP and the frozen
+  hybrid on 4 + DER_pt_h, scored once. Outputs `results/study/e9.{json,md}`; F27.
+- Figure `results/figures/c6c_feature_attribution` (`atlas figures`).
+Both stages are in `make experiments` and `make reproduce` (about 4.5 min together).
+
 ### C7. Notebook
 Thin `notebooks/report.ipynb` that calls the package and reproduces every number and figure.
 

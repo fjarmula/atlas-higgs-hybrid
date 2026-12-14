@@ -1,6 +1,6 @@
 # Single entry point for humans and agents. Every target runs through uv.
 .PHONY: sync lint format test check data eda baseline expert hybrid tune final probe \
-	e1 e2 e3 e4 e5 e6 e7 experiments findings figures reproduce
+	e1 e2 e3 e4 e5 e6 e7 e8 e9 experiments findings figures reproduce
 
 sync:
 	uv sync
@@ -45,11 +45,11 @@ final:
 probe:
 	uv run atlas probe
 
-# C5c experiments E1 to E7; each writes results/study/e<n>.{json,md}.
-e1 e2 e3 e4 e5 e6 e7:
+# C5c experiments E1 to E7 and C6c E8, E9; each writes results/study/e<n>.{json,md}.
+e1 e2 e3 e4 e5 e6 e7 e8 e9:
 	uv run atlas $@
 
-experiments: e1 e2 e3 e4 e5 e6 e7
+experiments: e1 e2 e3 e4 e5 e6 e7 e8 e9
 
 # C6: review queue and bootstrap intervals from saved per-event outputs (no training).
 findings:

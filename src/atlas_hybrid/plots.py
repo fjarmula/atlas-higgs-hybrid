@@ -15,6 +15,8 @@ import numpy as np
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 from matplotlib.figure import Figure
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 
 from atlas_hybrid.data import LABEL
 
@@ -391,3 +393,76 @@ def features_4_vs_30(e7: dict) -> Figure:
     ax.legend(frameon=False, loc="upper right", ncol=2)
     _style(ax)
     return fig
+
+
+def feature_attribution(e8: dict, seed_std: float) -> Figure:
+    """Add-one gains per extra column (left) and the greedy forward-selection curve (right)."""
+    setup = e8["setup"]
+    group_of = {f: g for g, cols in setup["groups"].items() for f in cols}
+    groups = list(setup["groups"])
+    palette = dict(zip(groups, _tab10(len(groups)), strict=False))
+    rows = sorted(
+        (
+            (
+                f,
+                v["deltas"]["macro_f1"]["mean_delta"],
+                v["deltas"]["macro_f1"]["std_delta"],
+            )
+            for f, v in e8["add_one"].items()
+        ),
+        key=lambda r: r[1],
+    )  # ascending: barh draws the first row at the bottom, so the largest ends on top
+    fig = Figure(figsize=(12, 6.2), layout="constrained")
+    ax, bx = fig.subplots(1, 2, gridspec_kw={"width_ratios": [1, 1.1]})
+    y = np.arange(len(rows))
+    ax.barh(
+        y,
+        [r[1] for r in rows],
+        xerr=[r[2] for r in rows],
+        color=[palette[group_of[r[0]]] for r in rows],
+        error_kw={"ecolor": INK, "lw": 1.0, "capsize": 2},
+    )
+    ax.set_yticks(y, [r[0] for r in rows], fontsize=7)
+    ax.axvline(
+        setup["noise_factor"] * seed_std,
+        color=INK,
+        ls="--",
+        lw=1.0,
+    )
+    handles = [Patch(color=palette[g], label=g) for g in groups]
+    handles.append(
+        Line2D([], [], color=INK, ls="--", lw=1.0, label=f"{setup['noise_factor']:g} x seed std")
+    )
+    ax.legend(handles=handles, frameon=False, fontsize=8, loc="lower right")
+    ax.set_xlabel("Gain in val macro-F1 over the 4 features")
+    _style(ax)
+
+    fwd = e8["forward"]
+    ref4 = fwd["reference"]["4 features"]["macro_f1"]
+    ref30 = fwd["reference"]["30 features"]["macro_f1"]
+    steps = fwd["steps"]
+    xs = np.arange(len(steps) + 1)
+    bx.plot(
+        xs,
+        [ref4] + [s["macro_f1"] for s in steps],
+        color=SIGNAL_COLOR,
+        marker="o",
+        ms=5,
+        lw=1.4,
+    )
+    bx.axhline(ref30, color=INK, ls="--", lw=1.0)
+    bx.axhline(ref4, color=INK, ls=":", lw=1.0)
+    bx.text(xs[-1], ref30, "30 features", ha="right", va="bottom", fontsize=8, color=INK)
+    bx.text(xs[-1], ref4, "4 features", ha="right", va="bottom", fontsize=8, color=INK)
+    bx.set_xticks(
+        xs, ["4 features"] + [s["added"] for s in steps], rotation=35, ha="right", fontsize=8
+    )
+    bx.set_ylabel("Val macro-F1 (mean of forward seeds)")
+    _style(bx)
+    return fig
+
+
+def _tab10(n: int) -> list:
+    """First `n` colours of matplotlib's tab10 cycle."""
+    cmap = matplotlib.colormaps["tab10"]
+    return [cmap(i) for i in range(n)]

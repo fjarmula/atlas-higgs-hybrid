@@ -447,3 +447,87 @@ unweighted. "val" is the 4,000-event validation split, "test" the 4,000-event te
   (data card, rule list, decision table, one tuning benefit and one failure); and if the
   paper cites F22 or F23, C7 ports `probe_a` and `probe_b` into an `atlas` stage so the
   numbers reach `results/` by code (D39).
+
+## F25. E8: which extra columns carry the 30-feature gain (C6c, validation only), 2026-12-14
+
+- **Setup:** baseline MLP, seeds 0 to 4, paired by seed against the 4 brief features.
+  Inputs as E7: -999 as NaN, train-median imputation, z-scoring, no missing indicator
+  (D40). Add-one: 4 + each of the 26 extra columns. Groups (D40): 4 + group, and 30 minus
+  group. Noise threshold 2 x 0.0027 (F8). Test never loaded.
+- **Numbers:** reference val macro-F1 / AUC: 4 features 0.7378 / 0.8359 (std 0.0033 /
+  0.0006), 30 features 0.8048 / 0.8962. Add-one gains (macro-F1, AUC): DER_pt_h +0.035 /
+  +0.033; DER_mass_transverse_met_lep +0.031 / +0.034; DER_met_phi_centrality +0.031 /
+  +0.027; DER_mass_MMC +0.029 / +0.027; PRI_jet_all_pt +0.026 / +0.028; DER_sum_pt +0.025 /
+  +0.028; PRI_jet_num +0.021 / +0.022. 16 of 26 columns are outside noise; every raw eta
+  and phi alone is inside noise (-0.004 to +0.001). Groups, 4 + group: mass +0.045 /
+  +0.044; momentum +0.041 / +0.040; jets +0.035 / +0.033; directions +0.032 / +0.030;
+  angles +0.032 / +0.036; vbf +0.021 / +0.021. 30 minus group: mass -0.013 (4.7 seed std),
+  angles -0.007 (2.7), every other group inside noise.
+- **Files:** `results/study/e8.{json,md}`; figure `results/figures/c6c_feature_attribution`.
+- **Interpretation:** the four brief inputs are three transverse-momentum magnitudes and
+  one mass; none says where the tau, the lepton and the MET point relative to each other.
+  Every top column encodes exactly that: pT(H) is the vector sum of the three momenta, the
+  transverse mass and the MET centrality use the lepton-MET and tau-MET azimuth, and MMC
+  fits the neutrinos from the directions. The raw directions show it most plainly: each
+  phi alone adds nothing (the detector is symmetric in phi), but the five together add
+  +0.032, because the MLP can then form angle differences. The second source is hadronic
+  activity (jet count and jet pT, +0.021 to +0.026 each). Removing a group from the 30
+  hurts only for the mass estimates and the angle columns; jets, momenta and directions
+  are largely recoverable from the other columns. This is the missing information behind
+  the plateau of F23: no model or data size can recover angles that are not in the input.
+
+## F26. E8: greedy forward selection from the 4 features (C6c, validation only), 2026-12-14
+
+- **Setup:** from the 4 features, add at each step the extra column with the best mean
+  val macro-F1 over seeds 0 to 2 (AUC breaks ties), 5 steps (D40).
+- **Numbers:** val macro-F1 / AUC: 4 features 0.7379 / 0.8359; + DER_pt_h 0.7734 /
+  0.8688; + DER_lep_eta_centrality 0.7831 / 0.8753; + DER_met_phi_centrality 0.7893 /
+  0.8781; + DER_mass_transverse_met_lep 0.7922 / 0.8839; + PRI_jet_leading_eta 0.7963 /
+  0.8864; all 30 features 0.8051 / 0.8954.
+- **Files:** `results/study/e8.{json,md}`; figure `results/figures/c6c_feature_attribution`.
+- **Interpretation:** one column closes 53% of the macro-F1 gap to 30 features, three
+  close 76%, five close 87% (85% of the AUC gap). The selected columns are pT(H), two
+  centrality angles, the transverse mass and a jet direction: one per kind of missing
+  information in F25, not the strongest single columns in order (MMC is never picked once
+  pT(H) and the transverse mass are in). Selection used val, so the curve is slightly
+  optimistic; the add-one gains in F25 are not.
+
+## F27. E9: expert and hybrid with one extra column (C6c, outside the main table), 2026-12-14
+
+- **Setup:** R1 to R4 plus two rules over one extra column, fitted on train (D41):
+  R7, R8 over DER_pt_h; R9, R10 over the lepton-MET transverse mass. R1 to R4 fire as
+  before (checked). References at each system's coverage: the F10 best-labelling bound on
+  mass x tau pT (10 bins) and on mass x tau pT x the extra column (6 bins), and the
+  seed-42 MLP on its most confident events. Test scored once at seed 42: each variant, and
+  the MLP and frozen hybrid with inputs 4 + DER_pt_h.
+- **Numbers:** train purity R7 0.727 (2,514 events), R8 0.708 (147), R9 0.858 (1,895),
+  R10 0.837 (1,524). Val coverage / accuracy on decided / Recall*: R1-R4 0.598 / 0.813 /
+  0.295; +R7+R8 0.779 / 0.778 / 0.313; +R9+R10 0.721 / 0.810 / 0.295. Bounds at those
+  coverages, mass x tau / with the extra column: +R7+R8 0.773 / 0.785; +R9+R10 0.789 /
+  0.814; MLP (4 features) 0.832 and 0.844. Test expert: R1-R4 0.609 / 0.814 / 0.292;
+  +R7+R8 0.788 / 0.785 / 0.317; +R9+R10 0.733 / 0.809 / 0.292. Test, 4 + DER_pt_h vs 4
+  features: MLP macro-F1 0.7877 vs 0.7464, accuracy 0.814 vs 0.780, AUC 0.878 vs 0.838;
+  hybrid coverage 0.693 vs 0.645, accuracy on decided 0.882 vs 0.857, Recall* 0.387 vs
+  0.339.
+- **Files:** `results/study/e9.{json,md}`, rules in `configs/default.toml`
+  (`[experiments.e9]`).
+- **Interpretation:** the column that helps the MLP most is not the one that helps rules.
+  pT(H) has no readable region purer than 0.73, so R7 and R8 buy coverage with accuracy and
+  stay on the bound of their own inputs. The transverse mass gives two 0.84 to 0.86 pure
+  background rules: the expert decides 12 points more of val at the same accuracy (0.810 vs
+  0.813), 0.021 above the best rule base on mass and tau pT at that coverage, so it moves
+  the F10 limit itself. The test split repeats it (0.733 coverage at 0.809). Recall* does
+  not move because both rules conclude background. The variant still sits 0.034 below MLP
+  confidence at equal coverage. With one more MLP input, the frozen hybrid gains 4.8 points
+  of coverage and 2.5 of accuracy on decided on test, more than every C5 and C5c change to
+  the 4-feature system (F8, F12 to F16). Single test run at seed 42; the 5-seed val gain is
+  in F25.
+
+## C6c summary: why the 4-feature systems plateau
+
+The plateau of about 0.74 macro-F1 / 0.84 AUC (F23) is a property of the inputs: the four
+brief features carry no direction. Columns that relate the directions of tau, lepton and
+MET (pT(H), transverse mass, MET centrality, MMC) each add +0.03 macro-F1, jet activity
+adds +0.02 to +0.03 (F25), and five well-chosen columns recover 87% of the 30-feature gain
+(F26). For the expert, one readable transverse-mass rule pair moves the rule-base limit of
+F10 (F27). Figure `c6c_feature_attribution` (F25, F26).
