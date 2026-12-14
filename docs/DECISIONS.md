@@ -340,3 +340,18 @@ Alternatives: pick cells from the 3D oracle (opaque, 141 cells); a MET-only rule
 Why: R5 has a physics reason (neutrinos from both taus raise MET and lower the visible
 mass below the peak); the train table of the uncertain region shows no purer readable
 MET region. Designed from train alone, before any val or test score of the variant.
+
+## D38. Stage C6, short version: analyses on saved outputs, no training
+Choice: C6 runs no new training. Two stages: `atlas findings` (review queue from the saved
+hybrid decisions, bootstrap intervals of the test table) and `atlas figures` (five paper
+figures from tracked result files). Items already answered in C5b and C5c point to their
+F entries (seed spread F8, band sweep F12, architecture F13, 4 vs 30 features F18).
+The bootstrap resamples test events with the models fixed (`[study] n_bootstrap` = 1,000,
+config seed), gives percentile intervals per row and for five paired row differences on
+the same resamples, and writes `results/final/bootstrap_test.*` beside the unchanged main
+table. The test split is read here only to describe decisions already made.
+Alternatives: retrain each row over seeds for intervals that include seed noise; one
+stage for both outputs.
+Why: the user asked for a short C6; F8 already gives seed noise, and event noise is the
+part readers of a single test table lack. Splitting figures from analyses lets the paper
+figures be redrawn without touching data.
