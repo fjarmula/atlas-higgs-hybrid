@@ -212,7 +212,7 @@ unweighted. "val" is the 4,000-event validation split, "test" the 4,000-event te
   +0.0001. All four residual models are below the baseline (-0.0046 to -0.0054; 4x128
   just outside noise, -0.0054), with AUC within 0.0008.
 - **Files:** `results/study/e2.{json,md}`.
-- **Interpretation:** a 500-fold range in parameters moves macro-F1 by less than 3 seed
+- **Interpretation:** a 2,000-fold range in parameters (97 to 198,913) moves macro-F1 by less than 3 seed
   std and AUC by less than 0.006, and the val-selected best is optimistic (max of 24).
   Capacity and architecture do not matter on four inputs; the 2x32 baseline is already
   at the plateau. Residual blocks and LayerNorm add nothing here.
@@ -237,7 +237,7 @@ unweighted. "val" is the 4,000-event validation split, "test" the 4,000-event te
 - **Numbers:** val macro-F1 delta vs raw: log1p -0.0022, log1p+ratio+sum -0.0006,
   raw+all -0.0012; AUC deltas within 0.0005; all inside noise. Selected:
   log1p+ratio+sum, not promoted (D33 needs +0.0054). Test, seed 42: raw 0.7464 / AUC
-  0.8382 / hybrid 0.645 at 0.857; selected 0.7459 / 0.8406 / hybrid 0.644 at 0.857.
+  0.8382 / hybrid 0.644 at 0.857; selected 0.7459 / 0.8406 / hybrid 0.644 at 0.857.
 - **Files:** `results/study/e4.{json,md}`.
 - **Interpretation:** as F7 predicted from gradient boosting's invariance, monotone
   transforms and ratios of the same four numbers give the MLP nothing new. The raw test
@@ -259,8 +259,9 @@ unweighted. "val" is the 4,000-event validation split, "test" the 4,000-event te
   Full reweighting overshoots: the model calls too many events signal and both macro-F1
   and accuracy fall. Weighting equals the unweighted model with a lower cut (difference
   0.0005), and AUC does not move, so the D34 argument holds: it is a threshold shift, not
-  better ranking. Its only use is a recall trade: the hybrid finds 8 points more signal
-  for a 0.8 point drop in accepted accuracy on test (0.849 vs 0.857). D17 stands.
+  better ranking. Its only use is a recall trade: the hybrid finds 8.3 points more signal on
+  validation (Recall* 0.405 vs 0.322) and 9.5 points more on test (0.435 vs 0.339), for a
+  0.8 point drop in accepted accuracy on test (0.849 vs 0.857). D17 stands.
 
 ## F17. E6: MET rules as an expert variant (C5c, D35, D37), 2026-12-14
 
@@ -280,7 +281,7 @@ unweighted. "val" is the 4,000-event validation split, "test" the 4,000-event te
 - **Interpretation:** R5 is the one useful readable MET rule: it lifts expert Recall* by
   6 points for 0.5 points of accuracy and lands on the 2D oracle curve (0.808 vs 0.811),
   0.012 below the 3D oracle at the same coverage. R6 is a weak rule (0.66 purity) and
-  only trades accuracy for coverage. Every rule variant stays 0.06 below the MLP's own
+  only trades accuracy for coverage. Every rule variant stays 0.061 to 0.068 below the MLP's own
   confidence at the same coverage. This measures the expert's limit: readable rules on
   these four features sit at 0.80 to 0.81 accuracy at 60 to 70% coverage.
 
@@ -292,7 +293,7 @@ unweighted. "val" is the 4,000-event validation split, "test" the 4,000-event te
 - **Numbers:** val, 30 minus 4 features: macro-F1 +0.0652 (0.7374 to 0.8025), accuracy
   +0.052, AUC +0.059, hybrid coverage +0.093, accuracy on decided +0.040, Recall* +0.129;
   all outside noise (14 to 48 seed std). Test: MLP accuracy 0.829 vs 0.780, macro-F1
-  0.8047 vs 0.7464; hybrid coverage 0.734 vs 0.645, accuracy on decided 0.892 vs 0.857,
+  0.8047 vs 0.7464; hybrid coverage 0.734 vs 0.644, accuracy on decided 0.892 vs 0.857,
   Recall* 0.446 vs 0.339.
 - **Files:** `results/study/e7.{json,md}`.
 - **Interpretation:** confirms F11 over 10 seeds and adds the hybrid row. With the same
