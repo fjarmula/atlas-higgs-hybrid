@@ -5,8 +5,7 @@ Living handoff note. Update it at every checkpoint; keep it short. History lives
 ## Now
 
 - **Stage:** C2 (baseline MLP), awaiting user review.
-- **Branch:** `feat/c2-mlp`, stacked on `feat/c1-data` because the C1 pull request was
-  not merged on GitHub when C2 started. Rebase onto `main` once C1 is merged.
+- **Branch:** `feat/c2-mlp`; C1 is merged into `main` (PR #1).
 - Reproduce: `make data && make eda && make baseline`.
 
 ## Next
@@ -33,4 +32,5 @@ None.
 |---|---|---|
 | 2026-12-14 | C0 | Approved; merged to `main`, remote attached |
 | 2026-12-14 | C1 | Review: user replaced lab MLP and grid search (D13, D14) |
+| 2026-12-14 | C1 | Merged via PR #1 after reviewer-agent fix (PDF timestamps) |
 | 2026-12-14 | C2 | Submitted for review |
