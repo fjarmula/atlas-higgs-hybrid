@@ -77,3 +77,24 @@ unweighted. "val" is the 4,000-event validation split, "test" the 4,000-event te
   in F8 (seed spread and paired bootstrap).
 - **Interpretation:** until F8, the claim is "tuning did not measurably improve the
   MLP", not "tuning improved it".
+
+## F6. Pipeline audit (C5b), 2026-12-14
+
+- **Setup:** read-only audit (Sonnet subagent, spot-checked) of leakage, label mapping,
+  missing values, scaling, early stopping, seeding, metric and policy definitions, and
+  the sample, against `src/atlas_hybrid/` and the saved outputs.
+- **Numbers:** split sizes 12,000 / 4,000 / 4,000 with signal fraction 0.3426 / 0.3428 /
+  0.3428; sample 0.3427 against 0.3427 in the full training partition (250,000 events);
+  no EventId in two splits; 0 missing values in the four features; recomputed val
+  macro-F1 from the saved predictions equals the summary (0.7359). Train skewness:
+  tau pT 3.9, lepton pT 3.1, MET 27.7 (max 2,843 GeV), visible mass 2.9. References on
+  val: majority class accuracy 0.657; logistic regression accuracy 0.668, AUC 0.679.
+  The MLP predicts signal for 29% of val events against 34% true signal.
+- **Files:** none written; checks are reproducible from `data/processed/events.csv` and
+  `results/runs/*/predictions.csv`.
+- **Interpretation:** nothing found that lowers the scores. Two minor notes: MET is very
+  heavy-tailed, so a log transform of the inputs is worth one cheap experiment; the
+  baseline stage does not pin torch to one thread (tune and final do), which
+  `make reproduce` has not caught failing on this machine but does not guarantee
+  elsewhere. Logistic regression barely beats the majority class because the signal
+  sits in a visible-mass window, which a linear model cannot express.
