@@ -64,6 +64,9 @@ Never use `pip` or edit `uv.lock` by hand.
   edits and surveys. Review every delegated diff before committing it.
 - When a choice is not dictated by the brief, record it in `docs/DECISIONS.md`.
 - Ask the user before: downloading data, adding a large dependency, changing an invariant.
+- Run each stage (C0–C8) in its own new Claude Code session, started from the coordinating
+  session. The stage session reads `SESSION.md` and `CLAUDE.md` first, stops at the
+  checkpoint, and reports back.
 
 ## Writing (docs, report, paper)
 
