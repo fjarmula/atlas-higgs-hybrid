@@ -4,15 +4,15 @@ Living handoff note. Update it at every checkpoint; keep it short. History lives
 
 ## Now
 
-- **Stage:** C6 findings (short version), submitted for review.
-- **Branch:** `feat/c6-findings`.
-- Reproduce and check: `make reproduce` (about 13 min; `make findings` and
-  `make figures` add under a minute).
+- **Stage:** C6b readiness audit (docs only), submitted for review.
+- **Branch:** `docs/c6b-readiness`.
+- Verdict (F24): ready to wrap up. Probes F22, F23 ran outside the pipeline (D39).
 
 ## Next
 
-User review of C6 (F19 to F21, C6 summary, D38); then PR and `pr-reviewer`. Then C7
-notebook, C8 paper (figures and claims mapped in FINDINGS "C6 summary").
+User review of C6b (F22 to F24, D39); then PR and `pr-reviewer`. Then C7 notebook (port
+probes A and B to a stage if the paper cites them, D39), C8 paper (figures and claims in
+FINDINGS "C6 summary" and F24).
 
 ## Open questions for the user
 
@@ -41,3 +41,5 @@ None.
 | 2026-12-14 | C5c | Submitted for review (D36, D37) |
 | 2026-12-14 | C5c | Merged via PR #8 |
 | 2026-12-14 | C6 | Submitted for review (D38) |
+| 2026-12-14 | C6 | Merged via PR #9 |
+| 2026-12-14 | C6b | Submitted for review (F22 to F24, D39) |
