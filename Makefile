@@ -1,5 +1,5 @@
 # Single entry point for humans and agents. Every target runs through uv.
-.PHONY: sync lint format test check data eda baseline expert hybrid tune final reproduce
+.PHONY: sync lint format test check data eda baseline expert hybrid tune final probe reproduce
 
 sync:
 	uv sync
@@ -40,9 +40,13 @@ tune:
 final:
 	uv run atlas final
 
+# Ceiling probe on train and validation only; writes results/study/.
+probe:
+	uv run atlas probe
+
 # Rerun every stage and fail if any file under results/ differs from git or is new.
 # Enforces the byte-identical invariant; needs data/raw (no download if the checksum matches).
 # A stage that adds a target adds it here too.
-reproduce: data eda baseline expert hybrid tune final
+reproduce: data eda baseline expert hybrid tune final probe
 	@test -z "$$(git status --porcelain -- results/)" || \
 		{ git status --short -- results/; echo "reproduce: results/ differs from git"; exit 1; }
