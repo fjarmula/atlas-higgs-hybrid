@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import torch
 
-from atlas_hybrid import data, metrics, mlp, plots
+from atlas_hybrid import data, metrics, mlp, plots, rules, tables
 from atlas_hybrid.config import DEFAULT_CONFIG, Config, load_config
 from atlas_hybrid.features import Scaler
 
@@ -107,7 +107,51 @@ def run_baseline(cfg: Config) -> None:
     print(json.dumps({k: summary[k] for k in ("epochs_run", "best_epoch", "val")}, indent=2))
 
 
-STAGES = {"data": run_data, "eda": run_eda, "baseline": run_baseline}
+def run_expert(cfg: Config) -> None:
+    """Fit cut values on train, write the rule support table, run the engine on every split.
+
+    Scores are reported for train and validation only; test outputs are saved unscored
+    for the C4 evaluation.
+    """
+    parts = _splits(cfg)
+    system = rules.ExpertSystem.fit(parts["train"], cfg.expert)
+    out = cfg.root / "results" / "expert"
+    out.mkdir(parents=True, exist_ok=True)
+    support = rules.support_table(system, parts["train"], data.LABEL)
+    support.to_csv(out / "support.csv", index=False)
+    (out / "support.md").write_text(tables.markdown(support))
+
+    inferred = {k: system.infer(v) for k, v in parts.items()}
+    scored = {}
+    for k in ("train", "val"):
+        inf = inferred[k]
+        scored[k] = {
+            **metrics.decided_scores(parts[k][data.LABEL].to_numpy(), inf.decision),
+            "status": {s: int((inf.status == s).sum()) for s in rules.STATUSES},
+            "fired": {r: int(inf.fired[r].sum()) for r in inf.fired.columns},
+        }
+    summary = {
+        "cuts_gev": {fc.feature: list(fc.cuts) for fc in system.facts},
+        "rules": {r.id: {"rule": r.describe(), "reason": r.reason} for r in system.rules},
+        **scored,
+    }
+    _write_json(summary, out / "summary.json")
+
+    runs = cfg.root / "results" / "runs" / "expert"
+    runs.mkdir(parents=True, exist_ok=True)
+    traces = pd.concat(
+        [
+            pd.concat([parts[k][[data.ID, data.LABEL]], inferred[k].to_frame()], axis=1).assign(
+                split=k
+            )
+            for k in ("val", "test")
+        ]
+    )
+    traces.to_csv(runs / "predictions.csv", index=False)
+    print(json.dumps(scored, indent=2))
+
+
+STAGES = {"data": run_data, "eda": run_eda, "baseline": run_baseline, "expert": run_expert}
 
 
 def main(argv: list[str] | None = None) -> None:
