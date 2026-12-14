@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-from atlas_hybrid import data, hybrid, metrics, mlp, plots, rules, study, tables, tuning
+from atlas_hybrid import data, findings, hybrid, metrics, mlp, plots, rules, study, tables, tuning
 from atlas_hybrid.config import DEFAULT_CONFIG, Config, load_config
 from atlas_hybrid.experiments.common import ExperimentInputs
 from atlas_hybrid.experiments.registry import REGISTRY
@@ -408,6 +408,39 @@ def run_experiment(cfg: Config, name: str) -> None:
     print((out / f"{name}.md").read_text())
 
 
+def run_findings(cfg: Config) -> None:
+    """C6: review queue and bootstrap intervals from the saved per-event outputs.
+
+    Reads the decisions `atlas hybrid` and `atlas final` saved; trains and selects nothing.
+    """
+    runs = cfg.root / "results" / "runs"
+    features = list(cfg.data.features)
+    events = {
+        "baseline": pd.read_csv(runs / "hybrid" / "predictions.csv"),
+        "tuned": pd.read_csv(runs / "tuned_hybrid" / "predictions.csv"),
+    }
+    queue = {
+        f"{name.capitalize()} hybrid": {
+            k: findings.review_queue(ev[ev[data.SPLIT] == k].reset_index(drop=True), features)
+            for k in ("val", "test")
+        }
+        for name, ev in events.items()
+    }
+    queue = study.rounded(queue)
+    study_out = cfg.root / "results" / "study"
+    _write_json(queue, study_out / "c6_review_queue.json")
+    (study_out / "c6_review_queue.md").write_text(findings.render_review_queue(queue, features))
+
+    decisions = _five_rows(events, "test")
+    y = decisions.pop("y")
+    boot = study.rounded(findings.bootstrap_table(y, decisions, cfg.study.n_bootstrap, cfg.seed))
+    final = cfg.root / "results" / "final"
+    _write_json(boot, final / "bootstrap_test.json")
+    md = findings.render_bootstrap(boot)
+    (final / "bootstrap_test.md").write_text(md)
+    print(md)
+
+
 STAGES = {
     "data": run_data,
     "eda": run_eda,
@@ -417,6 +450,7 @@ STAGES = {
     "tune": run_tune,
     "final": run_final,
     "probe": run_probe,
+    "findings": run_findings,
     **{name: (lambda cfg, n=name: run_experiment(cfg, n)) for name in REGISTRY},
 }
 

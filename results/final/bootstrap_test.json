@@ -1,0 +1,289 @@
+{
+  "n_events": 4000,
+  "n_bootstrap": 1000,
+  "seed": 42,
+  "rows": {
+    "Baseline MLP": {
+      "coverage": {
+        "value": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "accuracy_on_decided": {
+        "value": 0.7802,
+        "ci95": [
+          0.7675,
+          0.7925
+        ]
+      },
+      "recall_star": {
+        "value": 0.6054,
+        "ci95": [
+          0.5811,
+          0.6322
+        ]
+      }
+    },
+    "Expert": {
+      "coverage": {
+        "value": 0.6088,
+        "ci95": [
+          0.5935,
+          0.6222
+        ]
+      },
+      "accuracy_on_decided": {
+        "value": 0.8136,
+        "ci95": [
+          0.7992,
+          0.8285
+        ]
+      },
+      "recall_star": {
+        "value": 0.2918,
+        "ci95": [
+          0.2691,
+          0.315
+        ]
+      }
+    },
+    "Baseline hybrid": {
+      "coverage": {
+        "value": 0.6445,
+        "ci95": [
+          0.63,
+          0.659
+        ]
+      },
+      "accuracy_on_decided": {
+        "value": 0.8569,
+        "ci95": [
+          0.8436,
+          0.8701
+        ]
+      },
+      "recall_star": {
+        "value": 0.3392,
+        "ci95": [
+          0.3156,
+          0.3634
+        ]
+      }
+    },
+    "Tuned MLP": {
+      "coverage": {
+        "value": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "accuracy_on_decided": {
+        "value": 0.7845,
+        "ci95": [
+          0.7722,
+          0.7967
+        ]
+      },
+      "recall_star": {
+        "value": 0.6193,
+        "ci95": [
+          0.5947,
+          0.644
+        ]
+      }
+    },
+    "Tuned hybrid": {
+      "coverage": {
+        "value": 0.6372,
+        "ci95": [
+          0.6222,
+          0.6522
+        ]
+      },
+      "accuracy_on_decided": {
+        "value": 0.8607,
+        "ci95": [
+          0.848,
+          0.8744
+        ]
+      },
+      "recall_star": {
+        "value": 0.3333,
+        "ci95": [
+          0.3092,
+          0.3566
+        ]
+      }
+    }
+  },
+  "pairs": [
+    {
+      "a": "Tuned MLP",
+      "b": "Baseline MLP",
+      "metric": "coverage",
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "excludes_zero": false
+    },
+    {
+      "a": "Tuned MLP",
+      "b": "Baseline MLP",
+      "metric": "accuracy_on_decided",
+      "diff": 0.0043,
+      "ci95": [
+        -0.0012,
+        0.0098
+      ],
+      "excludes_zero": false
+    },
+    {
+      "a": "Tuned MLP",
+      "b": "Baseline MLP",
+      "metric": "recall_star",
+      "diff": 0.0139,
+      "ci95": [
+        0.0036,
+        0.0248
+      ],
+      "excludes_zero": true
+    },
+    {
+      "a": "Tuned hybrid",
+      "b": "Baseline hybrid",
+      "metric": "coverage",
+      "diff": -0.0073,
+      "ci95": [
+        -0.0128,
+        -0.0015
+      ],
+      "excludes_zero": true
+    },
+    {
+      "a": "Tuned hybrid",
+      "b": "Baseline hybrid",
+      "metric": "accuracy_on_decided",
+      "diff": 0.0038,
+      "ci95": [
+        -0.0002,
+        0.0079
+      ],
+      "excludes_zero": false
+    },
+    {
+      "a": "Tuned hybrid",
+      "b": "Baseline hybrid",
+      "metric": "recall_star",
+      "diff": -0.0059,
+      "ci95": [
+        -0.0134,
+        0.0022
+      ],
+      "excludes_zero": false
+    },
+    {
+      "a": "Baseline hybrid",
+      "b": "Expert",
+      "metric": "coverage",
+      "diff": 0.0357,
+      "ci95": [
+        0.025,
+        0.047
+      ],
+      "excludes_zero": true
+    },
+    {
+      "a": "Baseline hybrid",
+      "b": "Expert",
+      "metric": "accuracy_on_decided",
+      "diff": 0.0433,
+      "ci95": [
+        0.0347,
+        0.0518
+      ],
+      "excludes_zero": true
+    },
+    {
+      "a": "Baseline hybrid",
+      "b": "Expert",
+      "metric": "recall_star",
+      "diff": 0.0474,
+      "ci95": [
+        0.0312,
+        0.0626
+      ],
+      "excludes_zero": true
+    },
+    {
+      "a": "Expert",
+      "b": "Baseline MLP",
+      "metric": "coverage",
+      "diff": -0.3912,
+      "ci95": [
+        -0.4065,
+        -0.3778
+      ],
+      "excludes_zero": true
+    },
+    {
+      "a": "Expert",
+      "b": "Baseline MLP",
+      "metric": "accuracy_on_decided",
+      "diff": 0.0334,
+      "ci95": [
+        0.019,
+        0.0465
+      ],
+      "excludes_zero": true
+    },
+    {
+      "a": "Expert",
+      "b": "Baseline MLP",
+      "metric": "recall_star",
+      "diff": -0.3136,
+      "ci95": [
+        -0.34,
+        -0.2881
+      ],
+      "excludes_zero": true
+    },
+    {
+      "a": "Baseline hybrid",
+      "b": "Baseline MLP",
+      "metric": "coverage",
+      "diff": -0.3555,
+      "ci95": [
+        -0.37,
+        -0.341
+      ],
+      "excludes_zero": true
+    },
+    {
+      "a": "Baseline hybrid",
+      "b": "Baseline MLP",
+      "metric": "accuracy_on_decided",
+      "diff": 0.0767,
+      "ci95": [
+        0.0664,
+        0.0868
+      ],
+      "excludes_zero": true
+    },
+    {
+      "a": "Baseline hybrid",
+      "b": "Baseline MLP",
+      "metric": "recall_star",
+      "diff": -0.2662,
+      "ci95": [
+        -0.2881,
+        -0.243
+      ],
+      "excludes_zero": true
+    }
+  ]
+}

@@ -1,0 +1,462 @@
+{
+  "Baseline hybrid": {
+    "val": {
+      "groups": {
+        "all": {
+          "n": 4000,
+          "share_of_events": 1.0,
+          "signal_fraction": 0.3427,
+          "share_of_all_signal": 1.0,
+          "mlp_p_mean": 0.3472,
+          "mlp_confidence_mean": 0.2807,
+          "mlp_in_band": 0.5082,
+          "median_gev": {
+            "PRI_tau_pt": 32.179,
+            "PRI_lep_pt": 40.492,
+            "PRI_met": 34.5955,
+            "DER_mass_vis": 74.095
+          }
+        },
+        "accepted": {
+          "n": 2552,
+          "share_of_events": 0.638,
+          "signal_fraction": 0.2841,
+          "share_of_all_signal": 0.5288,
+          "mlp_p_mean": 0.2796,
+          "mlp_confidence_mean": 0.3592,
+          "mlp_in_band": 0.2453,
+          "median_gev": {
+            "PRI_tau_pt": 27.5775,
+            "PRI_lep_pt": 41.741,
+            "PRI_met": 36.0045,
+            "DER_mass_vis": 72.7465
+          },
+          "accuracy": 0.8534
+        },
+        "reviewed": {
+          "n": 1448,
+          "share_of_events": 0.362,
+          "signal_fraction": 0.4461,
+          "share_of_all_signal": 0.4712,
+          "mlp_p_mean": 0.4663,
+          "mlp_confidence_mean": 0.1424,
+          "mlp_in_band": 0.9717,
+          "median_gev": {
+            "PRI_tau_pt": 34.9755,
+            "PRI_lep_pt": 38.2835,
+            "PRI_met": 30.28,
+            "DER_mass_vis": 74.5615
+          }
+        }
+      },
+      "reasons": {
+        "agree": {
+          "n": 2219,
+          "share_of_events": 0.5547,
+          "signal_fraction": 0.2749,
+          "share_of_all_signal": 0.4449,
+          "mlp_p_mean": 0.2724,
+          "mlp_confidence_mean": 0.356,
+          "mlp_in_band": 0.2821,
+          "median_gev": {
+            "PRI_tau_pt": 25.671,
+            "PRI_lep_pt": 40.864,
+            "PRI_met": 34.999,
+            "DER_mass_vis": 74.092
+          },
+          "accuracy": 0.8499
+        },
+        "disagree": {
+          "n": 172,
+          "share_of_events": 0.043,
+          "signal_fraction": 0.5233,
+          "share_of_all_signal": 0.0656,
+          "mlp_p_mean": 0.4971,
+          "mlp_confidence_mean": 0.1918,
+          "mlp_in_band": 0.7616,
+          "median_gev": {
+            "PRI_tau_pt": 46.2465,
+            "PRI_lep_pt": 44.4165,
+            "PRI_met": 72.5535,
+            "DER_mass_vis": 88.4945
+          }
+        },
+        "uncertain_confident": {
+          "n": 333,
+          "share_of_events": 0.0833,
+          "signal_fraction": 0.3453,
+          "share_of_all_signal": 0.0839,
+          "mlp_p_mean": 0.3277,
+          "mlp_confidence_mean": 0.381,
+          "mlp_in_band": 0.0,
+          "median_gev": {
+            "PRI_tau_pt": 35.409,
+            "PRI_lep_pt": 45.924,
+            "PRI_met": 42.477,
+            "DER_mass_vis": 68.482
+          },
+          "accuracy": 0.8769
+        },
+        "uncertain_band": {
+          "n": 1276,
+          "share_of_events": 0.319,
+          "signal_fraction": 0.4357,
+          "share_of_all_signal": 0.4055,
+          "mlp_p_mean": 0.4622,
+          "mlp_confidence_mean": 0.1357,
+          "mlp_in_band": 1.0,
+          "median_gev": {
+            "PRI_tau_pt": 34.2835,
+            "PRI_lep_pt": 37.25,
+            "PRI_met": 27.2355,
+            "DER_mass_vis": 74.2765
+          }
+        }
+      }
+    },
+    "test": {
+      "groups": {
+        "all": {
+          "n": 4000,
+          "share_of_events": 1.0,
+          "signal_fraction": 0.3427,
+          "share_of_all_signal": 1.0,
+          "mlp_p_mean": 0.3492,
+          "mlp_confidence_mean": 0.2841,
+          "mlp_in_band": 0.4955,
+          "median_gev": {
+            "PRI_tau_pt": 31.846,
+            "PRI_lep_pt": 40.611,
+            "PRI_met": 35.6615,
+            "DER_mass_vis": 73.5645
+          }
+        },
+        "accepted": {
+          "n": 2578,
+          "share_of_events": 0.6445,
+          "signal_fraction": 0.277,
+          "share_of_all_signal": 0.5208,
+          "mlp_p_mean": 0.2857,
+          "mlp_confidence_mean": 0.3599,
+          "mlp_in_band": 0.2343,
+          "median_gev": {
+            "PRI_tau_pt": 27.7465,
+            "PRI_lep_pt": 41.252,
+            "PRI_met": 36.2025,
+            "DER_mass_vis": 71.672
+          },
+          "accuracy": 0.8569
+        },
+        "reviewed": {
+          "n": 1422,
+          "share_of_events": 0.3555,
+          "signal_fraction": 0.462,
+          "share_of_all_signal": 0.4792,
+          "mlp_p_mean": 0.4642,
+          "mlp_confidence_mean": 0.1469,
+          "mlp_in_band": 0.9691,
+          "median_gev": {
+            "PRI_tau_pt": 35.013,
+            "PRI_lep_pt": 39.456,
+            "PRI_met": 34.7745,
+            "DER_mass_vis": 74.5185
+          }
+        }
+      },
+      "reasons": {
+        "agree": {
+          "n": 2238,
+          "share_of_events": 0.5595,
+          "signal_fraction": 0.2641,
+          "share_of_all_signal": 0.4311,
+          "mlp_p_mean": 0.2726,
+          "mlp_confidence_mean": 0.356,
+          "mlp_in_band": 0.2699,
+          "median_gev": {
+            "PRI_tau_pt": 25.5975,
+            "PRI_lep_pt": 40.5045,
+            "PRI_met": 35.547,
+            "DER_mass_vis": 72.7605
+          },
+          "accuracy": 0.8548
+        },
+        "disagree": {
+          "n": 197,
+          "share_of_events": 0.0493,
+          "signal_fraction": 0.4772,
+          "share_of_all_signal": 0.0686,
+          "mlp_p_mean": 0.5025,
+          "mlp_confidence_mean": 0.1795,
+          "mlp_in_band": 0.7766,
+          "median_gev": {
+            "PRI_tau_pt": 45.623,
+            "PRI_lep_pt": 44.489,
+            "PRI_met": 76.69,
+            "DER_mass_vis": 89.106
+          }
+        },
+        "uncertain_confident": {
+          "n": 340,
+          "share_of_events": 0.085,
+          "signal_fraction": 0.3618,
+          "share_of_all_signal": 0.0897,
+          "mlp_p_mean": 0.3718,
+          "mlp_confidence_mean": 0.3853,
+          "mlp_in_band": 0.0,
+          "median_gev": {
+            "PRI_tau_pt": 35.6335,
+            "PRI_lep_pt": 45.809,
+            "PRI_met": 42.1385,
+            "DER_mass_vis": 69.1855
+          },
+          "accuracy": 0.8706
+        },
+        "uncertain_band": {
+          "n": 1225,
+          "share_of_events": 0.3063,
+          "signal_fraction": 0.4596,
+          "share_of_all_signal": 0.4106,
+          "mlp_p_mean": 0.4581,
+          "mlp_confidence_mean": 0.1416,
+          "mlp_in_band": 1.0,
+          "median_gev": {
+            "PRI_tau_pt": 34.172,
+            "PRI_lep_pt": 38.856,
+            "PRI_met": 30.155,
+            "DER_mass_vis": 74.285
+          }
+        }
+      }
+    }
+  },
+  "Tuned hybrid": {
+    "val": {
+      "groups": {
+        "all": {
+          "n": 4000,
+          "share_of_events": 1.0,
+          "signal_fraction": 0.3427,
+          "share_of_all_signal": 1.0,
+          "mlp_p_mean": 0.3575,
+          "mlp_confidence_mean": 0.2686,
+          "mlp_in_band": 0.5557,
+          "median_gev": {
+            "PRI_tau_pt": 32.179,
+            "PRI_lep_pt": 40.492,
+            "PRI_met": 34.5955,
+            "DER_mass_vis": 74.095
+          }
+        },
+        "accepted": {
+          "n": 2510,
+          "share_of_events": 0.6275,
+          "signal_fraction": 0.2801,
+          "share_of_all_signal": 0.5128,
+          "mlp_p_mean": 0.2862,
+          "mlp_confidence_mean": 0.3464,
+          "mlp_in_band": 0.306,
+          "median_gev": {
+            "PRI_tau_pt": 27.5775,
+            "PRI_lep_pt": 41.7325,
+            "PRI_met": 35.856,
+            "DER_mass_vis": 73.6345
+          },
+          "accuracy": 0.8526
+        },
+        "reviewed": {
+          "n": 1490,
+          "share_of_events": 0.3725,
+          "signal_fraction": 0.4483,
+          "share_of_all_signal": 0.4872,
+          "mlp_p_mean": 0.4776,
+          "mlp_confidence_mean": 0.1375,
+          "mlp_in_band": 0.9765,
+          "median_gev": {
+            "PRI_tau_pt": 34.6445,
+            "PRI_lep_pt": 38.4525,
+            "PRI_met": 31.058,
+            "DER_mass_vis": 74.2015
+          }
+        }
+      },
+      "reasons": {
+        "agree": {
+          "n": 2215,
+          "share_of_events": 0.5537,
+          "signal_fraction": 0.2736,
+          "share_of_all_signal": 0.442,
+          "mlp_p_mean": 0.283,
+          "mlp_confidence_mean": 0.3432,
+          "mlp_in_band": 0.3467,
+          "median_gev": {
+            "PRI_tau_pt": 25.715,
+            "PRI_lep_pt": 40.84,
+            "PRI_met": 35.087,
+            "DER_mass_vis": 74.482
+          },
+          "accuracy": 0.8501
+        },
+        "disagree": {
+          "n": 176,
+          "share_of_events": 0.044,
+          "signal_fraction": 0.5341,
+          "share_of_all_signal": 0.0686,
+          "mlp_p_mean": 0.503,
+          "mlp_confidence_mean": 0.1937,
+          "mlp_in_band": 0.8011,
+          "median_gev": {
+            "PRI_tau_pt": 45.1725,
+            "PRI_lep_pt": 44.762,
+            "PRI_met": 75.8645,
+            "DER_mass_vis": 82.362
+          }
+        },
+        "uncertain_confident": {
+          "n": 295,
+          "share_of_events": 0.0737,
+          "signal_fraction": 0.3288,
+          "share_of_all_signal": 0.0708,
+          "mlp_p_mean": 0.3104,
+          "mlp_confidence_mean": 0.371,
+          "mlp_in_band": 0.0,
+          "median_gev": {
+            "PRI_tau_pt": 36.972,
+            "PRI_lep_pt": 46.241,
+            "PRI_met": 41.87,
+            "DER_mass_vis": 70.198
+          },
+          "accuracy": 0.8712
+        },
+        "uncertain_band": {
+          "n": 1314,
+          "share_of_events": 0.3285,
+          "signal_fraction": 0.4368,
+          "share_of_all_signal": 0.4187,
+          "mlp_p_mean": 0.4742,
+          "mlp_confidence_mean": 0.13,
+          "mlp_in_band": 1.0,
+          "median_gev": {
+            "PRI_tau_pt": 34.0745,
+            "PRI_lep_pt": 37.6285,
+            "PRI_met": 28.46,
+            "DER_mass_vis": 74.063
+          }
+        }
+      }
+    },
+    "test": {
+      "groups": {
+        "all": {
+          "n": 4000,
+          "share_of_events": 1.0,
+          "signal_fraction": 0.3427,
+          "share_of_all_signal": 1.0,
+          "mlp_p_mean": 0.3572,
+          "mlp_confidence_mean": 0.2721,
+          "mlp_in_band": 0.5417,
+          "median_gev": {
+            "PRI_tau_pt": 31.846,
+            "PRI_lep_pt": 40.611,
+            "PRI_met": 35.6615,
+            "DER_mass_vis": 73.5645
+          }
+        },
+        "accepted": {
+          "n": 2549,
+          "share_of_events": 0.6372,
+          "signal_fraction": 0.273,
+          "share_of_all_signal": 0.5077,
+          "mlp_p_mean": 0.2915,
+          "mlp_confidence_mean": 0.3446,
+          "mlp_in_band": 0.2982,
+          "median_gev": {
+            "PRI_tau_pt": 27.837,
+            "PRI_lep_pt": 41.389,
+            "PRI_met": 36.141,
+            "DER_mass_vis": 72.467
+          },
+          "accuracy": 0.8607
+        },
+        "reviewed": {
+          "n": 1451,
+          "share_of_events": 0.3628,
+          "signal_fraction": 0.4652,
+          "share_of_all_signal": 0.4923,
+          "mlp_p_mean": 0.4726,
+          "mlp_confidence_mean": 0.1447,
+          "mlp_in_band": 0.9697,
+          "median_gev": {
+            "PRI_tau_pt": 34.609,
+            "PRI_lep_pt": 39.354,
+            "PRI_met": 34.939,
+            "DER_mass_vis": 74.1
+          }
+        }
+      },
+      "reasons": {
+        "agree": {
+          "n": 2249,
+          "share_of_events": 0.5623,
+          "signal_fraction": 0.2641,
+          "share_of_all_signal": 0.4333,
+          "mlp_p_mean": 0.2835,
+          "mlp_confidence_mean": 0.3409,
+          "mlp_in_band": 0.3379,
+          "median_gev": {
+            "PRI_tau_pt": 25.675,
+            "PRI_lep_pt": 40.684,
+            "PRI_met": 35.576,
+            "DER_mass_vis": 73.365
+          },
+          "accuracy": 0.8568
+        },
+        "disagree": {
+          "n": 186,
+          "share_of_events": 0.0465,
+          "signal_fraction": 0.4892,
+          "share_of_all_signal": 0.0664,
+          "mlp_p_mean": 0.5086,
+          "mlp_confidence_mean": 0.196,
+          "mlp_in_band": 0.7634,
+          "median_gev": {
+            "PRI_tau_pt": 44.9145,
+            "PRI_lep_pt": 42.766,
+            "PRI_met": 84.8095,
+            "DER_mass_vis": 84.7155
+          }
+        },
+        "uncertain_confident": {
+          "n": 300,
+          "share_of_events": 0.075,
+          "signal_fraction": 0.34,
+          "share_of_all_signal": 0.0744,
+          "mlp_p_mean": 0.3515,
+          "mlp_confidence_mean": 0.3723,
+          "mlp_in_band": 0.0,
+          "median_gev": {
+            "PRI_tau_pt": 37.518,
+            "PRI_lep_pt": 45.88,
+            "PRI_met": 41.576,
+            "DER_mass_vis": 69.9815
+          },
+          "accuracy": 0.89
+        },
+        "uncertain_band": {
+          "n": 1265,
+          "share_of_events": 0.3162,
+          "signal_fraction": 0.4617,
+          "share_of_all_signal": 0.426,
+          "mlp_p_mean": 0.4673,
+          "mlp_confidence_mean": 0.1372,
+          "mlp_in_band": 1.0,
+          "median_gev": {
+            "PRI_tau_pt": 33.949,
+            "PRI_lep_pt": 39.026,
+            "PRI_met": 30.794,
+            "DER_mass_vis": 74.08
+          }
+        }
+      }
+    }
+  }
+}
