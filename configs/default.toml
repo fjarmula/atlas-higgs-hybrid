@@ -37,3 +37,40 @@ dropout = 0.0
 lr = 1e-3
 batch_size = 64
 weight_decay = 0.0
+
+# Expert system (C3). Frozen after C3. Cut values are these quantiles of the training
+# split, in GeV, rounded to 0.1 GeV; they are written to results/expert/summary.json.
+# A level "" asserts no fact: the interval is too mixed to support either class (D20, D21).
+[[expert.facts]]
+feature = "DER_mass_vis"
+quantiles = [0.2, 0.6, 0.9]
+levels = ["LOW", "", "WINDOW", "HIGH"]
+
+[[expert.facts]]
+feature = "PRI_tau_pt"
+quantiles = [0.3, 0.7]
+levels = ["LOW", "", "HIGH"]
+
+[[expert.rules]]
+id = "R1"
+if = ["DER_mass_vis:WINDOW", "PRI_tau_pt:HIGH"]
+then = 1
+reason = "visible mass where H -> tau tau peaks, with a hard hadronic tau"
+
+[[expert.rules]]
+id = "R2"
+if = ["DER_mass_vis:HIGH"]
+then = 0
+reason = "visible mass above the H -> tau tau peak: top-pair and W tails"
+
+[[expert.rules]]
+id = "R3"
+if = ["DER_mass_vis:LOW"]
+then = 0
+reason = "visible mass below the H -> tau tau peak, where Z -> tau tau peaks"
+
+[[expert.rules]]
+id = "R4"
+if = ["PRI_tau_pt:LOW"]
+then = 0
+reason = "soft tau near the 20 GeV selection threshold, where jets faking taus are common"

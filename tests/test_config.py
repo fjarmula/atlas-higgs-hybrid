@@ -25,3 +25,20 @@ def test_feature_also_excluded_raises(tmp_path):
 def test_split_must_sum_to_one():
     with pytest.raises(ValueError):
         SplitConfig(0.6, 0.3, 0.3)
+
+
+def test_default_expert_rules_support_both_classes():
+    cfg = load_config()
+    assert {r.conclusion for r in cfg.expert.rules} == {0, 1}
+    assert cfg.expert.facts
+
+
+def test_rule_with_unknown_fact_raises(tmp_path):
+    (tmp_path / "configs").mkdir()
+    text = DEFAULT_CONFIG.read_text().replace(
+        'if = ["DER_mass_vis:HIGH"]', 'if = ["DER_mass_vis:NOPE"]'
+    )
+    path = tmp_path / "configs" / "bad.toml"
+    path.write_text(text)
+    with pytest.raises(ValueError, match="unknown facts"):
+        load_config(path)
