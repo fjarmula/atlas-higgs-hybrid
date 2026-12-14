@@ -91,7 +91,12 @@ def _save_predictions(
 
 
 def run_baseline(cfg: Config) -> None:
-    """Train the frozen baseline once; save its curves, settings and probabilities."""
+    """Train the frozen baseline once; save its curves, settings and probabilities.
+
+    One thread, as in every other training stage: thread count can change float
+    reduction order and so the saved numbers.
+    """
+    torch.set_num_threads(1)
     parts, scaler, x, y = _model_inputs(cfg)
 
     result = mlp.train_mlp(
