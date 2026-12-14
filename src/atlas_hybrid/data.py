@@ -39,13 +39,15 @@ def download(cfg: DataConfig) -> Path:
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".part")
-    with urllib.request.urlopen(cfg.url) as response, tmp.open("wb") as out:
-        shutil.copyfileobj(response, out)
-    got = adler32_of(tmp)
-    if got != cfg.adler32:
-        tmp.unlink()
-        raise ValueError(f"checksum mismatch for {cfg.url}: {got} != {cfg.adler32}")
-    tmp.replace(dest)
+    try:
+        with urllib.request.urlopen(cfg.url) as response, tmp.open("wb") as out:
+            shutil.copyfileobj(response, out)
+        got = adler32_of(tmp)
+        if got != cfg.adler32:
+            raise ValueError(f"checksum mismatch for {cfg.url}: {got} != {cfg.adler32}")
+        tmp.replace(dest)
+    finally:
+        tmp.unlink(missing_ok=True)
     return dest
 
 
@@ -64,9 +66,9 @@ def load_partition(raw: pd.DataFrame, cfg: DataConfig) -> pd.DataFrame:
 
 def sample_events(table: pd.DataFrame, n: int, seed: int) -> pd.DataFrame:
     """Stratified subsample, so the course sample keeps the partition's signal fraction."""
-    if n >= len(table):
-        return table.copy()
-    sample, _ = train_test_split(table, train_size=n, stratify=table[LABEL], random_state=seed)
+    sample = table
+    if n < len(table):
+        sample, _ = train_test_split(table, train_size=n, stratify=table[LABEL], random_state=seed)
     return sample.sort_values(ID).reset_index(drop=True)
 
 
