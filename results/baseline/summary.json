@@ -44,7 +44,6 @@
   "n_parameters": 1249,
   "epochs_run": 83,
   "best_epoch": 63,
-  "train_seconds": 4.6,
   "val": {
     "macro_f1": 0.7359133865100752,
     "accuracy": 0.771,
