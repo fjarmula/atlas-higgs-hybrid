@@ -9,6 +9,9 @@ passes, `SESSION.md` is updated, and work stops until the user has reviewed it.
 
 ## Fixed requirements (from the course brief)
 
+Where the brief gives an example ("for example", "one manageable grid"), the user has
+chosen a different, argued option; those rows say so.
+
 | Item | Requirement |
 |---|---|
 | Data | Up to 20,000 labelled events from the challenge training partition (`KaggleSet == "t"`). `s = 1`, `b = 0`. |
@@ -16,10 +19,10 @@ passes, `SESSION.md` is updated, and work stops until the user has reviewed it.
 | Excluded | `EventId`, `Weight`, `KaggleWeight`, `KaggleSet`, `Label` (from inputs). |
 | Split | Stratified by label, ~60/20/20. Publish sizes and class counts. |
 | Leakage | Scaler, quantiles and thresholds fitted on training data only. |
-| MLP | Lab MLP: 1 hidden layer (16, ReLU), sigmoid output, BCE, Adam. Loss logged per epoch. |
+| MLP | PyTorch, sigmoid output, BCE, Adam, loss logged per epoch. Architecture is our choice (user override of the lab MLP), argued in `docs/DECISIONS.md`. |
 | Expert | Named LOW/HIGH facts in original units, IF-THEN rules giving 0, 1 or uncertain, fired rule IDs saved. |
 | Hybrid | Lab policy: agree, accept; disagree, review; expert uncertain, accept MLP if p >= 0.80 or p <= 0.20, else review. |
-| Tuning | Grid 2 widths x 2 LRs x 2 batch sizes, select by validation macro-F1 at 0.50. Split, rules and hybrid thresholds frozen. |
+| Tuning | Random or Bayesian search, not grid (user override). Select by validation macro-F1 at 0.50; baseline config included; every trial logged. Split, rules and hybrid thresholds frozen. |
 | Report | Five-row table, loss figure, stacked bar figure, two worked cases, tuning summary. Unweighted metrics only; no discovery-significance claims. |
 | Deliverables | Runnable notebook, paper (LaTeX, max 15 pages, PDF committed, `.tex` ignored). |
 
@@ -38,7 +41,10 @@ passes, `SESSION.md` is updated, and work stops until the user has reviewed it.
 - Tests: split sizes, stratification, no index overlap, no excluded column in inputs.
 
 ### C2. Baseline MLP
-- Port the lab PyTorch MLP; minibatch Adam, early stopping on validation loss.
+- PyTorch MLP with configurable depth, width, activation and dropout; minibatch Adam,
+  early stopping on validation loss (patience and epoch cap fixed for all later runs).
+- Baseline = a plain default fixed *before* looking at validation scores
+  (2 x 32 ReLU, lr 1e-3, batch 64; reason in D13). It is not tuned, by design.
 - Save train/val loss per epoch, the frozen config, and test probabilities.
 - Tests: determinism under a fixed seed, output in [0, 1].
 
@@ -56,11 +62,20 @@ passes, `SESSION.md` is updated, and work stops until the user has reviewed it.
 - First three rows of the results table. Two worked cases.
 
 ### C5. Tuning
-- 8-config grid, every trial logged, ties broken by smaller width then trial order.
+- Bayesian search with Optuna's TPE sampler as the selection method; random search with
+  the same budget and space run alongside as a control (D14).
+- Space: depth 1-3, width 8-128 (log), dropout 0-0.3, lr 1e-4-1e-2 (log),
+  batch size {32, 64, 128, 256}, weight decay 0 or 1e-6-1e-3 (log).
+  Trial 0 is the baseline config. Budget fixed in the config (initially 40 trials each).
+- Selection: validation macro-F1 at 0.50; ties by fewer parameters, then trial order.
+  Every trial logged to `results/`.
 - Tuned MLP and tuned hybrid rows. Stacked bar figure for all five systems.
 
 ### C6. Findings beyond the brief
 Candidate analyses, chosen at checkpoint C5 by what the data shows:
+- Architecture study: validation macro-F1 vs depth and width over several seeds, to
+  say whether capacity matters at all with four input features.
+- TPE vs random search: best-so-far validation score per trial, same budget.
 - Seed and bootstrap spread of every table entry (is a difference larger than noise?).
 - What the review queue contains: signal fraction, kinematics, MLP confidence.
 - Coverage vs accuracy as the uncertainty band (0.20 / 0.80) is varied (analysis only,
