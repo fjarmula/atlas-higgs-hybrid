@@ -27,3 +27,16 @@ def test_signal_fraction_map_masks_sparse_cells():
     fig = plots.signal_fraction_map(_train(200), "DER_mass_vis", "PRI_tau_pt", bins=10)
     mesh = fig.axes[0].collections[0]
     assert np.ma.getmaskarray(mesh.get_array()).all()  # 200/100 cells: all under 30
+
+
+def test_loss_curves_has_two_lines_and_best_epoch_marker():
+    history = pd.DataFrame(
+        {
+            "epoch": [1, 2, 3, 4],
+            "train_loss": [0.6, 0.5, 0.45, 0.4],
+            "val_loss": [0.6, 0.5, 0.48, 0.5],
+        }
+    )
+    fig = plots.loss_curves(history, best_epoch=3)
+    assert len(fig.axes) == 1
+    assert len(fig.axes[0].lines) == 3  # train, val, vline
