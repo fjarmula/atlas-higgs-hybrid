@@ -10,8 +10,9 @@ Living handoff note. Update it at every checkpoint; keep it short. History lives
 
 ## Next
 
-C2, baseline MLP: port the lab PyTorch MLP (16 ReLU units, sigmoid, BCE), switch to
-minibatch Adam with early stopping on validation loss, log loss per epoch.
+C2, baseline MLP: configurable PyTorch MLP; baseline 2 x 32 ReLU, Adam lr 1e-3,
+batch 64, early stopping on validation loss, loss logged per epoch (D13).
+C5 tuning uses TPE with a random-search control, not grid (D14).
 
 Notes for C3 (from the training-split EDA, `results/figures/eda_*`):
 - `DER_mass_vis` separates best: signal is narrow around 80-90 GeV, background has a
@@ -30,4 +31,4 @@ None.
 | Date | Checkpoint | Result |
 |---|---|---|
 | 2026-12-14 | C0 | Approved; merged to `main`, remote attached |
-| 2026-12-14 | C1 | Submitted for review |
+| 2026-12-14 | C1 | Review: user replaced lab MLP and grid search (D13, D14) |
