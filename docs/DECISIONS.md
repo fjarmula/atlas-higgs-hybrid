@@ -355,3 +355,22 @@ stage for both outputs.
 Why: the user asked for a short C6; F8 already gives seed noise, and event noise is the
 part readers of a single test table lack. Splitting figures from analyses lets the paper
 figures be redrawn without touching data.
+
+## D39. Stage C6b: readiness probes run outside the pipeline
+Choice: the two C6b probes (calibration, data scaling beyond the cap) ran as scripts in the
+session notes folder (`c6b-probes/probe_{a,b}.{py,json}`), using library functions, seeded,
+train and validation only; reruns are byte-identical. They write nothing to `results/` and
+add no stage. If the paper cites F22 or F23, C7 ports them into `src/atlas_hybrid/` as one
+`atlas` stage in `make reproduce`, tracked JSON under `results/study/`.
+The extra events in F23 come from the challenge training partition with every frozen-split
+EventId removed; they are a diagnostic of the cap, never an input to a table row.
+Alternatives: a full stage with tests now; skip the probes.
+Why: the audit asked whether more experiments are worth running; a 1-minute probe answered
+that, and a stage is worth its cost only once the paper uses the numbers.
+Sources from the idea search (verify before citing in C8): Chow 1970, IEEE TIT 16(1):41-46;
+Geifman and El-Yaniv 2017, arXiv:1705.08500; Guo et al. 2017, arXiv:1706.04599;
+Angelopoulos and Bates, arXiv:2107.07511; Gorishniy et al. 2021, arXiv:2106.11959, and
+2022, arXiv:2203.05556; Grinsztajn et al. 2022, arXiv:2207.08815; Hollmann et al. 2025,
+Nature 637:319; Mueller et al. 2019, arXiv:1906.02629; Mukhoti et al. 2020,
+arXiv:2002.09437; Adam-Bourdarios et al. 2015, PMLR 42:19-55; Cover and Hart 1967, IEEE
+TIT 13(1):21-27.
