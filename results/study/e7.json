@@ -1,0 +1,602 @@
+{
+  "setup": {
+    "n_features": {
+      "30 features": 30,
+      "4 features": 4
+    },
+    "features_30": [
+      "DER_mass_MMC",
+      "DER_mass_transverse_met_lep",
+      "DER_mass_vis",
+      "DER_pt_h",
+      "DER_deltaeta_jet_jet",
+      "DER_mass_jet_jet",
+      "DER_prodeta_jet_jet",
+      "DER_deltar_tau_lep",
+      "DER_pt_tot",
+      "DER_sum_pt",
+      "DER_pt_ratio_lep_tau",
+      "DER_met_phi_centrality",
+      "DER_lep_eta_centrality",
+      "PRI_tau_pt",
+      "PRI_tau_eta",
+      "PRI_tau_phi",
+      "PRI_lep_pt",
+      "PRI_lep_eta",
+      "PRI_lep_phi",
+      "PRI_met",
+      "PRI_met_phi",
+      "PRI_met_sumet",
+      "PRI_jet_num",
+      "PRI_jet_leading_pt",
+      "PRI_jet_leading_eta",
+      "PRI_jet_leading_phi",
+      "PRI_jet_subleading_pt",
+      "PRI_jet_subleading_eta",
+      "PRI_jet_subleading_phi",
+      "PRI_jet_all_pt"
+    ],
+    "features_4": [
+      "PRI_tau_pt",
+      "PRI_lep_pt",
+      "PRI_met",
+      "DER_mass_vis"
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "config_seed": 42
+  },
+  "per_seed": {
+    "4 features": [
+      {
+        "seed": 0,
+        "best_epoch": 33,
+        "macro_f1": 0.7371,
+        "accuracy": 0.7745,
+        "roc_auc": 0.8363,
+        "predicted_signal": 0.2802,
+        "n": 4000,
+        "decided": 2536,
+        "coverage": 0.634,
+        "accuracy_on_decided": 0.8506,
+        "recall_star": 0.3136,
+        "reviews": 1464,
+        "reviewed_positives": 662,
+        "positives_labelled_negative": 279
+      },
+      {
+        "seed": 1,
+        "best_epoch": 64,
+        "macro_f1": 0.7391,
+        "accuracy": 0.7725,
+        "roc_auc": 0.8364,
+        "predicted_signal": 0.2993,
+        "n": 4000,
+        "decided": 2510,
+        "coverage": 0.6275,
+        "accuracy_on_decided": 0.8526,
+        "recall_star": 0.3239,
+        "reviews": 1490,
+        "reviewed_positives": 661,
+        "positives_labelled_negative": 266
+      },
+      {
+        "seed": 2,
+        "best_epoch": 85,
+        "macro_f1": 0.7375,
+        "accuracy": 0.774,
+        "roc_auc": 0.8348,
+        "predicted_signal": 0.2843,
+        "n": 4000,
+        "decided": 2557,
+        "coverage": 0.6392,
+        "accuracy_on_decided": 0.8526,
+        "recall_star": 0.3304,
+        "reviews": 1443,
+        "reviewed_positives": 648,
+        "positives_labelled_negative": 270
+      },
+      {
+        "seed": 3,
+        "best_epoch": 81,
+        "macro_f1": 0.7331,
+        "accuracy": 0.7672,
+        "roc_auc": 0.8361,
+        "predicted_signal": 0.2995,
+        "n": 4000,
+        "decided": 2530,
+        "coverage": 0.6325,
+        "accuracy_on_decided": 0.851,
+        "recall_star": 0.3187,
+        "reviews": 1470,
+        "reviewed_positives": 667,
+        "positives_labelled_negative": 267
+      },
+      {
+        "seed": 4,
+        "best_epoch": 73,
+        "macro_f1": 0.7422,
+        "accuracy": 0.777,
+        "roc_auc": 0.8356,
+        "predicted_signal": 0.2898,
+        "n": 4000,
+        "decided": 2538,
+        "coverage": 0.6345,
+        "accuracy_on_decided": 0.853,
+        "recall_star": 0.3275,
+        "reviews": 1462,
+        "reviewed_positives": 656,
+        "positives_labelled_negative": 266
+      },
+      {
+        "seed": 5,
+        "best_epoch": 52,
+        "macro_f1": 0.7394,
+        "accuracy": 0.7725,
+        "roc_auc": 0.8359,
+        "predicted_signal": 0.3008,
+        "n": 4000,
+        "decided": 2525,
+        "coverage": 0.6312,
+        "accuracy_on_decided": 0.8539,
+        "recall_star": 0.3246,
+        "reviews": 1475,
+        "reviewed_positives": 660,
+        "positives_labelled_negative": 266
+      },
+      {
+        "seed": 6,
+        "best_epoch": 74,
+        "macro_f1": 0.7341,
+        "accuracy": 0.7695,
+        "roc_auc": 0.8343,
+        "predicted_signal": 0.2923,
+        "n": 4000,
+        "decided": 2530,
+        "coverage": 0.6325,
+        "accuracy_on_decided": 0.8526,
+        "recall_star": 0.3195,
+        "reviews": 1470,
+        "reviewed_positives": 666,
+        "positives_labelled_negative": 267
+      },
+      {
+        "seed": 7,
+        "best_epoch": 27,
+        "macro_f1": 0.7348,
+        "accuracy": 0.771,
+        "roc_auc": 0.8337,
+        "predicted_signal": 0.2878,
+        "n": 4000,
+        "decided": 2505,
+        "coverage": 0.6262,
+        "accuracy_on_decided": 0.8503,
+        "recall_star": 0.3115,
+        "reviews": 1495,
+        "reviewed_positives": 678,
+        "positives_labelled_negative": 266
+      },
+      {
+        "seed": 8,
+        "best_epoch": 56,
+        "macro_f1": 0.7379,
+        "accuracy": 0.7725,
+        "roc_auc": 0.8363,
+        "predicted_signal": 0.2938,
+        "n": 4000,
+        "decided": 2536,
+        "coverage": 0.634,
+        "accuracy_on_decided": 0.8541,
+        "recall_star": 0.3253,
+        "reviews": 1464,
+        "reviewed_positives": 661,
+        "positives_labelled_negative": 264
+      },
+      {
+        "seed": 9,
+        "best_epoch": 48,
+        "macro_f1": 0.7385,
+        "accuracy": 0.773,
+        "roc_auc": 0.8358,
+        "predicted_signal": 0.2943,
+        "n": 4000,
+        "decided": 2519,
+        "coverage": 0.6298,
+        "accuracy_on_decided": 0.8531,
+        "recall_star": 0.3253,
+        "reviews": 1481,
+        "reviewed_positives": 658,
+        "positives_labelled_negative": 267
+      }
+    ],
+    "30 features": [
+      {
+        "seed": 0,
+        "best_epoch": 25,
+        "macro_f1": 0.802,
+        "accuracy": 0.825,
+        "roc_auc": 0.8937,
+        "predicted_signal": 0.3167,
+        "n": 4000,
+        "decided": 2875,
+        "coverage": 0.7188,
+        "accuracy_on_decided": 0.8918,
+        "recall_star": 0.4413,
+        "reviews": 1125,
+        "reviewed_positives": 551,
+        "positives_labelled_negative": 215
+      },
+      {
+        "seed": 1,
+        "best_epoch": 22,
+        "macro_f1": 0.8035,
+        "accuracy": 0.8237,
+        "roc_auc": 0.896,
+        "predicted_signal": 0.336,
+        "n": 4000,
+        "decided": 2911,
+        "coverage": 0.7278,
+        "accuracy_on_decided": 0.8925,
+        "recall_star": 0.4821,
+        "reviews": 1089,
+        "reviewed_positives": 504,
+        "positives_labelled_negative": 206
+      },
+      {
+        "seed": 2,
+        "best_epoch": 19,
+        "macro_f1": 0.8073,
+        "accuracy": 0.8293,
+        "roc_auc": 0.8968,
+        "predicted_signal": 0.32,
+        "n": 4000,
+        "decided": 2868,
+        "coverage": 0.717,
+        "accuracy_on_decided": 0.8923,
+        "recall_star": 0.4354,
+        "reviews": 1132,
+        "reviewed_positives": 567,
+        "positives_labelled_negative": 207
+      },
+      {
+        "seed": 3,
+        "best_epoch": 13,
+        "macro_f1": 0.7991,
+        "accuracy": 0.8205,
+        "roc_auc": 0.8914,
+        "predicted_signal": 0.3307,
+        "n": 4000,
+        "decided": 2893,
+        "coverage": 0.7232,
+        "accuracy_on_decided": 0.8915,
+        "recall_star": 0.4624,
+        "reviews": 1107,
+        "reviewed_positives": 530,
+        "positives_labelled_negative": 207
+      },
+      {
+        "seed": 4,
+        "best_epoch": 25,
+        "macro_f1": 0.7988,
+        "accuracy": 0.8227,
+        "roc_auc": 0.8948,
+        "predicted_signal": 0.312,
+        "n": 4000,
+        "decided": 2883,
+        "coverage": 0.7208,
+        "accuracy_on_decided": 0.8935,
+        "recall_star": 0.434,
+        "reviews": 1117,
+        "reviewed_positives": 556,
+        "positives_labelled_negative": 220
+      },
+      {
+        "seed": 5,
+        "best_epoch": 24,
+        "macro_f1": 0.8068,
+        "accuracy": 0.829,
+        "roc_auc": 0.8969,
+        "predicted_signal": 0.3182,
+        "n": 4000,
+        "decided": 2938,
+        "coverage": 0.7345,
+        "accuracy_on_decided": 0.8928,
+        "recall_star": 0.4508,
+        "reviews": 1062,
+        "reviewed_positives": 535,
+        "positives_labelled_negative": 218
+      },
+      {
+        "seed": 6,
+        "best_epoch": 28,
+        "macro_f1": 0.8015,
+        "accuracy": 0.8245,
+        "roc_auc": 0.895,
+        "predicted_signal": 0.3167,
+        "n": 4000,
+        "decided": 2941,
+        "coverage": 0.7352,
+        "accuracy_on_decided": 0.8912,
+        "recall_star": 0.4508,
+        "reviews": 1059,
+        "reviewed_positives": 535,
+        "positives_labelled_negative": 218
+      },
+      {
+        "seed": 7,
+        "best_epoch": 20,
+        "macro_f1": 0.801,
+        "accuracy": 0.8243,
+        "roc_auc": 0.8942,
+        "predicted_signal": 0.3155,
+        "n": 4000,
+        "decided": 2932,
+        "coverage": 0.733,
+        "accuracy_on_decided": 0.8898,
+        "recall_star": 0.461,
+        "reviews": 1068,
+        "reviewed_positives": 520,
+        "positives_labelled_negative": 219
+      },
+      {
+        "seed": 8,
+        "best_epoch": 17,
+        "macro_f1": 0.8035,
+        "accuracy": 0.8243,
+        "roc_auc": 0.8936,
+        "predicted_signal": 0.332,
+        "n": 4000,
+        "decided": 2865,
+        "coverage": 0.7163,
+        "accuracy_on_decided": 0.8939,
+        "recall_star": 0.4486,
+        "reviews": 1135,
+        "reviewed_positives": 557,
+        "positives_labelled_negative": 199
+      },
+      {
+        "seed": 9,
+        "best_epoch": 20,
+        "macro_f1": 0.8018,
+        "accuracy": 0.8243,
+        "roc_auc": 0.8956,
+        "predicted_signal": 0.321,
+        "n": 4000,
+        "decided": 2904,
+        "coverage": 0.726,
+        "accuracy_on_decided": 0.8929,
+        "recall_star": 0.4435,
+        "reviews": 1096,
+        "reviewed_positives": 546,
+        "positives_labelled_negative": 217
+      }
+    ]
+  },
+  "summary": {
+    "4 features": {
+      "macro_f1": {
+        "mean": 0.7374,
+        "std": 0.0027,
+        "min": 0.7331,
+        "max": 0.7422
+      },
+      "accuracy": {
+        "mean": 0.7724,
+        "std": 0.0027,
+        "min": 0.7672,
+        "max": 0.777
+      },
+      "roc_auc": {
+        "mean": 0.8355,
+        "std": 0.0009,
+        "min": 0.8337,
+        "max": 0.8364
+      },
+      "coverage": {
+        "mean": 0.6321,
+        "std": 0.0037,
+        "min": 0.6262,
+        "max": 0.6392
+      },
+      "accuracy_on_decided": {
+        "mean": 0.8524,
+        "std": 0.0013,
+        "min": 0.8503,
+        "max": 0.8541
+      },
+      "recall_star": {
+        "mean": 0.322,
+        "std": 0.0061,
+        "min": 0.3115,
+        "max": 0.3304
+      }
+    },
+    "30 features": {
+      "macro_f1": {
+        "mean": 0.8025,
+        "std": 0.0029,
+        "min": 0.7988,
+        "max": 0.8073
+      },
+      "accuracy": {
+        "mean": 0.8248,
+        "std": 0.0026,
+        "min": 0.8205,
+        "max": 0.8293
+      },
+      "roc_auc": {
+        "mean": 0.8948,
+        "std": 0.0017,
+        "min": 0.8914,
+        "max": 0.8969
+      },
+      "coverage": {
+        "mean": 0.7253,
+        "std": 0.0072,
+        "min": 0.7163,
+        "max": 0.7352
+      },
+      "accuracy_on_decided": {
+        "mean": 0.8922,
+        "std": 0.0012,
+        "min": 0.8898,
+        "max": 0.8939
+      },
+      "recall_star": {
+        "mean": 0.451,
+        "std": 0.0145,
+        "min": 0.434,
+        "max": 0.4821
+      }
+    }
+  },
+  "deltas": {
+    "macro_f1": {
+      "metric": "macro_f1",
+      "n_seeds": 10,
+      "mean_delta": 0.0652,
+      "std_delta": 0.0035,
+      "ci95": [
+        0.063,
+        0.0674
+      ],
+      "in_seed_std": 24.1371,
+      "verdict": "outside noise"
+    },
+    "accuracy": {
+      "metric": "accuracy",
+      "n_seeds": 10,
+      "mean_delta": 0.0524,
+      "std_delta": 0.0031,
+      "ci95": [
+        0.0505,
+        0.0543
+      ],
+      "in_seed_std": 19.3981,
+      "verdict": "outside noise"
+    },
+    "roc_auc": {
+      "metric": "roc_auc",
+      "n_seeds": 10,
+      "mean_delta": 0.0593,
+      "std_delta": 0.002,
+      "ci95": [
+        0.058,
+        0.0605
+      ],
+      "in_seed_std": 21.954,
+      "verdict": "outside noise"
+    },
+    "coverage": {
+      "metric": "coverage",
+      "n_seeds": 10,
+      "mean_delta": 0.0931,
+      "std_delta": 0.0101,
+      "ci95": [
+        0.0869,
+        0.0994
+      ],
+      "in_seed_std": 34.4889,
+      "verdict": "outside noise"
+    },
+    "accuracy_on_decided": {
+      "metric": "accuracy_on_decided",
+      "n_seeds": 10,
+      "mean_delta": 0.0398,
+      "std_delta": 0.0008,
+      "ci95": [
+        0.0394,
+        0.0403
+      ],
+      "in_seed_std": 14.7556,
+      "verdict": "outside noise"
+    },
+    "recall_star": {
+      "metric": "recall_star",
+      "n_seeds": 10,
+      "mean_delta": 0.129,
+      "std_delta": 0.0174,
+      "ci95": [
+        0.1182,
+        0.1398
+      ],
+      "in_seed_std": 47.763,
+      "verdict": "outside noise"
+    }
+  },
+  "test": {
+    "MLP (4 features)": {
+      "n": 4000,
+      "decided": 4000,
+      "coverage": 1.0,
+      "accuracy_on_decided": 0.7802,
+      "recall_star": 0.6054,
+      "reviews": 0,
+      "reviewed_positives": 0,
+      "positives_labelled_negative": 541
+    },
+    "MLP (30 features)": {
+      "n": 4000,
+      "decided": 4000,
+      "coverage": 1.0,
+      "accuracy_on_decided": 0.8293,
+      "recall_star": 0.6929,
+      "reviews": 0,
+      "reviewed_positives": 0,
+      "positives_labelled_negative": 421
+    },
+    "Expert R1-R4": {
+      "n": 4000,
+      "decided": 2435,
+      "coverage": 0.6088,
+      "accuracy_on_decided": 0.8136,
+      "recall_star": 0.2918,
+      "reviews": 1565,
+      "reviewed_positives": 686,
+      "positives_labelled_negative": 285
+    },
+    "Hybrid (4 features)": {
+      "n": 4000,
+      "decided": 2578,
+      "coverage": 0.6445,
+      "accuracy_on_decided": 0.8569,
+      "recall_star": 0.3392,
+      "reviews": 1422,
+      "reviewed_positives": 657,
+      "positives_labelled_negative": 249
+    },
+    "Hybrid (30 features)": {
+      "n": 4000,
+      "decided": 2937,
+      "coverage": 0.7342,
+      "accuracy_on_decided": 0.8917,
+      "recall_star": 0.4457,
+      "reviews": 1063,
+      "reviewed_positives": 536,
+      "positives_labelled_negative": 224
+    }
+  },
+  "test_probability_scores": {
+    "4 features": {
+      "macro_f1": 0.7464,
+      "accuracy": 0.7802,
+      "roc_auc": 0.8382
+    },
+    "30 features": {
+      "macro_f1": 0.8047,
+      "accuracy": 0.8293,
+      "roc_auc": 0.8955
+    }
+  },
+  "test_note": "diagnostic outside the main table; test scored once at the config seed; no choice uses it"
+}
