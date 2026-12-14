@@ -1,0 +1,53 @@
+{
+  "seed": 42,
+  "mlp": {
+    "hidden": [
+      32,
+      32
+    ],
+    "activation": "relu",
+    "dropout": 0.0,
+    "lr": 0.001,
+    "batch_size": 64,
+    "weight_decay": 0.0
+  },
+  "train": {
+    "max_epochs": 300,
+    "patience": 20
+  },
+  "scaler": {
+    "features": [
+      "PRI_tau_pt",
+      "PRI_lep_pt",
+      "PRI_met",
+      "DER_mass_vis"
+    ],
+    "median": [
+      31.6735,
+      40.2425,
+      34.756,
+      73.611
+    ],
+    "mean": [
+      38.53640608333333,
+      46.379808749999995,
+      41.7967445,
+      80.79394441666666
+    ],
+    "std": [
+      22.446465098277272,
+      21.502872336256385,
+      41.138344958639905,
+      39.33864110511225
+    ]
+  },
+  "n_parameters": 1249,
+  "epochs_run": 83,
+  "best_epoch": 63,
+  "train_seconds": 4.6,
+  "val": {
+    "macro_f1": 0.7359133865100752,
+    "accuracy": 0.771,
+    "roc_auc": 0.8350808007748396
+  }
+}
