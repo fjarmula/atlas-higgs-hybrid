@@ -42,3 +42,27 @@ Alternatives: no agent files; many skills (one per stage).
 Why: `CLAUDE.md` holds stable rules, `SESSION.md` holds volatile state, so neither goes
 stale. Only one workflow repeats (closing a stage), so only one skill: `checkpoint`.
 Both `CLAUDE.md` ("Lessons") and the skill ("Changelog") are updated after each review.
+
+## D8. Branch per stage, merged by pull request on GitHub
+Remote: `github.com/fjarmula/atlas-higgs-hybrid`. C0 went to `main` directly, because
+`main` did not exist yet. From C1 on, each stage branch is pushed and merged through a
+pull request after review, so each checkpoint has one reviewable diff.
+
+## D9. Sample first, then split; both stratified with exact sizes
+Alternative: split the full partition, then subsample each split.
+Why: sampling 20,000 events first and splitting with integer sizes gives exactly
+12,000 / 4,000 / 4,000 rows with the same signal fraction (0.343) in each, which keeps the
+reported counts simple. Events are independent simulations, so no grouping is needed.
+
+## D10. `EventId` kept in the table as an identifier only
+It is needed to trace worked cases back to the source file. `load_partition` drops every
+other excluded column, and no model or rule reads `EventId`.
+
+## D11. Checksum check on download
+CERN Open Data publishes an adler32 for the file (`e4717bbe`). The download is rejected
+if it does not match, so every result traces back to a known input.
+
+## D12. LaTeX built locally with Tectonic at C8
+Alternative: Overleaf (the user offered both).
+Why: a local build lets the page limit (15) be checked and the PDF be committed in the
+same workflow as the code. Overleaf stays the fallback.
