@@ -101,3 +101,32 @@ def loss_curves(history: pd.DataFrame, best_epoch: int) -> Figure:
     ax.legend(frameon=False)
     _style(ax)
     return fig
+
+
+OUTCOME_COLORS = {"correct": SIGNAL_COLOR, "incorrect": BACKGROUND_COLOR, "review": "#bbbbbb"}
+
+
+def outcome_bars(counts: dict[str, dict[str, int]]) -> Figure:
+    """Horizontal stacked bars: share of events correct, incorrect and in review per system.
+
+    `counts` maps system name to `metrics.outcome_counts`; systems are drawn top to bottom
+    in the order given.
+    """
+    systems = list(counts)
+    fig = Figure(figsize=(7, 0.6 * len(systems) + 1.4), layout="constrained")
+    ax = fig.subplots()
+    ypos = np.arange(len(systems))[::-1]
+    left = np.zeros(len(systems))
+    for outcome, color in OUTCOME_COLORS.items():
+        share = np.array([counts[s][outcome] / sum(counts[s].values()) for s in systems])
+        ax.barh(ypos, share, left=left, color=color, edgecolor="white", lw=1.0, label=outcome)
+        for y, x0, w in zip(ypos, left, share, strict=True):
+            if w >= 0.06:
+                ax.text(x0 + w / 2, y, f"{w:.2f}", ha="center", va="center", fontsize=8)
+        left += share
+    ax.set_yticks(ypos, systems)
+    ax.set_xlim(0, 1)
+    ax.set_xlabel("share of events")
+    fig.legend(loc="outside upper center", ncol=3, frameon=False)
+    _style(ax)
+    return fig
