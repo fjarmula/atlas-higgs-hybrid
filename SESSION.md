@@ -4,8 +4,8 @@ Living handoff note. Update it at every checkpoint; keep it short. History lives
 
 ## Now
 
-- **Stage:** agent-environment pass between C4 and C5, awaiting user review.
-- **Branch:** `chore/agent-env`; C4 is merged into `main` (PR #4).
+- **Stage:** C5, tuning, in progress.
+- **Branch:** `feat/c5-tuning`; agent-environment pass merged into `main` (PR #5).
 - Reproduce and check: `make reproduce` (every stage; fails if `results/` differs from git).
 
 ## Next
@@ -35,3 +35,4 @@ None.
 | 2026-12-14 | C4 | Submitted for review |
 | 2026-12-14 | C4 | Merged via PR #4 |
 | 2026-12-14 | agent env | Submitted for review (D27, D28) |
+| 2026-12-14 | agent env | Merged via PR #5 |
