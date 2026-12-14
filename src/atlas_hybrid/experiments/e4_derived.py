@@ -95,6 +95,7 @@ def run(inputs: ExperimentInputs) -> dict:
     ]
     runs = dict(zip(keys, run_tasks(tasks, workers=cfg.workers), strict=True))
 
+    # Validation statistics use cfg.seeds only; an extra config-seed run feeds the test row.
     seed_set = set(cfg.seeds)
     per = {v: seed_rows([runs[(v, s)] for s in cfg.seeds if s in seed_set], y_val) for v in columns}
     variants = []

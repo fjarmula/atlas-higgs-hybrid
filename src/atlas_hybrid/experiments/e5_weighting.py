@@ -99,7 +99,8 @@ def run(inputs: ExperimentInputs) -> dict:
     runs = common.run_tasks(tasks, workers=cfg.workers)
     n = len(seeds)
     plain_all, weighted_all = runs[:n], runs[n:]
-    # The config seed is the last of each block; it is scored for the test row only.
+    # The config seed is the last of each block; it is scored for the test row only and
+    # is excluded from every validation seed statistic below.
     plain, weighted = plain_all[:-1], weighted_all[:-1]
 
     system = rules.ExpertSystem.fit(inputs.train, inputs.expert)
