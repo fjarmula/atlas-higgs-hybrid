@@ -172,3 +172,35 @@ computed on the test split in C3.
 Alternative: `pandas.DataFrame.to_markdown`, which needs the `tabulate` package.
 Why: one helper avoids a dependency for a formatting task, and C4 reuses it for the
 results table.
+
+## D24. Expert and MLP rows read with the same review columns
+The expert's uncertain events (no rule fired, or a conflict) count as reviews, the same
+way as the hybrid's review queue, so the three rows share one definition: an event a
+system does not decide is handed to a human. The MLP decides every event at p >= 0.50,
+so its row has 0 reviews. Recall* is accepted true positives over all actual positives,
+so a positive in review counts as not found.
+Alternative: leave the review columns empty for the expert and the MLP.
+Why: the brief compares all five systems on coverage and Recall*. A shared definition
+lets each column be compared down the table without a footnote.
+
+## D25. C4 evaluates the saved predictions; test scored once, validation shown for context
+The hybrid stage reads the per-event outputs saved by C2 and C3 and refits nothing. It
+joins them on EventId and split and stops if the event sets or labels differ. The same
+three rows are written for validation (`table_val.md`) and test (`table_test.md`). The
+test table is the reported result, and no choice in C4 reads it. Each event gets one of
+four reason codes (agree, disagree, uncertain_confident, uncertain_band), counted in
+`results/hybrid/summary.json`. The per-event frame goes to the git-ignored
+`results/runs/hybrid/predictions.csv` for the review-queue analysis in C6.
+Alternative: retrain the MLP and rerun the engine inside the stage.
+Why: the hybrid must combine exactly the models the earlier rows report. Reading the
+saved outputs guarantees that and keeps the stage fast and byte-identical on rerun.
+Ratios are stored to 4 decimals in JSON and printed to 3 in the Markdown tables.
+
+## D26. Worked cases chosen by the lowest test EventId in each group
+Case A is the first test event (by EventId) accepted because the expert agrees with the
+MLP on class 1. Case B is the first test event sent to review because the expert
+disagrees. Alternatives: pick by hand; pick the most confident event in each group.
+Why: a fixed rule rules out picking cases that flatter the method. Group A uses
+agreement on signal so the one signal rule (R1) appears; agreement on background would
+show only the simpler background rules. The cases are illustrations, not evidence, so
+the true label is printed but is not used to choose them.

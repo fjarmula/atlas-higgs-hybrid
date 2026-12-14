@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import torch
 
-from atlas_hybrid import data, metrics, mlp, plots, rules, tables
+from atlas_hybrid import data, hybrid, metrics, mlp, plots, rules, tables
 from atlas_hybrid.config import DEFAULT_CONFIG, Config, load_config
 from atlas_hybrid.features import Scaler
 
@@ -151,7 +151,61 @@ def run_expert(cfg: Config) -> None:
     print(json.dumps(scored, indent=2))
 
 
-STAGES = {"data": run_data, "eda": run_eda, "baseline": run_baseline, "expert": run_expert}
+def run_hybrid(cfg: Config) -> None:
+    """Final test evaluation of the fixed baseline MLP, expert and hybrid (first three rows).
+
+    Nothing is fitted or selected here; validation numbers are written for context only.
+    """
+    runs = cfg.root / "results" / "runs"
+    features = list(cfg.data.features)
+    events = hybrid.join_predictions(
+        pd.read_csv(runs / "baseline" / "predictions.csv"),
+        pd.read_csv(runs / "expert" / "predictions.csv"),
+        pd.read_csv(cfg.data.processed_path),
+        features,
+    )
+    scored = {}
+    for k in ("val", "test"):
+        ev = events[events[data.SPLIT] == k]
+        y = ev[data.LABEL].to_numpy()
+        scored[k] = {
+            "rows": {
+                "Baseline MLP": metrics.review_scores(y, ev["mlp"].to_numpy()),
+                "Expert": metrics.review_scores(y, ev["expert"].to_numpy()),
+                "Baseline hybrid": metrics.review_scores(y, ev["hybrid"].to_numpy()),
+            },
+            "hybrid_reasons": {r: int((ev["reason"] == r).sum()) for r in hybrid.REASONS},
+        }
+    summary = {
+        "thresholds": {"mlp": metrics.THRESHOLD, "low": hybrid.LOW, "high": hybrid.HIGH},
+        **scored,
+    }
+    out = cfg.root / "results" / "hybrid"
+    _write_json(summary, out / "summary.json")
+    for k in ("val", "test"):
+        (out / f"table_{k}.md").write_text(tables.markdown(tables.results_table(scored[k]["rows"])))
+    cases = hybrid.pick_worked_cases(events)
+    (out / "worked_cases.md").write_text(
+        "# Worked cases (test split)\n\n"
+        + hybrid.CASE_RULE
+        + "\n\n"
+        + tables.markdown(hybrid.worked_cases_table(cases, features))
+    )
+
+    # Per-event decisions feed the review-queue analysis in C6; regenerable, not tracked.
+    (runs / "hybrid").mkdir(parents=True, exist_ok=True)
+    events.to_csv(runs / "hybrid" / "predictions.csv", index=False)
+    print((out / "table_test.md").read_text())
+    print(json.dumps({k: scored[k]["hybrid_reasons"] for k in scored}, indent=2))
+
+
+STAGES = {
+    "data": run_data,
+    "eda": run_eda,
+    "baseline": run_baseline,
+    "expert": run_expert,
+    "hybrid": run_hybrid,
+}
 
 
 def main(argv: list[str] | None = None) -> None:

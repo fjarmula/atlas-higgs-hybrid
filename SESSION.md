@@ -4,24 +4,21 @@ Living handoff note. Update it at every checkpoint; keep it short. History lives
 
 ## Now
 
-- **Stage:** C3 (expert system), awaiting user review.
-- **Branch:** `feat/c3-expert`; C2 is merged into `main` (PR #2).
-- Reproduce: `make data && make expert` (C2: `make baseline`).
+- **Stage:** C4 (baseline hybrid and evaluation), awaiting user review.
+- **Branch:** `feat/c4-hybrid`; C3 is merged into `main` (PR #3).
+- Reproduce: `make data && make baseline && make expert && make hybrid`.
 
 ## Next
 
-C4, baseline hybrid and evaluation. Inputs are ready (git-ignored):
-`results/runs/baseline/predictions.csv` (MLP p) and `results/runs/expert/predictions.csv`
-(expert decision 1 / 0 / -1 uncertain, with facts, fired rules and status), both for val
-and test, keyed by `EventId`. Reuse `metrics.decided_scores` and `tables.markdown`.
-The rule base is frozen from here on (R1-R4, D20, D21).
+C5, tuning: Optuna TPE selects by validation macro-F1 at 0.50, random search as the
+control, same budget, trial 0 is the baseline (D14). Optuna is added in C5. The tuned
+MLP's val and test probabilities go through `hybrid.decide` unchanged (thresholds frozen)
+to give the last two rows; `metrics.review_scores` and `tables.results_table` build them.
+Per-event C4 outputs: `results/runs/hybrid/predictions.csv` (git-ignored).
 
 ## Open questions for the user
 
-- The mass feature has three named levels (LOW / WINDOW / HIGH) instead of LOW / HIGH,
-  because a resonance needs a window (D20). Accept, or prefer a |m - m0| distance fact?
-- With R1-R4 no event can get both classes, so conflicts are 0 by construction (D21).
-  Acceptable, or add an overlapping rule so the conflict path is exercised on data?
+None.
 
 ## Log
 
@@ -32,3 +29,5 @@ The rule base is frozen from here on (R1-R4, D20, D21).
 | 2026-12-14 | C1 | Merged via PR #1 after reviewer-agent fix (PDF timestamps) |
 | 2026-12-14 | C2 | Submitted for review |
 | 2026-12-14 | C3 | Submitted for review |
+| 2026-12-14 | C3 | Merged via PR #3 |
+| 2026-12-14 | C4 | Submitted for review |

@@ -1,5 +1,5 @@
 # Single entry point for humans and agents. Every target runs through uv.
-.PHONY: sync lint format test check data eda baseline expert
+.PHONY: sync lint format test check data eda baseline expert hybrid
 
 sync:
 	uv sync
@@ -29,3 +29,6 @@ baseline:
 
 expert:
 	uv run atlas expert
+
+hybrid:
+	uv run atlas hybrid

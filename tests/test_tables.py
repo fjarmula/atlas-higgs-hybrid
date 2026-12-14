@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from atlas_hybrid.tables import markdown
+from atlas_hybrid.tables import markdown, results_table
 
 
 def test_markdown_header_separator_and_rows():
@@ -14,3 +14,48 @@ def test_markdown_blanks_nan_and_escapes_pipes():
     lines = markdown(frame).splitlines()
     assert lines[2] == "| a\\|b |  |"
     assert lines[3] == "|  | 0.5 |"
+
+
+def _row(**kw):
+    base = {
+        "n": 10,
+        "decided": 8,
+        "coverage": 0.8,
+        "accuracy_on_decided": 0.87654,
+        "recall_star": None,
+        "reviews": 2,
+        "reviewed_positives": 1,
+        "positives_labelled_negative": 0,
+    }
+    return {**base, **kw}
+
+
+def test_results_table_columns_and_order():
+    t = results_table({"B": _row(), "A": _row()})
+    assert list(t.columns) == [
+        "System",
+        "Decided/total",
+        "Coverage",
+        "Acc. on decided",
+        "Recall*",
+        "Reviews",
+        "Reviewed positives",
+        "Positives labelled negative",
+    ]
+    assert t["System"].tolist() == ["B", "A"]
+
+
+def test_results_table_formats_values():
+    t = results_table({"S": _row()})
+    r = t.iloc[0]
+    assert r["Decided/total"] == "8/10"
+    assert r["Coverage"] == "0.800"
+    assert r["Acc. on decided"] == "0.877"
+    assert r["Reviews"] == 2
+    assert r["Positives labelled negative"] == 0
+    assert r["Recall*"] is None
+
+
+def test_results_table_none_is_blank_in_markdown():
+    line = markdown(results_table({"S": _row()})).splitlines()[2]
+    assert line == "| S | 8/10 | 0.800 | 0.877 |  | 2 | 1 | 0 |"
