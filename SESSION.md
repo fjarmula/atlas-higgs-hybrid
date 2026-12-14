@@ -4,15 +4,13 @@ Living handoff note. Update it at every checkpoint; keep it short. History lives
 
 ## Now
 
-- **Stage:** C5c, experiments E1 to E7, submitted for review.
-- **Branch:** `feat/c5c-experiments`.
-- Reproduce and check: `make reproduce` (about 13 min; `make tune` about 7,
-  `make probe` about 2, `make experiments` about 3.5).
+- **Stage:** C6 findings (short version), in progress.
+- **Branch:** `feat/c6-findings`.
+- Reproduce and check: `make reproduce` (about 13 min before C6).
 
 ## Next
 
-User review of C5c (F12 to F18, D36, D37); then PR and `pr-reviewer`. Then C6 findings,
-C7 notebook, C8 paper.
+C6 checkpoint; then C7 notebook, C8 paper.
 
 ## Open questions for the user
 
@@ -39,3 +37,4 @@ None.
 | 2026-12-14 | C5b | Merged via PR #7 |
 | 2026-12-14 | C5c | Paused (usage limit), resumed |
 | 2026-12-14 | C5c | Submitted for review (D36, D37) |
+| 2026-12-14 | C5c | Merged via PR #8 |
