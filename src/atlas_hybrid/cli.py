@@ -63,7 +63,9 @@ def _splits(cfg: Config) -> dict[str, pd.DataFrame]:
     return {name: table[table[data.SPLIT] == name].reset_index(drop=True) for name in data.SPLITS}
 
 
-def _model_inputs(cfg: Config):
+def _model_inputs(
+    cfg: Config,
+) -> tuple[dict[str, pd.DataFrame], Scaler, dict[str, np.ndarray], dict[str, np.ndarray]]:
     """Splits, the training-fitted scaler, scaled inputs and labels per split."""
     parts = _splits(cfg)
     scaler = Scaler.fit(parts["train"], cfg.data.features)
@@ -72,7 +74,12 @@ def _model_inputs(cfg: Config):
     return parts, scaler, x, y
 
 
-def _save_predictions(model, parts, x, path: Path) -> None:
+def _save_predictions(
+    model: torch.nn.Module,
+    parts: dict[str, pd.DataFrame],
+    x: dict[str, np.ndarray],
+    path: Path,
+) -> None:
     """Per-event val and test probabilities, keyed by EventId and split."""
     path.parent.mkdir(parents=True, exist_ok=True)
     preds = pd.concat(
