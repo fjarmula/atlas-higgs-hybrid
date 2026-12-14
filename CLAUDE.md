@@ -59,9 +59,14 @@ Never use `pip` or edit `uv.lock` by hand.
 - Run each stage (C0–C8) or task in its own new Claude Code session, started from the
   coordinating session. The stage session reads `SESSION.md` and `CLAUDE.md` first, stops
   at the checkpoint and reports back; the coordinator relays it, opens the PR after the
-  user approves, and runs `pr-reviewer`.
+  user approves, and runs `pr-reviewer`. The coordinator starts each stage with the
+  `stage-brief` skill.
+- One writer per branch: only the session that owns a branch commits to it. The
+  coordinator passes the user's requests on, quoting them, and edits nothing itself.
 - Delegate by model: Sonnet for tests, plotting, notebook wiring; Haiku for mechanical
-  edits and surveys. Review every delegated diff before committing it.
+  edits and surveys. Review every delegated diff before committing it. A subagent working
+  beside you runs only its own tests (`uv run pytest tests/test_<module>.py`), not
+  `make check`, which would lint your half-finished edit.
 - When a choice is not dictated by the brief, record it in `docs/DECISIONS.md`.
 - Ask the user before: downloading data, adding a large dependency, changing an invariant.
 
