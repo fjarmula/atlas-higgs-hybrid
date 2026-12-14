@@ -401,3 +401,23 @@ of information", and forward selection shows how few columns reach the 30-featur
 Forward selection picks on validation, so its curve is slightly optimistic; the add-one and
 group gains are the unbiased part.
 
+## D41. Stage C6c, E9: expert variants with one extra column, and one test row
+Choice: stage `atlas e9` (in `make reproduce`). Two variants, each R1 to R4 plus two rules,
+facts named as in E6 (D37) so R1 to R4 fire exactly as before (checked):
+R1-R4+R7+R8 over DER_pt_h, the column E8 ranks first by val macro-F1 (cuts at train
+quantiles 0.5 and 0.8: 38.2 and 92.0 GeV): R7 LOW pT(H) and MID tau then background, R8
+HIGH pT(H), WINDOW mass and MID tau then signal. R1-R4+R9+R10 over
+DER_mass_transverse_met_lep (cut at train quantile 0.6: 57.9 GeV): R9 HIGH transverse
+mass and MID tau then background, R10 HIGH transverse mass and SHOULDER mass then
+background. Every cut and rule comes from train class counts in the region R1 to R4 leave
+uncertain; no val or test score was read before they were fixed. The test split scores
+each variant once, and the MLP and the hybrid (frozen R1 to R4, frozen band) with
+inputs 4 + DER_pt_h once, at the config seed. All outside the main table.
+Alternatives: only the E8 top column (the task's wording); DER_pt_h gives no readable
+region purer than 0.73 on train, so the variant alone would show only that pT(H) does not
+make good rules. The transverse mass is second in E8 (0.0036 macro-F1 behind, 1.3 seed
+std, so a tie) and first by AUC gain, and its high tail is 0.86 pure background on train,
+so it is the fair test of whether an extra column helps a rule base.
+Why: separates two questions: does the column help the MLP (E8), and can a person write
+it as a rule (E9). The test row is the one number a reader would ask for: what the brief's
+system scores with one more input.

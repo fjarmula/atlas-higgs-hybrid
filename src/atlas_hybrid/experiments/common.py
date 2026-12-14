@@ -44,6 +44,9 @@ class ExperimentsConfig:
     forward_seeds: tuple[int, ...] = (0, 1, 2)
     forward_steps: int = 5
     feature_groups: tuple[tuple[str, tuple[str, ...]], ...] = field(default=())
+    # E9 (D41): the extra column E8 ranks first, and rule variants over the extra columns.
+    e9_feature: str = ""
+    e9_variants: tuple[tuple[str, ExpertConfig], ...] = field(default=())
 
 
 @dataclass(frozen=True)

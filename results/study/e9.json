@@ -1,0 +1,526 @@
+{
+  "setup": {
+    "seed": 42,
+    "feature": "DER_pt_h",
+    "extra_columns": [
+      "DER_pt_h",
+      "DER_mass_transverse_met_lep"
+    ],
+    "frozen_rules": [
+      "R1",
+      "R2",
+      "R3",
+      "R4"
+    ],
+    "systems": {
+      "R1-R4": {
+        "train_coverage": 0.6088,
+        "rules": [
+          "IF DER_mass_vis:WINDOW AND PRI_tau_pt:HIGH THEN 1",
+          "IF DER_mass_vis:HIGH THEN 0",
+          "IF DER_mass_vis:LOW THEN 0",
+          "IF PRI_tau_pt:LOW THEN 0"
+        ],
+        "cuts": {
+          "DER_mass_vis": [
+            56.0,
+            79.9,
+            117.5
+          ],
+          "PRI_tau_pt": [
+            25.8,
+            41.2
+          ]
+        }
+      },
+      "R1-R4+R7+R8": {
+        "train_coverage": 0.7908,
+        "rules": [
+          "IF DER_mass_vis:WINDOW AND PRI_tau_pt:HIGH THEN 1",
+          "IF DER_mass_vis:HIGH THEN 0",
+          "IF DER_mass_vis:LOW THEN 0",
+          "IF PRI_tau_pt:LOW THEN 0",
+          "IF DER_pt_h:LOW AND PRI_tau_pt:MID THEN 0",
+          "IF DER_pt_h:HIGH AND DER_mass_vis:WINDOW AND PRI_tau_pt:MID THEN 1"
+        ],
+        "cuts": {
+          "DER_mass_vis": [
+            56.0,
+            79.9,
+            117.5
+          ],
+          "PRI_tau_pt": [
+            25.8,
+            41.2
+          ],
+          "DER_pt_h": [
+            38.2,
+            92.0
+          ],
+          "DER_mass_transverse_met_lep": [
+            57.9
+          ]
+        }
+      },
+      "R1-R4+R9+R10": {
+        "train_coverage": 0.7316,
+        "rules": [
+          "IF DER_mass_vis:WINDOW AND PRI_tau_pt:HIGH THEN 1",
+          "IF DER_mass_vis:HIGH THEN 0",
+          "IF DER_mass_vis:LOW THEN 0",
+          "IF PRI_tau_pt:LOW THEN 0",
+          "IF DER_mass_transverse_met_lep:HIGH AND PRI_tau_pt:MID THEN 0",
+          "IF DER_mass_transverse_met_lep:HIGH AND DER_mass_vis:SHOULDER THEN 0"
+        ],
+        "cuts": {
+          "DER_mass_vis": [
+            56.0,
+            79.9,
+            117.5
+          ],
+          "PRI_tau_pt": [
+            25.8,
+            41.2
+          ],
+          "DER_pt_h": [
+            38.2,
+            92.0
+          ],
+          "DER_mass_transverse_met_lep": [
+            57.9
+          ]
+        }
+      }
+    }
+  },
+  "support": {
+    "R1-R4": [
+      {
+        "kind": "rule",
+        "name": "R1",
+        "condition": "IF DER_mass_vis:WINDOW AND PRI_tau_pt:HIGH THEN 1",
+        "class": 1,
+        "n": 1637,
+        "signal": 1184,
+        "background": 453,
+        "purity": 0.7233
+      },
+      {
+        "kind": "rule",
+        "name": "R2",
+        "condition": "IF DER_mass_vis:HIGH THEN 0",
+        "class": 0,
+        "n": 1199,
+        "signal": 80,
+        "background": 1119,
+        "purity": 0.9333
+      },
+      {
+        "kind": "rule",
+        "name": "R3",
+        "condition": "IF DER_mass_vis:LOW THEN 0",
+        "class": 0,
+        "n": 2397,
+        "signal": 391,
+        "background": 2006,
+        "purity": 0.8369
+      },
+      {
+        "kind": "rule",
+        "name": "R4",
+        "condition": "IF PRI_tau_pt:LOW THEN 0",
+        "class": 0,
+        "n": 3605,
+        "signal": 594,
+        "background": 3011,
+        "purity": 0.8352
+      }
+    ],
+    "R1-R4+R7+R8": [
+      {
+        "kind": "rule",
+        "name": "R1",
+        "condition": "IF DER_mass_vis:WINDOW AND PRI_tau_pt:HIGH THEN 1",
+        "class": 1,
+        "n": 1637,
+        "signal": 1184,
+        "background": 453,
+        "purity": 0.7233
+      },
+      {
+        "kind": "rule",
+        "name": "R2",
+        "condition": "IF DER_mass_vis:HIGH THEN 0",
+        "class": 0,
+        "n": 1199,
+        "signal": 80,
+        "background": 1119,
+        "purity": 0.9333
+      },
+      {
+        "kind": "rule",
+        "name": "R3",
+        "condition": "IF DER_mass_vis:LOW THEN 0",
+        "class": 0,
+        "n": 2397,
+        "signal": 391,
+        "background": 2006,
+        "purity": 0.8369
+      },
+      {
+        "kind": "rule",
+        "name": "R4",
+        "condition": "IF PRI_tau_pt:LOW THEN 0",
+        "class": 0,
+        "n": 3605,
+        "signal": 594,
+        "background": 3011,
+        "purity": 0.8352
+      },
+      {
+        "kind": "rule",
+        "name": "R7",
+        "condition": "IF DER_pt_h:LOW AND PRI_tau_pt:MID THEN 0",
+        "class": 0,
+        "n": 2514,
+        "signal": 687,
+        "background": 1827,
+        "purity": 0.7267
+      },
+      {
+        "kind": "rule",
+        "name": "R8",
+        "condition": "IF DER_pt_h:HIGH AND DER_mass_vis:WINDOW AND PRI_tau_pt:MID THEN 1",
+        "class": 1,
+        "n": 147,
+        "signal": 104,
+        "background": 43,
+        "purity": 0.7075
+      }
+    ],
+    "R1-R4+R9+R10": [
+      {
+        "kind": "rule",
+        "name": "R1",
+        "condition": "IF DER_mass_vis:WINDOW AND PRI_tau_pt:HIGH THEN 1",
+        "class": 1,
+        "n": 1637,
+        "signal": 1184,
+        "background": 453,
+        "purity": 0.7233
+      },
+      {
+        "kind": "rule",
+        "name": "R2",
+        "condition": "IF DER_mass_vis:HIGH THEN 0",
+        "class": 0,
+        "n": 1199,
+        "signal": 80,
+        "background": 1119,
+        "purity": 0.9333
+      },
+      {
+        "kind": "rule",
+        "name": "R3",
+        "condition": "IF DER_mass_vis:LOW THEN 0",
+        "class": 0,
+        "n": 2397,
+        "signal": 391,
+        "background": 2006,
+        "purity": 0.8369
+      },
+      {
+        "kind": "rule",
+        "name": "R4",
+        "condition": "IF PRI_tau_pt:LOW THEN 0",
+        "class": 0,
+        "n": 3605,
+        "signal": 594,
+        "background": 3011,
+        "purity": 0.8352
+      },
+      {
+        "kind": "rule",
+        "name": "R9",
+        "condition": "IF DER_mass_transverse_met_lep:HIGH AND PRI_tau_pt:MID THEN 0",
+        "class": 0,
+        "n": 1895,
+        "signal": 270,
+        "background": 1625,
+        "purity": 0.8575
+      },
+      {
+        "kind": "rule",
+        "name": "R10",
+        "condition": "IF DER_mass_transverse_met_lep:HIGH AND DER_mass_vis:SHOULDER THEN 0",
+        "class": 0,
+        "n": 1524,
+        "signal": 249,
+        "background": 1275,
+        "purity": 0.8366
+      }
+    ]
+  },
+  "val": {
+    "R1-R4": {
+      "n": 4000,
+      "decided": 2391,
+      "coverage": 0.5978,
+      "accuracy_on_decided": 0.813,
+      "recall_star": 0.2954,
+      "reviews": 1609,
+      "reviewed_positives": 671,
+      "positives_labelled_negative": 295
+    },
+    "R1-R4+R7+R8": {
+      "n": 4000,
+      "decided": 3118,
+      "coverage": 0.7795,
+      "accuracy_on_decided": 0.7781,
+      "recall_star": 0.3129,
+      "reviews": 882,
+      "reviewed_positives": 419,
+      "positives_labelled_negative": 523
+    },
+    "R1-R4+R9+R10": {
+      "n": 4000,
+      "decided": 2883,
+      "coverage": 0.7208,
+      "accuracy_on_decided": 0.8103,
+      "recall_star": 0.2954,
+      "reviews": 1117,
+      "reviewed_positives": 571,
+      "positives_labelled_negative": 395
+    }
+  },
+  "references": {
+    "R1-R4": {
+      "oracle": {
+        "DER_mass_vis x PRI_tau_pt": {
+          "val_coverage": 0.609,
+          "val_accuracy": 0.8186,
+          "cells": 61
+        },
+        "DER_mass_vis x PRI_tau_pt x DER_pt_h": {
+          "val_coverage": 0.6055,
+          "val_accuracy": 0.8138,
+          "cells": 136
+        },
+        "DER_mass_vis x PRI_tau_pt x DER_mass_transverse_met_lep": {
+          "val_coverage": 0.6062,
+          "val_accuracy": 0.8495,
+          "cells": 122
+        }
+      },
+      "mlp": {
+        "4 features": 0.8808,
+        "4 + DER_pt_h": 0.9118
+      }
+    },
+    "R1-R4+R7+R8": {
+      "oracle": {
+        "DER_mass_vis x PRI_tau_pt": {
+          "val_coverage": 0.798,
+          "val_accuracy": 0.7729,
+          "cells": 80
+        },
+        "DER_mass_vis x PRI_tau_pt x DER_pt_h": {
+          "val_coverage": 0.7725,
+          "val_accuracy": 0.7848,
+          "cells": 168
+        },
+        "DER_mass_vis x PRI_tau_pt x DER_mass_transverse_met_lep": {
+          "val_coverage": 0.7885,
+          "val_accuracy": 0.7971,
+          "cells": 169
+        }
+      },
+      "mlp": {
+        "4 features": 0.8316,
+        "4 + DER_pt_h": 0.8637
+      }
+    },
+    "R1-R4+R9+R10": {
+      "oracle": {
+        "DER_mass_vis x PRI_tau_pt": {
+          "val_coverage": 0.7332,
+          "val_accuracy": 0.789,
+          "cells": 74
+        },
+        "DER_mass_vis x PRI_tau_pt x DER_pt_h": {
+          "val_coverage": 0.7183,
+          "val_accuracy": 0.7926,
+          "cells": 158
+        },
+        "DER_mass_vis x PRI_tau_pt x DER_mass_transverse_met_lep": {
+          "val_coverage": 0.732,
+          "val_accuracy": 0.8139,
+          "cells": 154
+        }
+      },
+      "mlp": {
+        "4 features": 0.8443,
+        "4 + DER_pt_h": 0.8786
+      }
+    }
+  },
+  "hybrid_val": {
+    "R1-R4": {
+      "n": 4000,
+      "decided": 2552,
+      "coverage": 0.638,
+      "accuracy_on_decided": 0.8534,
+      "recall_star": 0.3326,
+      "reviews": 1448,
+      "reviewed_positives": 646,
+      "positives_labelled_negative": 269
+    },
+    "R1-R4+R7+R8": {
+      "n": 4000,
+      "decided": 2929,
+      "coverage": 0.7322,
+      "accuracy_on_decided": 0.8361,
+      "recall_star": 0.3348,
+      "reviews": 1071,
+      "reviewed_positives": 541,
+      "positives_labelled_negative": 371
+    },
+    "R1-R4+R9+R10": {
+      "n": 4000,
+      "decided": 2792,
+      "coverage": 0.698,
+      "accuracy_on_decided": 0.8503,
+      "recall_star": 0.3246,
+      "reviews": 1208,
+      "reviewed_positives": 610,
+      "positives_labelled_negative": 316
+    }
+  },
+  "mlp_val": {
+    "MLP (4 features)": {
+      "n": 4000,
+      "decided": 4000,
+      "coverage": 1.0,
+      "accuracy_on_decided": 0.771,
+      "recall_star": 0.593,
+      "reviews": 0,
+      "reviewed_positives": 0,
+      "positives_labelled_negative": 558,
+      "macro_f1": 0.7359,
+      "accuracy": 0.771,
+      "roc_auc": 0.8351
+    },
+    "Hybrid R1-R4 (4 features)": {
+      "n": 4000,
+      "decided": 2552,
+      "coverage": 0.638,
+      "accuracy_on_decided": 0.8534,
+      "recall_star": 0.3326,
+      "reviews": 1448,
+      "reviewed_positives": 646,
+      "positives_labelled_negative": 269
+    },
+    "MLP (4 + DER_pt_h)": {
+      "n": 4000,
+      "decided": 4000,
+      "coverage": 1.0,
+      "accuracy_on_decided": 0.8027,
+      "recall_star": 0.6586,
+      "reviews": 0,
+      "reviewed_positives": 0,
+      "positives_labelled_negative": 468,
+      "macro_f1": 0.775,
+      "accuracy": 0.8027,
+      "roc_auc": 0.8718
+    },
+    "Hybrid R1-R4 (4 + DER_pt_h)": {
+      "n": 4000,
+      "decided": 2729,
+      "coverage": 0.6823,
+      "accuracy_on_decided": 0.8703,
+      "recall_star": 0.364,
+      "reviews": 1271,
+      "reviewed_positives": 614,
+      "positives_labelled_negative": 258
+    }
+  },
+  "test": {
+    "Expert R1-R4": {
+      "n": 4000,
+      "decided": 2435,
+      "coverage": 0.6088,
+      "accuracy_on_decided": 0.8136,
+      "recall_star": 0.2918,
+      "reviews": 1565,
+      "reviewed_positives": 686,
+      "positives_labelled_negative": 285
+    },
+    "Expert R1-R4+R7+R8": {
+      "n": 4000,
+      "decided": 3152,
+      "coverage": 0.788,
+      "accuracy_on_decided": 0.7846,
+      "recall_star": 0.3173,
+      "reviews": 848,
+      "reviewed_positives": 449,
+      "positives_labelled_negative": 487
+    },
+    "Expert R1-R4+R9+R10": {
+      "n": 4000,
+      "decided": 2933,
+      "coverage": 0.7332,
+      "accuracy_on_decided": 0.8091,
+      "recall_star": 0.2918,
+      "reviews": 1067,
+      "reviewed_positives": 580,
+      "positives_labelled_negative": 391
+    },
+    "MLP (4 features)": {
+      "n": 4000,
+      "decided": 4000,
+      "coverage": 1.0,
+      "accuracy_on_decided": 0.7802,
+      "recall_star": 0.6054,
+      "reviews": 0,
+      "reviewed_positives": 0,
+      "positives_labelled_negative": 541,
+      "macro_f1": 0.7464,
+      "accuracy": 0.7802,
+      "roc_auc": 0.8382
+    },
+    "Hybrid R1-R4 (4 features)": {
+      "n": 4000,
+      "decided": 2578,
+      "coverage": 0.6445,
+      "accuracy_on_decided": 0.8569,
+      "recall_star": 0.3392,
+      "reviews": 1422,
+      "reviewed_positives": 657,
+      "positives_labelled_negative": 249
+    },
+    "MLP (4 + DER_pt_h)": {
+      "n": 4000,
+      "decided": 4000,
+      "coverage": 1.0,
+      "accuracy_on_decided": 0.8135,
+      "recall_star": 0.6783,
+      "reviews": 0,
+      "reviewed_positives": 0,
+      "positives_labelled_negative": 441,
+      "macro_f1": 0.7877,
+      "accuracy": 0.8135,
+      "roc_auc": 0.8782
+    },
+    "Hybrid R1-R4 (4 + DER_pt_h)": {
+      "n": 4000,
+      "decided": 2771,
+      "coverage": 0.6927,
+      "accuracy_on_decided": 0.8816,
+      "recall_star": 0.3873,
+      "reviews": 1229,
+      "reviewed_positives": 617,
+      "positives_labelled_negative": 223
+    }
+  },
+  "test_note": "feature chosen by E8 on val and rules fixed from train before any val or test score; test scored once at the config seed; outside the main table (D41)"
+}
