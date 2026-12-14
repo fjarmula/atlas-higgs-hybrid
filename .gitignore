@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Data: downloaded from CERN Open Data, never committed (see scripts/ and README)
+data/
+
+# Run outputs that are large or regenerable (model weights, per-event predictions)
+results/runs/
+
+# LaTeX: sources stay local by request, only the built PDF is tracked
+paper/*.tex
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/*.toc
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Claude Code: per-user settings only; shared settings are tracked
+.claude/settings.local.json
