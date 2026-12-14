@@ -1,6 +1,6 @@
 import numpy as np
 
-from atlas_hybrid.metrics import probability_scores
+from atlas_hybrid.metrics import decided_scores, probability_scores
 
 
 def test_threshold_is_inclusive_at_half():
@@ -22,3 +22,15 @@ def test_perfect_separation():
     y = np.array([1, 1, 0, 0])
     s = probability_scores(y, np.array([0.9, 0.8, 0.2, 0.1]))
     assert s == {"macro_f1": 1.0, "accuracy": 1.0, "roc_auc": 1.0}
+
+
+def test_decided_scores_excludes_uncertain():
+    y = np.array([1, 0, 1, 0])
+    s = decided_scores(y, np.array([1, -1, 0, 0]))
+    assert s == {"n": 4, "decided": 3, "coverage": 0.75, "accuracy_on_decided": 0.6667}
+
+
+def test_decided_scores_all_uncertain():
+    s = decided_scores(np.array([1, 0]), np.array([-1, -1]))
+    assert s["decided"] == 0 and s["coverage"] == 0.0
+    assert s["accuracy_on_decided"] is None
