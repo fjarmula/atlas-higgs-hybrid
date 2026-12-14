@@ -1,0 +1,65 @@
+{
+  "cuts_gev": {
+    "DER_mass_vis": [
+      56.0,
+      79.9,
+      117.5
+    ],
+    "PRI_tau_pt": [
+      25.8,
+      41.2
+    ]
+  },
+  "rules": {
+    "R1": {
+      "rule": "IF DER_mass_vis:WINDOW AND PRI_tau_pt:HIGH THEN 1",
+      "reason": "visible mass where H -> tau tau peaks, with a hard hadronic tau"
+    },
+    "R2": {
+      "rule": "IF DER_mass_vis:HIGH THEN 0",
+      "reason": "visible mass above the H -> tau tau peak: top-pair and W tails"
+    },
+    "R3": {
+      "rule": "IF DER_mass_vis:LOW THEN 0",
+      "reason": "visible mass below the H -> tau tau peak, where Z -> tau tau peaks"
+    },
+    "R4": {
+      "rule": "IF PRI_tau_pt:LOW THEN 0",
+      "reason": "soft tau near the 20 GeV selection threshold, where jets faking taus are common"
+    }
+  },
+  "train": {
+    "n": 12000,
+    "decided": 7306,
+    "coverage": 0.6088,
+    "accuracy_on_decided": 0.8137,
+    "status": {
+      "agree": 7306,
+      "none": 4694,
+      "conflict": 0
+    },
+    "fired": {
+      "R1": 1637,
+      "R2": 1199,
+      "R3": 2397,
+      "R4": 3605
+    }
+  },
+  "val": {
+    "n": 4000,
+    "decided": 2391,
+    "coverage": 0.5978,
+    "accuracy_on_decided": 0.813,
+    "status": {
+      "agree": 2391,
+      "none": 1609,
+      "conflict": 0
+    },
+    "fired": {
+      "R1": 557,
+      "R2": 401,
+      "R3": 755,
+      "R4": 1145
+    }
+  }
+}
