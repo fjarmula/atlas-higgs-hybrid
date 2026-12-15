@@ -15,6 +15,11 @@ def markdown(frame: pd.DataFrame) -> str:
     return "\n".join(lines) + "\n"
 
 
+def markdown_rows(rows: list[dict]) -> str:
+    """Markdown of a list of row dicts; `astype(object)` keeps ints and floats as written."""
+    return markdown(pd.DataFrame(rows).astype(object))
+
+
 # Columns of the five-row results table, mapped from `metrics.review_scores` keys.
 RESULT_COLUMNS = {
     "coverage": "Coverage",

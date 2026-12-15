@@ -35,7 +35,6 @@ def _inputs(cfg, hidden=(4, 4)):
         full_cols=(),
         features=("a", "b", "c"),
         label="Label",
-        split="split",
         baseline=mlp.MLPConfig(hidden=hidden),
         train_cfg=mlp.TrainConfig(3, 2),
         expert=None,

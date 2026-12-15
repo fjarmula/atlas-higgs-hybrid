@@ -44,7 +44,6 @@ def _inputs():
         full_cols=FULL,
         features=BRIEF,
         label="label",
-        split="split",
         baseline=MLPConfig(hidden=(4,)),
         train_cfg=TrainConfig(3, 2),
         expert=expert,

@@ -13,6 +13,7 @@ from atlas_hybrid import hybrid, metrics, rules
 from atlas_hybrid.experiments import common
 from atlas_hybrid.experiments.common import ExperimentInputs, SeedRun
 from atlas_hybrid.features import scale_splits
+from atlas_hybrid.tables import markdown_rows
 
 HYBRID_KEYS = ("coverage", "accuracy_on_decided", "recall_star")
 SCORE_KEYS = ("macro_f1", "accuracy", "roc_auc")
@@ -138,9 +139,9 @@ def run(inputs: ExperimentInputs) -> dict:
         },
         "per_seed": {"unweighted": rows_u, "weighted": rows_w, "unweighted_at_t": rows_t},
         "summary": {
-            "unweighted": common.summarize(rows_u, (*SCORE_KEYS, *HYBRID_KEYS)),
-            "weighted": common.summarize(rows_w, (*SCORE_KEYS, *HYBRID_KEYS)),
-            "unweighted_at_t": common.summarize(rows_t, ("macro_f1", "accuracy")),
+            "unweighted": metrics.seed_summary(rows_u, (*SCORE_KEYS, *HYBRID_KEYS)),
+            "weighted": metrics.seed_summary(rows_w, (*SCORE_KEYS, *HYBRID_KEYS)),
+            "unweighted_at_t": metrics.seed_summary(rows_t, ("macro_f1", "accuracy")),
         },
         "deltas": deltas,
         "test": test,
@@ -167,7 +168,7 @@ def render(results: dict) -> str:
     rows = []
     for name, s in results["summary"].items():
         rows.append({"model": name, **_fmt_summary(s, (*SCORE_KEYS, *HYBRID_KEYS))})
-    lines += [common.table(rows), "", "## Paired deltas on validation", ""]
+    lines += [markdown_rows(rows), "", "## Paired deltas on validation", ""]
     drows = []
     for group, ms in results["deltas"].items():
         for k, v in ms.items():
@@ -181,7 +182,7 @@ def render(results: dict) -> str:
                     "verdict": v["verdict"],
                 }
             )
-    lines += [common.table(drows)]
+    lines += [markdown_rows(drows)]
     test = results["test"]
     if test is not None:
         trows = []
@@ -202,6 +203,6 @@ def render(results: dict) -> str:
             "",
             test["test_note"],
             "",
-            common.table(trows),
+            markdown_rows(trows),
         ]
     return "\n".join(lines) + "\n"

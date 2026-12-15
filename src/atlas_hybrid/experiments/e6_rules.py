@@ -57,6 +57,24 @@ def top_confident_accuracy(p: np.ndarray, y: np.ndarray, n: int) -> float | None
     return float((hybrid.mlp_class(p[order]) == y[order]).mean())
 
 
+def system_setup(system: ExpertSystem, inf_train: Inference) -> dict:
+    """Train coverage, readable rules and fact cuts of one fitted system."""
+    return {
+        "train_coverage": float((inf_train.decision != UNCERTAIN).mean()),
+        "rules": [r.describe() for r in system.rules],
+        "cuts": {fc.feature: list(fc.cuts) for fc in system.facts},
+    }
+
+
+def rule_support(system: ExpertSystem, train: pd.DataFrame, label: str) -> list[dict]:
+    """Per-rule support on the training split, as records."""
+    return (
+        rules.support_table(system, train, label)
+        .loc[lambda t: t["kind"] == "rule"]
+        .to_dict("records")
+    )
+
+
 def run(inputs: ExperimentInputs) -> dict:
     if inputs.test is None:
         raise ValueError("E6 scores the test split, so the registry must load it")
@@ -99,17 +117,9 @@ def run(inputs: ExperimentInputs) -> dict:
     setup, support, val, references, hybrid_val = {}, {}, {}, {}, {}
     for name, system in fitted.items():
         inf = inferred[name]
-        train_cov = float((inf["train"].decision != UNCERTAIN).mean())
-        setup[name] = {
-            "train_coverage": train_cov,
-            "rules": [r.describe() for r in system.rules],
-            "cuts": {fc.feature: list(fc.cuts) for fc in system.facts},
-        }
-        support[name] = (
-            rules.support_table(system, inputs.train, label)
-            .loc[lambda t: t["kind"] == "rule"]
-            .to_dict("records")
-        )
+        setup[name] = system_setup(system, inf["train"])
+        train_cov = setup[name]["train_coverage"]
+        support[name] = rule_support(system, inputs.train, label)
         val[name] = metrics.review_scores(y_val, inf["val"].decision)
 
         ref_2d, ref_3d = (
@@ -168,17 +178,15 @@ def render(results: dict) -> str:
         "",
         "## Setup",
         "",
-        tables.markdown(
-            _frame(
-                [
-                    {
-                        "System": name,
-                        "Train coverage": f"{s['train_coverage']:.3f}",
-                        "Rules": "; ".join(s["rules"]),
-                    }
-                    for name, s in setup["systems"].items()
-                ]
-            )
+        tables.markdown_rows(
+            [
+                {
+                    "System": name,
+                    "Train coverage": f"{s['train_coverage']:.3f}",
+                    "Rules": "; ".join(s["rules"]),
+                }
+                for name, s in setup["systems"].items()
+            ]
         ),
         "## Rule support (train)",
         "",
@@ -187,21 +195,19 @@ def render(results: dict) -> str:
         out += [
             f"### {name}",
             "",
-            tables.markdown(
-                _frame(
-                    [
-                        {
-                            "Rule": r["name"],
-                            "Condition": r["condition"],
-                            "Class": r["class"],
-                            "n": r["n"],
-                            "Signal": r["signal"],
-                            "Background": r["background"],
-                            "Purity": r["purity"],
-                        }
-                        for r in rows
-                    ]
-                )
+            tables.markdown_rows(
+                [
+                    {
+                        "Rule": r["name"],
+                        "Condition": r["condition"],
+                        "Class": r["class"],
+                        "n": r["n"],
+                        "Signal": r["signal"],
+                        "Background": r["background"],
+                        "Purity": r["purity"],
+                    }
+                    for r in rows
+                ]
             ),
         ]
     out += [
@@ -210,21 +216,19 @@ def render(results: dict) -> str:
         tables.markdown(tables.results_table(results["val"])),
         "## Equal-coverage references (validation)",
         "",
-        tables.markdown(
-            _frame(
-                [
-                    {
-                        "System": name,
-                        "Oracle 2D coverage": _f(r["oracle_2d"]["val_coverage"]),
-                        "Oracle 2D accuracy": _f(r["oracle_2d"]["val_accuracy"]),
-                        "Oracle 3D coverage": _f(r["oracle_3d"]["val_coverage"]),
-                        "Oracle 3D accuracy": _f(r["oracle_3d"]["val_accuracy"]),
-                        "MLP coverage": _f(r["mlp"]["val_coverage"]),
-                        "MLP accuracy": _f(r["mlp"]["val_accuracy"]),
-                    }
-                    for name, r in results["references"].items()
-                ]
-            )
+        tables.markdown_rows(
+            [
+                {
+                    "System": name,
+                    "Oracle 2D coverage": _f(r["oracle_2d"]["val_coverage"]),
+                    "Oracle 2D accuracy": _f(r["oracle_2d"]["val_accuracy"]),
+                    "Oracle 3D coverage": _f(r["oracle_3d"]["val_coverage"]),
+                    "Oracle 3D accuracy": _f(r["oracle_3d"]["val_accuracy"]),
+                    "MLP coverage": _f(r["mlp"]["val_coverage"]),
+                    "MLP accuracy": _f(r["mlp"]["val_accuracy"]),
+                }
+                for name, r in results["references"].items()
+            ]
         ),
         "## Hybrid (validation)",
         "",
@@ -246,7 +250,3 @@ def render(results: dict) -> str:
 
 def _f(v: float | None) -> str:
     return "" if v is None else f"{v:.3f}"
-
-
-def _frame(rows: list[dict]) -> pd.DataFrame:
-    return pd.DataFrame(rows).astype(object)

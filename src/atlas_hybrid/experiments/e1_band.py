@@ -15,11 +15,11 @@ from atlas_hybrid.experiments.common import (
     ExperimentsConfig,
     SeedTask,
     run_tasks,
-    table,
     verdict,
 )
 from atlas_hybrid.features import scale_splits
 from atlas_hybrid.rules import UNCERTAIN, ExpertSystem
+from atlas_hybrid.tables import markdown_rows
 
 FROZEN_HALFWIDTH = 0.30
 N_BOOT = 1000
@@ -30,7 +30,7 @@ def mlp_selective(y: np.ndarray, p: np.ndarray, n: int) -> dict:
     accuracy on those and recall* (accepted true positives / all positives)."""
     n = max(1, min(int(n), len(y)))
     top = np.argsort(-np.abs(p - metrics.THRESHOLD), kind="stable")[:n]
-    pred = (p[top] >= metrics.THRESHOLD).astype(int)
+    pred = hybrid.mlp_class(p[top])
     n_pos = int((y == 1).sum())
     return {
         "accuracy": float((pred == y[top]).mean()),
@@ -89,7 +89,7 @@ def paired_bootstrap(
     decision = out.decision
     decided = decision != hybrid.REVIEW
     hyb_correct = decided & (decision == y)
-    mlp_correct = (p >= metrics.THRESHOLD).astype(int) == y
+    mlp_correct = hybrid.mlp_class(p) == y
     conf = np.abs(p - metrics.THRESHOLD)
 
     def diff(idx: np.ndarray) -> float:
@@ -244,11 +244,11 @@ def render(results: dict) -> str:
             "",
             "## Band sweep (means over seeds)",
             "",
-            table([fmt(r) for r in results["per_band"]]),
+            markdown_rows([fmt(r) for r in results["per_band"]]),
             "",
             "## Expert alone vs MLP at the expert's coverage",
             "",
-            table(erows),
+            markdown_rows(erows),
             "",
             f"Mean delta accuracy {e['mean_delta_accuracy']} (std {e['std_delta_accuracy']}), "
             f"mean delta recall* {e['mean_delta_recall_star']}, {e['verdict']}.",

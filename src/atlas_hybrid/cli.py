@@ -354,7 +354,6 @@ def run_experiment(cfg: Config, name: str) -> None:
         full_cols=full_cols,
         features=cfg.data.features,
         label=data.LABEL,
-        split=data.SPLIT,
         baseline=cfg.baseline,
         train_cfg=cfg.train,
         expert=cfg.expert,

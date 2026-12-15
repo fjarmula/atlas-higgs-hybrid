@@ -57,7 +57,6 @@ def test_run_and_render_small():
         full_cols=(),
         features=FEATURES,
         label="Label",
-        split="split",
         baseline=MLPConfig(hidden=(4,)),
         train_cfg=TrainConfig(3, 2),
         expert=expert,

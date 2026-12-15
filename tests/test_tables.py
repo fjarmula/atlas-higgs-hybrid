@@ -59,3 +59,10 @@ def test_results_table_formats_values():
 def test_results_table_none_is_blank_in_markdown():
     line = markdown(results_table({"S": _row()})).splitlines()[2]
     assert line == "| S | 8/10 | 0.800 | 0.877 |  | 2 | 1 | 0 |"
+
+
+def test_markdown_rows_keeps_values_as_written():
+    from atlas_hybrid.tables import markdown_rows
+
+    out = markdown_rows([{"a": 1, "b": 0.5}, {"a": 2, "b": None}])
+    assert out == "| a | b |\n|---|---|\n| 1 | 0.5 |\n| 2 |  |\n"

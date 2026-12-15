@@ -28,7 +28,6 @@ def _inputs(seeds=(0, 1, 2, 3), ensemble_size=2):
         full_cols=(),
         features=("f0", "f1"),
         label="label",
-        split="split",
         baseline=MLPConfig(hidden=(4,)),
         train_cfg=TrainConfig(3, 2),
         expert=expert,

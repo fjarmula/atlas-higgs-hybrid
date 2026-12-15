@@ -13,6 +13,7 @@ from atlas_hybrid import features, hybrid, metrics
 from atlas_hybrid.experiments import common
 from atlas_hybrid.experiments.common import ExperimentInputs, SeedRun, SeedTask
 from atlas_hybrid.rules import ExpertSystem
+from atlas_hybrid.tables import markdown_rows
 
 ID = "EventId"
 SETS = ("4 features", "30 features")
@@ -102,7 +103,7 @@ def run(inputs: ExperimentInputs) -> dict:
 
     per_seed = {name: _per_seed(by_set[name], y["val"], expert["val"]) for name in SETS}
     summary = {
-        name: common.summarize(rows, ("macro_f1", "accuracy", "roc_auc") + DELTA_KEYS[3:])
+        name: metrics.seed_summary(rows, ("macro_f1", "accuracy", "roc_auc") + DELTA_KEYS[3:])
         for name, rows in per_seed.items()
     }
     deltas = {
@@ -112,8 +113,8 @@ def run(inputs: ExperimentInputs) -> dict:
 
     p_test = {name: final[name].p_extra["test"] for name in SETS}
     test = {
-        "MLP (4 features)": _test_row(y["test"], (p_test["4 features"] >= metrics.THRESHOLD) * 1),
-        "MLP (30 features)": _test_row(y["test"], (p_test["30 features"] >= metrics.THRESHOLD) * 1),
+        "MLP (4 features)": _test_row(y["test"], hybrid.mlp_class(p_test["4 features"])),
+        "MLP (30 features)": _test_row(y["test"], hybrid.mlp_class(p_test["30 features"])),
         "Expert R1-R4": _test_row(y["test"], expert["test"]),
         "Hybrid (4 features)": _test_row(
             y["test"], hybrid.decide(p_test["4 features"], expert["test"]).decision
@@ -161,9 +162,9 @@ def render(results: dict) -> str:
             {"inputs": name}
             | {k: f"{summ[k]['mean']:.4f} (std {summ[k]['std']:.4f})" for k in keys}
         )
-    lines += [common.table(rows), "", "## Paired deltas (30 minus 4)", ""]
+    lines += [markdown_rows(rows), "", "## Paired deltas (30 minus 4)", ""]
     lines += [
-        common.table(
+        markdown_rows(
             [
                 {
                     "metric": k,
@@ -180,9 +181,9 @@ def render(results: dict) -> str:
         "",
         results["test_note"] + ".",
         "",
-        common.table([{"system": k, **v} for k, v in results["test"].items()]),
+        markdown_rows([{"system": k, **v} for k, v in results["test"].items()]),
         "",
-        common.table([{"system": k, **v} for k, v in results["test_probability_scores"].items()]),
+        markdown_rows([{"system": k, **v} for k, v in results["test_probability_scores"].items()]),
         "",
     ]
     return "\n".join(lines)

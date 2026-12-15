@@ -72,7 +72,6 @@ def test_run_on_tiny_frames_reports_every_key():
         full_cols=(),
         features=FEATURES,
         label="Label",
-        split="Split",
         baseline=MLPConfig(hidden=(4,)),
         train_cfg=TrainConfig(max_epochs=3, patience=2),
         expert=FROZEN,

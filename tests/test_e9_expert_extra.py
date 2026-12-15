@@ -52,7 +52,6 @@ def _inputs(variants=None, feature="DER_pt_h"):
         full_cols=tuple(full.columns),
         features=BRIEF,
         label="label",
-        split="split",
         baseline=MLPConfig(hidden=(4,)),
         train_cfg=TrainConfig(3, 2),
         expert=ExpertConfig(facts=FROZEN_FACTS, rules=FROZEN_RULES),

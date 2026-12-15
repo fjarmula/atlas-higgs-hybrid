@@ -12,6 +12,7 @@ import numpy as np
 from atlas_hybrid import features, metrics
 from atlas_hybrid.experiments import common
 from atlas_hybrid.experiments.common import ExperimentInputs, ExperimentsConfig
+from atlas_hybrid.tables import markdown_rows
 
 
 def ensemble_proba(probs: list[np.ndarray]) -> np.ndarray:
@@ -72,7 +73,7 @@ def run(inputs: ExperimentInputs) -> dict:
     runs = common.run_tasks(tasks, workers=cfg.workers)
 
     rows = common.seed_rows(runs, y_val)
-    summary = common.summarize(rows)
+    summary = metrics.seed_summary(rows)
     run_by_seed = {r.seed: r for r in runs}
     row_by_seed = {r["seed"]: r for r in rows}
 
@@ -142,15 +143,15 @@ def render(results: dict) -> str:
         "",
         "## Per seed",
         "",
-        common.table(results["per_seed"]),
+        markdown_rows(results["per_seed"]),
         "",
         "## Summary over seeds",
         "",
-        common.table(summary_rows),
+        markdown_rows(summary_rows),
         "",
         "## Ensembles",
         "",
-        common.table(ensemble_rows),
+        markdown_rows(ensemble_rows),
         "",
         f"Mean delta of the two ensembles minus the {n_seeds}-seed mean: "
         f"macro-F1 {md['delta_macro_f1']:+.4f}, roc_auc {md['delta_roc_auc']:+.4f} "

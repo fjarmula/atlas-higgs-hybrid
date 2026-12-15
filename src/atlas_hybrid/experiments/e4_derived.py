@@ -18,9 +18,8 @@ from atlas_hybrid.experiments.common import (
     paired_delta,
     run_tasks,
     seed_rows,
-    summarize,
-    table,
 )
+from atlas_hybrid.tables import markdown_rows
 
 TAU, LEP, MET, MASS = "PRI_tau_pt", "PRI_lep_pt", "PRI_met", "DER_mass_vis"
 BRIEF = (TAU, LEP, MET, MASS)
@@ -96,15 +95,14 @@ def run(inputs: ExperimentInputs) -> dict:
     runs = dict(zip(keys, run_tasks(tasks, workers=cfg.workers), strict=True))
 
     # Validation statistics use cfg.seeds only; an extra config-seed run feeds the test row.
-    seed_set = set(cfg.seeds)
-    per = {v: seed_rows([runs[(v, s)] for s in cfg.seeds if s in seed_set], y_val) for v in columns}
+    per = {v: seed_rows([runs[(v, s)] for s in cfg.seeds], y_val) for v in columns}
     variants = []
     for v, cols in columns.items():
         row = {
             "variant": v,
             "columns": list(cols),
             "n_inputs": len(cols),
-            "val": summarize(per[v]),
+            "val": metrics.seed_summary(per[v]),
             "predicted_signal": float(np.mean([r["predicted_signal"] for r in per[v]])),
         }
         if v != RAW:
@@ -183,7 +181,7 @@ def render(results: dict) -> str:
                 "verdict_auc": da["verdict"] if da else "",
             }
         )
-    lines += [table(rows), "## Selected on validation", ""]
+    lines += [markdown_rows(rows), "## Selected on validation", ""]
     sel = results["selected"]
     lines += [
         f"Variant {sel['variant']}: val macro-F1 {sel['val_macro_f1_mean']}, delta vs raw "
@@ -204,5 +202,5 @@ def render(results: dict) -> str:
                 **{f"hybrid_{k}": v for k, v in r["hybrid"].items() if k != "n"},
             }
         )
-    lines.append(table(t_rows))
+    lines.append(markdown_rows(t_rows))
     return "\n".join(lines)

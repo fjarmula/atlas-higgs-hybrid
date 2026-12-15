@@ -20,6 +20,7 @@ from sklearn.neighbors import KNeighborsClassifier
 
 from atlas_hybrid import metrics, mlp, rules, tuning
 from atlas_hybrid.features import scale_splits
+from atlas_hybrid.tables import markdown_rows
 
 ID = "EventId"
 SPLIT = "split"
@@ -121,15 +122,14 @@ def seed_scores(
     model_cfg: mlp.MLPConfig,
     train_cfg: mlp.TrainConfig,
     seeds: tuple[int, ...],
-) -> tuple[list[dict], dict[int, np.ndarray]]:
-    """Train one config once per seed; per-seed validation scores and probabilities."""
-    rows, probs = [], {}
+) -> list[dict]:
+    """Train one config once per seed; per-seed validation scores."""
+    rows = []
     for seed in seeds:
         result = mlp.train_mlp(
             x["train"], y["train"], x["val"], y["val"], model_cfg, train_cfg, seed
         )
         p = mlp.predict_proba(result.model, x["val"])
-        probs[seed] = p
         rows.append(
             {
                 "seed": seed,
@@ -137,20 +137,7 @@ def seed_scores(
                 **metrics.probability_scores(y["val"], p),
             }
         )
-    return rows, probs
-
-
-def spread(rows: list[dict], keys: tuple[str, ...] = ("macro_f1", "accuracy", "roc_auc")) -> dict:
-    out = {}
-    for k in keys:
-        v = np.array([r[k] for r in rows])
-        out[k] = {
-            "mean": float(v.mean()),
-            "std": float(v.std(ddof=1)) if len(v) > 1 else 0.0,
-            "min": float(v.min()),
-            "max": float(v.max()),
-        }
-    return out
+    return rows
 
 
 def _macro_f1(y: np.ndarray, pred: np.ndarray) -> float:
@@ -318,28 +305,23 @@ def _f(v: float | None, digits: int = DECIMALS) -> str:
 
 def render_markdown(res: dict) -> str:
     """Readable tables of the rounded results dict."""
-    from atlas_hybrid.tables import markdown
-
-    def table(rows: list[dict]) -> str:
-        return markdown(pd.DataFrame(rows).astype(object))
-
     out = ["# Ceiling probe (train and validation only)\n"]
     out.append("## P1 Reference models on the 4 features (validation)\n")
-    out.append(table([{"model": m, **s} for m, s in res["p1_reference"]["scores"].items()]))
+    out.append(markdown_rows([{"model": m, **s} for m, s in res["p1_reference"]["scores"].items()]))
     out.append(
         f"\nk-NN k chosen by {res['p1_reference']['knn']['criterion']}: "
         f"k = {res['p1_reference']['knn']['selected_k']}.\n"
     )
     out.append("\n## P2 HGB learning curve (validation)\n")
-    out.append(table(res["p2_learning_curve"]))
+    out.append(markdown_rows(res["p2_learning_curve"]))
     out.append("\n## P3 Seed spread of the MLP (validation)\n")
     for name in ("baseline", "tuned"):
         blk = res["p3_seeds"][name]
         out.append(f"\n### {name}\n")
-        out.append(table(blk["per_seed"]))
+        out.append(markdown_rows(blk["per_seed"]))
         out.append(
             "\n"
-            + table(
+            + markdown_rows(
                 [
                     {"stat": s, **{m: blk["summary"][m][s] for m in blk["summary"]}}
                     for s in ("mean", "std", "min", "max")
@@ -357,7 +339,7 @@ def render_markdown(res: dict) -> str:
     p4 = res["p4_selective"]
     for name in ("baseline_mlp", "hgb"):
         out.append(f"\n### {name}\n")
-        out.append(table(p4[name]))
+        out.append(markdown_rows(p4[name]))
     e = p4["expert"]
     out.append(
         f"\nExpert system: coverage {_f(e['coverage'])}, "
@@ -366,19 +348,19 @@ def render_markdown(res: dict) -> str:
     out.append("\n## P5 Expert oracle (rule cells ranked by train purity; validation)\n")
     for name, rows in res["p5_oracle"]["curves"].items():
         out.append(f"\n### {name}\n")
-        out.append(table(rows))
+        out.append(markdown_rows(rows))
     u = res["p5_oracle"]["expert_uncertain_auc"]
     out.append(
         f"\n### AUC inside the expert-uncertain validation subset (n = {u['n']}, "
         f"signal fraction {_f(u['signal_fraction'])})\n"
     )
-    out.append(table([{"score": k, "auc": v} for k, v in u["auc"].items()]))
+    out.append(markdown_rows([{"score": k, "auc": v} for k, v in u["auc"].items()]))
     out.append("\n## P6 30-feature diagnostic (outside the main table)\n")
     out.append(
         f"\nInputs: {res['p6_full']['n_features']} DER_* and PRI_* columns. "
         "Diagnostic only; not a result of the course pipeline.\n\n"
     )
-    out.append(table([{"model": m, **s} for m, s in res["p6_full"]["scores"].items()]))
+    out.append(markdown_rows([{"model": m, **s} for m, s in res["p6_full"]["scores"].items()]))
     return "\n".join(out)
 
 
@@ -427,13 +409,13 @@ def build_probes(
     p2 = learning_curve(raw_tr, y["train"], raw_va, y["val"], study.learning_fractions, seed)
 
     # P3
-    base_rows, _ = seed_scores(x, y, baseline, train_cfg, study.seeds)
-    tuned_rows, _ = seed_scores(x, y, tuned, train_cfg, study.seeds)
+    base_rows = seed_scores(x, y, baseline, train_cfg, study.seeds)
+    tuned_rows = seed_scores(x, y, tuned, train_cfg, study.seeds)
     r_tuned = mlp.train_mlp(x["train"], y["train"], x["val"], y["val"], tuned, train_cfg, seed)
     p_tuned_seed = mlp.predict_proba(r_tuned.model, x["val"])
     p3 = {
-        "baseline": {"per_seed": base_rows, "summary": spread(base_rows)},
-        "tuned": {"per_seed": tuned_rows, "summary": spread(tuned_rows)},
+        "baseline": {"per_seed": base_rows, "summary": metrics.seed_summary(base_rows)},
+        "tuned": {"per_seed": tuned_rows, "summary": metrics.seed_summary(tuned_rows)},
         "paired_bootstrap": {
             "seed": seed,
             **paired_bootstrap(y["val"], p_tuned_seed, p_base_seed, study.n_bootstrap, seed),

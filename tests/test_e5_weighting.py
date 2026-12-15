@@ -37,7 +37,6 @@ def _inputs(with_test: bool) -> ExperimentInputs:
         full_cols=(),
         features=("A", "B"),
         label="Label",
-        split="split",
         baseline=MLPConfig(hidden=(4,)),
         train_cfg=TrainConfig(3, 2),
         expert=expert,

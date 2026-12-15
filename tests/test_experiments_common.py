@@ -8,7 +8,6 @@ from atlas_hybrid.experiments.common import (
     paired_delta,
     run_tasks,
     seed_rows,
-    summarize,
     verdict,
 )
 from atlas_hybrid.mlp import MLPConfig, TrainConfig
@@ -33,12 +32,10 @@ def test_run_tasks_same_numbers_in_process_and_in_workers():
         assert np.array_equal(ra.p_extra["t"], rb.p_extra["t"])
 
 
-def test_seed_rows_and_summary():
+def test_seed_rows():
     tasks, y = _tasks()
     rows = seed_rows(run_tasks(tasks, workers=1), y)
     assert {"seed", "macro_f1", "roc_auc", "predicted_signal"} <= set(rows[0])
-    s = summarize(rows)
-    assert s["macro_f1"]["min"] <= s["macro_f1"]["mean"] <= s["macro_f1"]["max"]
 
 
 def test_paired_delta_and_verdict():

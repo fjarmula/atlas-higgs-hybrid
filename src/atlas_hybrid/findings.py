@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from atlas_hybrid import data, hybrid, metrics
-from atlas_hybrid.experiments.common import table
+from atlas_hybrid.tables import markdown_rows
 
 ACCEPTED = "accepted"
 REVIEWED = "reviewed"
@@ -114,9 +114,9 @@ def render_review_queue(results: dict, features: Sequence[str]) -> str:
     for system, splits in results.items():
         for split, res in splits.items():
             lines += ["", f"## {system}, {split}", ""]
-            lines.append(table(_queue_rows("group", res["groups"], features)).rstrip())
+            lines.append(markdown_rows(_queue_rows("group", res["groups"], features)).rstrip())
             lines += ["", "Reason codes:", ""]
-            lines.append(table(_queue_rows("reason", res["reasons"], features)).rstrip())
+            lines.append(markdown_rows(_queue_rows("reason", res["reasons"], features)).rstrip())
     return "\n".join(lines) + "\n"
 
 
@@ -215,11 +215,11 @@ def render_bootstrap(res: dict) -> str:
             "same resamples for both rows; 'beyond noise' means the interval excludes 0.",
             "Point values as in `table_test.md`.",
             "",
-            table(rows).rstrip(),
+            markdown_rows(rows).rstrip(),
             "",
             "## Paired differences",
             "",
-            table(pairs).rstrip(),
+            markdown_rows(pairs).rstrip(),
             "",
         ]
     )

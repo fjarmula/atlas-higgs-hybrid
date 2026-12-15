@@ -6,9 +6,10 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from atlas_hybrid import features, mlp
+from atlas_hybrid import features, metrics, mlp
 from atlas_hybrid.experiments import common
 from atlas_hybrid.experiments.common import ExperimentInputs, ExperimentsConfig
+from atlas_hybrid.tables import markdown_rows
 
 METRICS = ("macro_f1", "accuracy", "roc_auc")
 
@@ -102,7 +103,7 @@ def run(inputs: ExperimentInputs) -> dict:
                 "width": g.width,
                 "n_parameters": runs[i * n].n_parameters,
                 "best_epoch": float(np.mean([x["best_epoch"] for x in r])),
-                **common.summarize(r, METRICS),
+                **metrics.seed_summary(r, METRICS),
                 "vs_baseline": {
                     k: common.paired_delta(r, per_seed[ref], k, cfg)
                     for k in ("macro_f1", "roc_auc")
@@ -128,7 +129,7 @@ def run(inputs: ExperimentInputs) -> dict:
 
 def render(results: dict) -> str:
     rows = sorted(results["configs"], key=lambda r: (-r["macro_f1"]["mean"], r["name"]))
-    table = common.table(
+    table = markdown_rows(
         [
             {
                 "config": r["name"],
@@ -151,7 +152,7 @@ def render(results: dict) -> str:
     depths = sorted({r["depth"] for r in plain})
     widths = sorted({r["width"] for r in plain})
     cell = {(r["depth"], r["width"]): r["macro_f1"]["mean"] for r in plain}
-    pivot = common.table(
+    pivot = markdown_rows(
         [{"depth": d, **{f"w={w}": cell.get((d, w), "") for w in widths}} for d in depths]
     )
     b = results["best_on_val"]
