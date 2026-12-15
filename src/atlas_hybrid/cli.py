@@ -417,6 +417,9 @@ def run_figures(cfg: Config) -> None:
         "c6_expert_vs_oracle": plots.expert_vs_oracle(load("probes"), load("e6")),
         "c6_features_4_vs_30": plots.features_4_vs_30(load("e7")),
         "c6c_feature_attribution": plots.feature_attribution(load("e8"), cfg.experiments.seed_std),
+        "c7_calibration": plots.calibration(load("e10")),
+        "c7_data_scaling": plots.data_scaling(load("e11")),
+        "c7_threshold_sweep": plots.threshold_sweep(load("e12")),
     }
     for name, fig in figures.items():
         _save_figure(fig, res / "figures" / name)

@@ -472,6 +472,7 @@ def feature_attribution(e8: dict, seed_std: float) -> Figure:
         xs, ["4 features"] + [s["added"] for s in steps], rotation=35, ha="right", fontsize=8
     )
     bx.set_ylabel("Val macro-F1 (mean of forward seeds)")
+    bx.set_title("forward selection: optimistic (selected on validation)", fontsize=9, color=INK)
     _style(bx)
     return fig
 
@@ -480,3 +481,150 @@ def _tab10(n: int) -> list:
     """First `n` colours of matplotlib's tab10 cycle."""
     cmap = matplotlib.colormaps["tab10"]
     return [cmap(i) for i in range(n)]
+
+
+def calibration(e10: dict) -> Figure:
+    """Reliability of the baseline MLP (all seeds pooled) with the frozen band shaded."""
+    rows = [r for r in e10["reliability_pooled"] if r["n"]]
+    low, high = e10["setup"]["band"]
+    m = e10["mean"]
+    fig = Figure(figsize=(5.6, 5.2), layout="constrained")
+    ax = fig.subplots()
+    for i, (lo, hi) in enumerate(((0.0, low), (high, 1.0))):
+        ax.axvspan(
+            lo,
+            hi,
+            color=INK,
+            alpha=0.08,
+            lw=0,
+            label=f"p <= {low:.2f} or p >= {high:.2f}" if i == 0 else None,
+        )
+    ax.plot([0, 1], [0, 1], color=INK, ls="--", lw=1.0, label="perfect calibration")
+    ax.plot(
+        [r["mean_p"] for r in rows],
+        [r["signal_fraction"] for r in rows],
+        "o-",
+        color=SIGNAL_COLOR,
+        ms=5,
+        lw=1.5,
+        label="baseline MLP, val",
+    )
+    ax.text(
+        0.98,
+        0.04,
+        f"ECE {m['raw']['ece_width']:.3f}, temperature {m['fitted_temperature']:.3f}\n"
+        f"accuracy outside the band {m['raw']['band_accuracy']:.3f} "
+        f"({m['raw']['band_fraction']:.0%} of events)",
+        transform=ax.transAxes,
+        ha="right",
+        va="bottom",
+        fontsize=8,
+        color=INK,
+    )
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.set_xlabel("mean predicted p in bin")
+    ax.set_ylabel("signal fraction in bin")
+    ax.legend(frameon=False, loc="upper left", fontsize=8)
+    _style(ax)
+    return fig
+
+
+def data_scaling(e11: dict) -> Figure:
+    """Val macro-F1 and AUC against training-set size: MLP (mean +- std), HGB, best k-NN."""
+    s = e11["setup"]
+    sizes = [s["sizes"][k] for k in e11["mlp"]]
+    fig = Figure(figsize=(10, 4.4), layout="constrained")
+    axes = fig.subplots(1, 2)
+    for ax, key, name in zip(axes, ("macro_f1", "roc_auc"), ("macro-F1", "ROC AUC"), strict=True):
+        ax.errorbar(
+            sizes,
+            [v[key]["mean"] for v in e11["mlp"].values()],
+            yerr=[v[key]["std"] for v in e11["mlp"].values()],
+            fmt="o-",
+            color=SIGNAL_COLOR,
+            ms=4,
+            lw=1.5,
+            capsize=2,
+            label=f"MLP (seeds {s['mlp_seeds'][0]} to {s['mlp_seeds'][-1]})",
+        )
+        ax.plot(
+            [s["sizes"][k] for k in e11["hgb"]],
+            [v[key] for v in e11["hgb"].values()],
+            "s-",
+            color=BACKGROUND_COLOR,
+            ms=4,
+            lw=1.5,
+            label="HGB",
+        )
+        best = max(e11["knn"].items(), key=lambda kv: kv[1][key])
+        ax.scatter(
+            [s["sizes"]["all"]],
+            [best[1][key]],
+            marker="D",
+            color=INK,
+            zorder=4,
+            label=f"k-NN, best k = {best[0]}",
+        )
+        ax.axvline(s["n_train_frozen"], color=INK, ls=":", lw=1.0)
+        ax.set_xscale("log")
+        ax.set_xlabel("training events (dotted: frozen train split)")
+        ax.set_ylabel(f"val {name}")
+        _style(ax)
+    axes[0].legend(frameon=False, fontsize=8, loc="lower right")
+    return fig
+
+
+def threshold_sweep(e12: dict) -> Figure:
+    """MLP (top) and hybrid (bottom) scores against the class threshold, seed means."""
+    pts = e12["curve"]
+    t = [r["threshold"] for r in pts]
+    marks = e12["marks"]
+    fig = Figure(figsize=(7.5, 7), layout="constrained")
+    ax, bx = fig.subplots(2, 1, sharex=True)
+    colors = _sequential(3)
+    for a, keys in (
+        (ax, (("macro_f1", "MLP macro-F1"), ("accuracy", "MLP accuracy"))),
+        (
+            bx,
+            (
+                ("coverage", "hybrid coverage"),
+                ("accuracy_on_decided", "hybrid accuracy on decided"),
+                ("recall_star", "hybrid Recall*"),
+            ),
+        ),
+    ):
+        for (key, name), color in zip(keys, colors, strict=False):
+            y = np.array([r[key] for r in pts])
+            a.plot(t, y, color=color, lw=1.6, label=name)
+            if f"{key}_std" in pts[0]:
+                sd = np.array([r[f"{key}_std"] for r in pts])
+                a.fill_between(t, y - sd, y + sd, color=color, alpha=0.2, lw=0)
+        for name, style in (("brief", "-"), ("macro_f1_optimum", "--"), ("prior_shift", ":")):
+            a.axvline(marks[name], color=INK, ls=style, lw=1.0)
+        a.legend(frameon=False, fontsize=8, loc="lower left")
+        _style(a)
+    mark_handles = [
+        Line2D([], [], color=INK, ls="-", lw=1.0, label="t = 0.50 (brief, main table)"),
+        Line2D(
+            [],
+            [],
+            color=INK,
+            ls="--",
+            lw=1.0,
+            label=f"macro-F1 optimum t = {marks['macro_f1_optimum']:.2f} (read on val)",
+        ),
+        Line2D(
+            [],
+            [],
+            color=INK,
+            ls=":",
+            lw=1.0,
+            label=f"prior shift 1/(1+w) = {marks['prior_shift']:.3f} (E5)",
+        ),
+    ]
+    fig.legend(handles=mark_handles, loc="outside upper center", ncol=3, frameon=False, fontsize=8)
+    ax.set_ylabel("validation score")
+    bx.set_ylabel("validation score")
+    bx.set_xlabel("class threshold t (MLP class is p >= t; band 0.20 / 0.80 fixed)")
+    return fig
