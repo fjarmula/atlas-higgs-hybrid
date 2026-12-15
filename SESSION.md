@@ -4,13 +4,14 @@ Living handoff note. Update it at every checkpoint; keep it short. History lives
 
 ## Now
 
-- **Stage:** C6d refactor and cleanup, in progress. C6c merged via PR #11.
+- **Stage:** C6d refactor and cleanup (PLAN C6d, D42), submitted for review.
 - **Branch:** `refactor/c6d-cleanup`.
 
 ## Next
 
-C6d cleanup plan (PLAN C6d), then user review. Then C7 notebook (port
-probes A and B to a stage if the paper cites them, D39), C8 paper (figures and claims in
+User review of C6d; then PR and `pr-reviewer`. Then C7 notebook (port
+probes A and B to a stage if the paper cites them, D39; E9 cut table lists only the
+columns each variant uses, declined in C6d because it changes tracked output), C8 paper (figures and claims in
 FINDINGS "C6 summary" and F24).
 
 ## Open questions for the user
@@ -45,3 +46,4 @@ None.
 | 2026-12-14 | C6b | Merged via PR #10 |
 | 2026-12-14 | C6c | Submitted for review (F25 to F27, D40, D41) |
 | 2026-12-14 | C6c | Merged via PR #11 |
+| 2026-12-15 | C6d | Submitted for review (D42) |

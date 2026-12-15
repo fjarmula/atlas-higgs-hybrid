@@ -176,6 +176,12 @@ Declined, with reason:
   not the case in the config; a guard changes no output and is behaviour, not cleanup.
 - Makefile: already one line per target; nothing to simplify without renaming targets.
 
+Status: items 1 to 10 done. Item 6 keeps E9's own `_f` (importing a private helper from
+E6 to save two lines is not worth the coupling). Item 8 adds no `make_full_frames`: the
+E7, E8 and E9 frame builders differ in columns, missing values and labels. Library code
+moved out of `cli.py` gained docstrings and tests, so `src/` is about line-neutral
+(+271/-266) while `cli.py` lost its scoring logic.
+
 ### C7. Notebook
 Thin `notebooks/report.ipynb` that calls the package and reproduces every number and figure.
 
