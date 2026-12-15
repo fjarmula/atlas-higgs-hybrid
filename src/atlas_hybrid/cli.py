@@ -334,7 +334,7 @@ def run_probe(cfg: Config) -> None:
 
 
 def run_experiment(cfg: Config, name: str) -> None:
-    """One C5c experiment. The test split is loaded only for an approved variant row."""
+    """One experiment (E1 to E12). The test split is loaded only for an approved variant row."""
     torch.set_num_threads(1)
     spec = REGISTRY[name]
     parts = _splits(cfg)
@@ -346,6 +346,10 @@ def run_experiment(cfg: Config, name: str) -> None:
         events = pd.concat(parts.values(), ignore_index=True)
         full, cols = study.join_full_features(events, raw, data.LABEL, data.SPLIT)
         full_cols = tuple(cols)
+    pool = None
+    if spec.needs_pool:
+        table = pd.read_csv(cfg.data.processed_path)
+        pool = data.extra_events(data.load_partition(data.read_raw(cfg.data), cfg.data), table)
     inputs = ExperimentInputs(
         train=parts["train"],
         val=parts["val"],
@@ -359,6 +363,7 @@ def run_experiment(cfg: Config, name: str) -> None:
         expert=cfg.expert,
         seed=cfg.seed,
         cfg=cfg.experiments,
+        pool=pool,
     )
     results = study.rounded(spec.run(inputs))
     out = cfg.root / "results" / "study"

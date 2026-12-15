@@ -127,3 +127,16 @@ def data_card(table: pd.DataFrame, cfg: Config) -> dict:
         "missing_counts": {f: int(table[f].isna().sum()) for f in cfg.data.features},
         "splits": per_split,
     }
+
+
+def extra_events(partition: pd.DataFrame, events: pd.DataFrame) -> pd.DataFrame:
+    """Events of the partition that are in none of the frozen splits (E11 diagnostic only).
+
+    `events` is the whole event table (train, val and test); only its EventIds are read.
+    Raises if any returned event is in it, so no extra event can leak into a split.
+    """
+    used = set(events[ID])
+    extra = partition[~partition[ID].isin(used)].reset_index(drop=True)
+    if set(extra[ID]) & used:
+        raise ValueError("extra events overlap the frozen split")
+    return extra
