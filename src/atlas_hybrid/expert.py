@@ -212,7 +212,7 @@ class ExpertSystem:
         )
 
 
-def expert_scores(
+def scores(
     inferred: dict[str, Inference],
     parts: dict[str, pd.DataFrame],
     label: str,

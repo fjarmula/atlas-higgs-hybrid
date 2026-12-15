@@ -11,11 +11,11 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from atlas_hybrid import hybrid, metrics, rules, study, tables
+from atlas_hybrid import hybrid, metrics, study, tables
 from atlas_hybrid.experiments import common
 from atlas_hybrid.experiments.common import ExperimentInputs, SeedTask
+from atlas_hybrid.expert import UNCERTAIN, ExpertSystem, Inference, support_table
 from atlas_hybrid.features import scale_splits
-from atlas_hybrid.rules import UNCERTAIN, ExpertSystem, Inference
 
 FROZEN_NAME = "R1-R4"
 PAIR = ("DER_mass_vis", "PRI_tau_pt")
@@ -68,11 +68,7 @@ def system_setup(system: ExpertSystem, inf_train: Inference) -> dict:
 
 def rule_support(system: ExpertSystem, train: pd.DataFrame, label: str) -> list[dict]:
     """Per-rule support on the training split, as records."""
-    return (
-        rules.support_table(system, train, label)
-        .loc[lambda t: t["kind"] == "rule"]
-        .to_dict("records")
-    )
+    return support_table(system, train, label).loc[lambda t: t["kind"] == "rule"].to_dict("records")
 
 
 def run(inputs: ExperimentInputs) -> dict:

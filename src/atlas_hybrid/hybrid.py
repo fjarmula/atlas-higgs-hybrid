@@ -15,8 +15,8 @@ import numpy as np
 import pandas as pd
 
 from atlas_hybrid import data, metrics
+from atlas_hybrid.expert import UNCERTAIN
 from atlas_hybrid.metrics import THRESHOLD
-from atlas_hybrid.rules import UNCERTAIN
 
 # Frozen by the brief for the main results table (invariant in CLAUDE.md).
 LOW = 0.20

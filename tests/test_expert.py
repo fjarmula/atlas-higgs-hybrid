@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from atlas_hybrid.rules import (
+from atlas_hybrid.expert import (
     AGREE,
     CONFLICT,
     NONE_FIRED,
@@ -12,7 +12,7 @@ from atlas_hybrid.rules import (
     FactCuts,
     FactSpec,
     Rule,
-    expert_scores,
+    scores,
     support_table,
 )
 
@@ -201,12 +201,12 @@ def test_support_table_empty_region_has_nan_purity():
     assert row["n"] == 0 and np.isnan(row["purity"])
 
 
-def test_expert_scores_keys_counts_and_default_splits():
+def test_scores_keys_counts_and_default_splits():
     system = _system()
     ev = _events().assign(label=[1, 0, 0, 1, 1])
     parts = {"train": ev, "val": ev, "test": ev}
     inferred = {k: system.infer(v) for k, v in parts.items()}
-    scored = expert_scores(inferred, parts, "label")
+    scored = scores(inferred, parts, "label")
     assert list(scored) == ["train", "val"]
     assert list(scored["val"])[-2:] == ["status", "fired"]
     assert sum(scored["val"]["status"].values()) == len(ev)

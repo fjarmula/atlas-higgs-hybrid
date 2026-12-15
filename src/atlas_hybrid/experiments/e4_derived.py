@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from atlas_hybrid import features as feat
-from atlas_hybrid import hybrid, metrics, rules
+from atlas_hybrid import hybrid, metrics
 from atlas_hybrid.experiments.common import (
     ExperimentInputs,
     SeedTask,
@@ -19,6 +19,7 @@ from atlas_hybrid.experiments.common import (
     run_tasks,
     seed_rows,
 )
+from atlas_hybrid.expert import ExpertSystem
 from atlas_hybrid.tables import markdown_rows
 
 TAU, LEP, MET, MASS = "PRI_tau_pt", "PRI_lep_pt", "PRI_met", "DER_mass_vis"
@@ -121,7 +122,7 @@ def run(inputs: ExperimentInputs) -> dict:
         "promote": d["verdict"] == "outside noise" and d["mean_delta"] > 0,
     }
 
-    expert_test = rules.ExpertSystem.fit(inputs.train, inputs.expert).infer(inputs.test).decision
+    expert_test = ExpertSystem.fit(inputs.train, inputs.expert).infer(inputs.test).decision
     test_rows = []
     for v in (RAW, chosen):
         p = runs[(v, inputs.seed)].p_extra["test"]

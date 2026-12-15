@@ -12,7 +12,7 @@ import pandas as pd
 from atlas_hybrid import features, hybrid, metrics
 from atlas_hybrid.experiments import common
 from atlas_hybrid.experiments.common import ExperimentInputs, SeedRun, SeedTask
-from atlas_hybrid.rules import ExpertSystem
+from atlas_hybrid.expert import ExpertSystem
 from atlas_hybrid.tables import markdown_rows
 
 ID = "EventId"

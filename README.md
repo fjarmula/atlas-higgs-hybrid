@@ -86,7 +86,7 @@ src/atlas_hybrid/        library code, one module per concern
   data.py                download, checksum, missing values, split
   features.py            model inputs and scaling fitted on training data
   mlp.py                 PyTorch MLP training with early stopping
-  rules.py               expert facts, IF-THEN rules, inference
+  expert.py              expert facts, IF-THEN rules, inference
   hybrid.py              agree / review policy and its frozen thresholds
   metrics.py             coverage, accuracy, recall, macro-F1
   tables.py              Markdown tables

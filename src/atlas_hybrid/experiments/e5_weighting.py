@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import numpy as np
 
-from atlas_hybrid import hybrid, metrics, rules
+from atlas_hybrid import hybrid, metrics
 from atlas_hybrid.experiments import common
 from atlas_hybrid.experiments.common import ExperimentInputs, SeedRun
+from atlas_hybrid.expert import ExpertSystem
 from atlas_hybrid.features import scale_splits
 from atlas_hybrid.tables import markdown_rows
 
@@ -104,7 +105,7 @@ def run(inputs: ExperimentInputs) -> dict:
     # is excluded from every validation seed statistic below.
     plain, weighted = plain_all[:-1], weighted_all[:-1]
 
-    system = rules.ExpertSystem.fit(inputs.train, inputs.expert)
+    system = ExpertSystem.fit(inputs.train, inputs.expert)
     expert_val = system.infer(inputs.val).decision
     rows_u = scored_rows(plain, y_val, expert_val)
     rows_w = scored_rows(weighted, y_val, expert_val)

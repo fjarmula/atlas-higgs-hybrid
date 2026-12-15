@@ -5,7 +5,7 @@ from conftest import make_inputs, small_expert
 
 from atlas_hybrid.experiments import e6_rules
 from atlas_hybrid.experiments.common import ExperimentsConfig
-from atlas_hybrid.rules import ExpertConfig, ExpertSystem, FactSpec, Rule
+from atlas_hybrid.expert import ExpertConfig, ExpertSystem, FactSpec, Rule
 
 FEATURES = ("DER_mass_vis", "PRI_tau_pt", "PRI_met")
 FROZEN = small_expert("DER_mass_vis")

@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from atlas_hybrid import hybrid, metrics
+from atlas_hybrid.expert import UNCERTAIN
 from atlas_hybrid.hybrid import (
     AGREE,
     BAND,
@@ -15,7 +16,6 @@ from atlas_hybrid.hybrid import (
     pick_worked_cases,
     worked_cases_table,
 )
-from atlas_hybrid.rules import UNCERTAIN
 
 
 def test_frozen_constants():

@@ -18,7 +18,8 @@ from sklearn.metrics import f1_score, log_loss, roc_auc_score
 from sklearn.model_selection import StratifiedKFold, cross_val_predict, train_test_split
 from sklearn.neighbors import KNeighborsClassifier
 
-from atlas_hybrid import metrics, mlp, rules, tuning
+from atlas_hybrid import metrics, mlp, tuning
+from atlas_hybrid.expert import ExpertConfig, ExpertSystem
 from atlas_hybrid.features import scale_splits
 from atlas_hybrid.tables import markdown_rows
 
@@ -481,7 +482,7 @@ def run_probe(
     raw: pd.DataFrame,
     *,
     tuning_summary: dict,
-    expert: rules.ExpertConfig,
+    expert: ExpertConfig,
     features: tuple[str, ...],
     label: str,
     study: StudyConfig,
@@ -497,7 +498,7 @@ def run_probe(
     )
     events = pd.concat(parts.values(), ignore_index=True)
     full, full_cols = join_full_features(events, raw, label, SPLIT)
-    expert_val = rules.ExpertSystem.fit(parts["train"], expert).infer(parts["val"])
+    expert_val = ExpertSystem.fit(parts["train"], expert).infer(parts["val"])
     return build_probes(
         parts,
         full,

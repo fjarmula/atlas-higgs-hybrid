@@ -17,8 +17,8 @@ from atlas_hybrid.experiments.common import (
     run_tasks,
     verdict,
 )
+from atlas_hybrid.expert import UNCERTAIN, ExpertSystem
 from atlas_hybrid.features import scale_splits
-from atlas_hybrid.rules import UNCERTAIN, ExpertSystem
 from atlas_hybrid.tables import markdown_rows
 
 FROZEN_HALFWIDTH = 0.30

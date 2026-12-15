@@ -7,8 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from atlas_hybrid.experiments.common import ExperimentsConfig
+from atlas_hybrid.expert import ExpertConfig, FactSpec, Rule
 from atlas_hybrid.mlp import MLPConfig, TrainConfig
-from atlas_hybrid.rules import ExpertConfig, FactSpec, Rule
 from atlas_hybrid.study import StudyConfig
 from atlas_hybrid.tuning import TuningConfig
 

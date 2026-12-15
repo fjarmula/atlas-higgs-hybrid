@@ -13,7 +13,7 @@ import pandas as pd
 import torch
 from matplotlib.figure import Figure
 
-from atlas_hybrid import data, findings, hybrid, metrics, mlp, plots, rules, study, tables, tuning
+from atlas_hybrid import data, expert, findings, hybrid, metrics, mlp, plots, study, tables, tuning
 from atlas_hybrid.config import DEFAULT_CONFIG, Config, load_config
 from atlas_hybrid.experiments.common import ExperimentInputs
 from atlas_hybrid.experiments.registry import REGISTRY
@@ -141,15 +141,15 @@ def run_expert(cfg: Config) -> None:
     for the C4 evaluation.
     """
     parts = _splits(cfg)
-    system = rules.ExpertSystem.fit(parts["train"], cfg.expert)
+    system = expert.ExpertSystem.fit(parts["train"], cfg.expert)
     out = cfg.root / "results" / "expert"
     out.mkdir(parents=True, exist_ok=True)
-    support = rules.support_table(system, parts["train"], data.LABEL)
+    support = expert.support_table(system, parts["train"], data.LABEL)
     support.to_csv(out / "support.csv", index=False)
     (out / "support.md").write_text(tables.markdown(support))
 
     inferred = {k: system.infer(v) for k, v in parts.items()}
-    scored = rules.expert_scores(inferred, parts, data.LABEL)
+    scored = expert.scores(inferred, parts, data.LABEL)
     summary = {
         "cuts_gev": {fc.feature: list(fc.cuts) for fc in system.facts},
         "rules": {r.id: {"rule": r.describe(), "reason": r.reason} for r in system.rules},
@@ -284,12 +284,12 @@ def run_final(cfg: Config) -> None:
     torch.save(result.model.state_dict(), runs / "tuned" / "model.pt")
     _save_predictions(result.model, parts, x, runs / "tuned" / "predictions.csv")
 
-    expert = pd.read_csv(runs / "expert" / "predictions.csv")
+    expert_preds = pd.read_csv(runs / "expert" / "predictions.csv")
     table = pd.read_csv(cfg.data.processed_path)
     features = list(cfg.data.features)
     events = {
         name: hybrid.join_predictions(
-            pd.read_csv(runs / name / "predictions.csv"), expert, table, features
+            pd.read_csv(runs / name / "predictions.csv"), expert_preds, table, features
         )
         for name in ("baseline", "tuned")
     }

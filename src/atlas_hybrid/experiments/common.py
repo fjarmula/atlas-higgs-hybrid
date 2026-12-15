@@ -16,7 +16,7 @@ import pandas as pd
 import torch
 
 from atlas_hybrid import metrics, mlp
-from atlas_hybrid.rules import ExpertConfig
+from atlas_hybrid.expert import ExpertConfig
 
 
 @dataclass(frozen=True)
