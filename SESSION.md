@@ -4,15 +4,14 @@ Living handoff note. Update it at every checkpoint; keep it short. History lives
 
 ## Now
 
-- **Stage:** C6d refactor and cleanup (PLAN C6d, D42), submitted for review.
-- **Branch:** `refactor/c6d-cleanup`.
+- **Stage:** C7 notebook (PLAN C7), in progress.
+- **Branch:** `feat/c7-notebook`.
 
 ## Next
 
-User review of C6d; then PR and `pr-reviewer`. Then C7 notebook (port
-probes A and B to a stage if the paper cites them, D39; E9 cut table lists only the
-columns each variant uses, declined in C6d because it changes tracked output), C8 paper (figures and claims in
-FINDINGS "C6 summary" and F24).
+C7: notebook, probes A and B as tracked stages (D39), validation threshold sweep, rename
+`rules.py` to `expert.py`, review cleanup from PRs #11 and #12. Then C8 paper (figures and
+claims in FINDINGS "C6 summary", "C6c summary" and F24).
 
 ## Open questions for the user
 
@@ -47,3 +46,4 @@ None.
 | 2026-12-14 | C6c | Submitted for review (F25 to F27, D40, D41) |
 | 2026-12-14 | C6c | Merged via PR #11 |
 | 2026-12-15 | C6d | Submitted for review (D42) |
+| 2026-12-15 | C6d | Merged via PR #12 |
