@@ -4,14 +4,12 @@ Living handoff note. Update it at every checkpoint; keep it short. History lives
 
 ## Now
 
-- **Stage:** C6c feature attribution (E8, E9), submitted for review.
-- **Branch:** `feat/c6c-features`.
-- Answer (FINDINGS C6c summary): the 4 inputs carry no direction; pT(H), transverse
-  mass, MET centrality, MMC each add about +0.03 macro-F1; 5 columns recover 87%.
+- **Stage:** C6d refactor and cleanup, in progress. C6c merged via PR #11.
+- **Branch:** `refactor/c6d-cleanup`.
 
 ## Next
 
-User review of C6c (F25 to F27, D40, D41); then PR and `pr-reviewer`. Then C7 notebook (port
+C6d cleanup plan (PLAN C6d), then user review. Then C7 notebook (port
 probes A and B to a stage if the paper cites them, D39), C8 paper (figures and claims in
 FINDINGS "C6 summary" and F24).
 
@@ -46,3 +44,4 @@ None.
 | 2026-12-14 | C6b | Submitted for review (F22 to F24, D39) |
 | 2026-12-14 | C6b | Merged via PR #10 |
 | 2026-12-14 | C6c | Submitted for review (F25 to F27, D40, D41) |
+| 2026-12-14 | C6c | Merged via PR #11 |
