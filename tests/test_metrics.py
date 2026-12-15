@@ -5,6 +5,7 @@ from atlas_hybrid.metrics import (
     outcome_counts,
     probability_scores,
     review_scores,
+    seed_summary,
 )
 
 
@@ -80,3 +81,12 @@ def test_outcome_counts_split_every_event_once():
     y = np.array([1, 0, 1, 0, 1])
     decision = np.array([1, 1, -1, 0, 0])
     assert outcome_counts(y, decision) == {"correct": 2, "incorrect": 2, "review": 1}
+
+
+def test_seed_summary_mean_std_min_max():
+    rows = [{"macro_f1": 0.70}, {"macro_f1": 0.80}, {"macro_f1": 0.90}]
+    s = seed_summary(rows, ("macro_f1",))["macro_f1"]
+    assert np.isclose(s["mean"], 0.8)
+    assert np.isclose(s["std"], 0.1)
+    assert (s["min"], s["max"]) == (0.70, 0.90)
+    assert seed_summary(rows[:1], ("macro_f1",))["macro_f1"]["std"] == 0.0

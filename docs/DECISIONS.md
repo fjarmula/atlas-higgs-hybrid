@@ -424,3 +424,14 @@ so it is the fair test of whether an extra column helps a rule base.
 Why: separates two questions: does the column help the MLP (E8), and can a person write
 it as a rule (E9). The test row is the one number a reader would ask for: what the brief's
 system scores with one more input.
+
+## D42. Stage C6d: behaviour-preserving cleanup before C7
+Choice: a ranked list of ten changes (PLAN C6d) that move the remaining scoring logic out
+of `cli.py` into the library, remove duplicated helpers and dead code, consolidate test
+builders in `conftest.py`, and rewrite the README. Every tracked file under `results/`
+stays byte-identical, checked with `make reproduce`; no CLI command, Make target, config
+key or dependency changes.
+Alternatives: a broader restructure (config dataclasses in one module, a shared `SeedTask`
+builder, one top-n-confident helper); each is declined in PLAN C6d with its reason.
+Why: C7 needs every number callable from the library, and a reader of C8 should find one
+definition of each step. Changes to tracked outputs (the E9 cut table) wait for C7.

@@ -16,10 +16,11 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from atlas_hybrid import features
+from atlas_hybrid import features, metrics
 from atlas_hybrid.experiments import common
 from atlas_hybrid.experiments.common import ExperimentInputs, SeedTask
 from atlas_hybrid.experiments.e7_full import align_full
+from atlas_hybrid.tables import markdown_rows
 
 KEYS = ("macro_f1", "accuracy", "roc_auc")
 DELTA_KEYS = ("macro_f1", "roc_auc")
@@ -81,7 +82,7 @@ class _Runner:
 
 def _entry(rows: list[dict], base_rows: list[dict], cfg: common.ExperimentsConfig) -> dict:
     return {
-        "summary": common.summarize(rows, KEYS),
+        "summary": metrics.seed_summary(rows, KEYS),
         "deltas": {k: common.paired_delta(rows, base_rows, k, cfg) for k in DELTA_KEYS},
     }
 
@@ -172,8 +173,8 @@ def run(inputs: ExperimentInputs) -> dict:
             "noise_factor": cfg.noise_factor,
         },
         "reference": {
-            BASE: common.summarize(base_rows, KEYS),
-            FULL: common.summarize(full_rows, KEYS),
+            BASE: metrics.seed_summary(base_rows, KEYS),
+            FULL: metrics.seed_summary(full_rows, KEYS),
             "30 minus 4": {
                 k: common.paired_delta(full_rows, base_rows, k, cfg) for k in DELTA_KEYS
             },
@@ -224,7 +225,7 @@ def render(results: dict) -> str:
         "",
         "## Reference",
         "",
-        common.table(
+        markdown_rows(
             [
                 {"inputs": name}
                 | {k: f"{ref[name][k]['mean']:.4f} (std {ref[name][k]['std']:.4f})" for k in KEYS}
@@ -234,7 +235,7 @@ def render(results: dict) -> str:
         "",
         "## Add one feature to the 4 (ranked by macro-F1 gain)",
         "",
-        common.table(
+        markdown_rows(
             [
                 {"feature": f, "train missing": e["train_missing"]} | _delta_cells(e["deltas"])
                 for f, e in ranked_add_one(results)
@@ -246,7 +247,7 @@ def render(results: dict) -> str:
         "`4 + group`: gain over the 4 features. `30 - group`: change when the group is "
         "removed from all 30 (negative = the others cannot replace it).",
         "",
-        common.table(
+        markdown_rows(
             [
                 {"group": name, "members": ", ".join(g["members"]), "set": "4 + group"}
                 | _delta_cells(g["add_to_4"]["deltas"])
@@ -269,5 +270,5 @@ def render(results: dict) -> str:
         for i, st in enumerate(results["forward"]["steps"])
     ]
     rows += [{"step": "all", "added": "(30 features)", **fref[FULL]}]
-    lines += [common.table(rows), ""]
+    lines += [markdown_rows(rows), ""]
     return "\n".join(lines)

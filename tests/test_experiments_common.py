@@ -1,14 +1,12 @@
 import numpy as np
 import pytest
 
-from atlas_hybrid.config import load_config
 from atlas_hybrid.experiments.common import (
     ExperimentsConfig,
     SeedTask,
     paired_delta,
     run_tasks,
     seed_rows,
-    summarize,
     verdict,
 )
 from atlas_hybrid.mlp import MLPConfig, TrainConfig
@@ -33,12 +31,10 @@ def test_run_tasks_same_numbers_in_process_and_in_workers():
         assert np.array_equal(ra.p_extra["t"], rb.p_extra["t"])
 
 
-def test_seed_rows_and_summary():
+def test_seed_rows():
     tasks, y = _tasks()
     rows = seed_rows(run_tasks(tasks, workers=1), y)
     assert {"seed", "macro_f1", "roc_auc", "predicted_signal"} <= set(rows[0])
-    s = summarize(rows)
-    assert s["macro_f1"]["min"] <= s["macro_f1"]["mean"] <= s["macro_f1"]["max"]
 
 
 def test_paired_delta_and_verdict():
@@ -52,13 +48,3 @@ def test_paired_delta_and_verdict():
     assert verdict(0.005, cfg) == "inside noise"
     with pytest.raises(ValueError, match="same seeds"):
         paired_delta(a, b[:2], "m", cfg)
-
-
-def test_default_config_experiments_section():
-    cfg = load_config()
-    e = cfg.experiments
-    assert e.seed_std == pytest.approx(0.0027)
-    names = [n for n, _ in e.expert_variants]
-    assert names == ["R1-R4+R5", "R1-R4+R5+R6"]
-    for _, variant in e.expert_variants:
-        assert variant.rules[:4] == cfg.expert.rules  # R1 to R4 unchanged (D35)

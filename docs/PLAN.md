@@ -142,6 +142,46 @@ Asks which information the four brief inputs lack (D40, D41). Outside the main t
 - Figure `results/figures/c6c_feature_attribution` (`atlas figures`).
 Both stages are in `make experiments` and `make reproduce` (about 4.5 min together).
 
+### C6d. Refactor and cleanup
+Behaviour-preserving pass before C7 (D42): every tracked file under `results/` stays
+byte-identical (`make reproduce`), no CLI command or Make target is renamed, no dependency
+is added. Ranked by value; "S" is a Sonnet subagent, "H" a Haiku subagent.
+
+| # | Evidence | Change | Reason | Risk | By |
+|---|---|---|---|---|---|
+| 1 | `cli.py:150-158` (expert scores), `:193-204` (hybrid rows), `:265-278` (`_five_rows`), `:329-336` (final rows), `:422-429` (review queue) | Move into `rules.py`, `hybrid.py` and `findings.py` as pure functions; `cli.py` keeps file I/O only | The C7 notebook may call library functions only (CLAUDE.md); `cli.py` says it holds no logic | Dict key order changes a JSON byte; checked by `make reproduce` | S |
+| 2 | `experiments/common.py:190`, `study.py:323`, `e6_rules.py:251`, `e9_expert_extra.py:180` | One `tables.markdown_rows(rows)`; `findings.py` stops importing `experiments.common` | Four copies of one line; the C6 module should not depend on the experiment package | None: same function | S |
+| 3 | `study.py:143` `spread` = `common.py:145` `summarize` | One `metrics.seed_summary`, used by the probe and E2 to E8 | Identical code in two places | None | S |
+| 4 | `common.py:64` `ExperimentInputs.split`, `common.py:194` `Experiment`, `study.py:118-140` unused `probs`, `e4_derived.py:99-100` always-true filter | Delete | Dead code a reader has to reason about | None | S |
+| 5 | `e1_band.py:33,92`, `e7_full.py:115-116` | Use `hybrid.mlp_class` | One definition of the 0.50 class rule (frozen threshold) | None: same arithmetic | S |
+| 6 | `e6_rules.py:99-112` and `e9_expert_extra.py:116-128` | Shared `system_setup` and `rule_support` in `e6_rules.py` (E9 already imports from it) | Same 12 lines twice | Key order; checked | S |
+| 7 | `e9_expert_extra.py:136`; `configs/default.toml` `[experiments.e9] feature` typed by hand | Drop the `{**...}` copy; a test checks the configured feature is E8's top add-one column in the tracked `results/study/e8.json` | A stale hand-typed choice would go unnoticed | None | S |
+| 8 | 8 test files build `ExperimentInputs` by hand (`test_e2_arch.py:30` ... `test_e9_expert_extra.py:47`); 7 rebuild one expert config; `test_e1_band.py:26` tests `hybrid.decide`; no test of the E9 config fields | `make_inputs` and `small_expert` in `conftest.py`; move the hybrid test to `test_hybrid.py`; extend the config test to E8 and E9 | Less copy-paste; tests sit next to their module (CLAUDE.md) | A test loses a case; reviewed diff | S |
+| 9 | `cli.py:27` `_save_figure(fig, ...)` | Type hint | CLAUDE.md asks for hints | None | H |
+| 10 | `README.md` describes C0 only | Rewrite: what it is, setup, data, `make` targets, layout, results | A newcomer cannot run the project from it | None | H |
+
+Declined, with reason:
+- E9 cut table lists all four fact columns for both variants (`e9_expert_extra.py:122`):
+  the fix changes the tracked `e9.{json,md}`; left for C7 with the other output changes.
+- `study.ID`, `SPLIT`, `FORBIDDEN` repeat `data.py` and `[data] excluded`: importing `data`
+  from `study` makes an import cycle (`config` imports `study`); breaking it means moving
+  the config dataclasses, a wide import-path change for three constants.
+- A shared `SeedTask` builder (9 call sites): every site differs in model, loss weight or
+  extra arrays, so the helper would take all of `SeedTask`'s arguments and save nothing.
+- One top-n-confident helper for `e1_band.py:28`, `e6_rules.py:48`, `study.py:183`: the
+  three return different things, and tie order must stay byte-exact; small gain for that risk.
+- `test_note` stored in two places across E4 to E9, and naming of the metric-key tuples:
+  the first changes tracked JSON, the second is taste.
+- `e5_weighting.py:83` would train a duplicate run if the config seed were in `seeds`:
+  not the case in the config; a guard changes no output and is behaviour, not cleanup.
+- Makefile: already one line per target; nothing to simplify without renaming targets.
+
+Status: items 1 to 10 done. Item 6 keeps E9's own `_f` (importing a private helper from
+E6 to save two lines is not worth the coupling). Item 8 adds no `make_full_frames`: the
+E7, E8 and E9 frame builders differ in columns, missing values and labels. Library code
+moved out of `cli.py` gained docstrings and tests, so `src/` is about line-neutral
+(+271/-266) while `cli.py` lost its scoring logic.
+
 ### C7. Notebook
 Thin `notebooks/report.ipynb` that calls the package and reproduces every number and figure.
 

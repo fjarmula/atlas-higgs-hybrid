@@ -14,6 +14,8 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from atlas_hybrid import metrics
+
 UNCERTAIN = -1  # decision code when no rule fires or both classes get support
 
 # Conflict status per event.
@@ -208,6 +210,24 @@ class ExpertSystem:
             status=status.astype(object),
             decision=decision.astype(int),
         )
+
+
+def expert_scores(
+    inferred: dict[str, Inference],
+    parts: dict[str, pd.DataFrame],
+    label: str,
+    splits: tuple[str, ...] = ("train", "val"),
+) -> dict:
+    """Decided-event scores, conflict-status counts and rule firing counts per split."""
+    scored = {}
+    for k in splits:
+        inf = inferred[k]
+        scored[k] = {
+            **metrics.decided_scores(parts[k][label].to_numpy(), inf.decision),
+            "status": {s: int((inf.status == s).sum()) for s in STATUSES},
+            "fired": {r: int(inf.fired[r].sum()) for r in inf.fired.columns},
+        }
+    return scored
 
 
 def support_table(system: ExpertSystem, train: pd.DataFrame, label: str) -> pd.DataFrame:

@@ -6,8 +6,11 @@ __pycache__/
 .ruff_cache/
 .ipynb_checkpoints/
 
-# Data: downloaded from CERN Open Data, never committed (see scripts/ and README)
-data/
+# Data: downloaded from CERN Open Data, never committed (see README). Only the empty
+# directory placeholders are tracked, to show where `make data` writes.
+data/**
+!data/**/
+!data/**/.gitkeep
 
 # Run outputs that are large or regenerable (model weights, per-event predictions)
 results/runs/

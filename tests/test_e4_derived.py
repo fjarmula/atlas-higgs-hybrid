@@ -1,11 +1,10 @@
 import numpy as np
 import pandas as pd
 import pytest
+from conftest import make_inputs, small_expert
 
 from atlas_hybrid.experiments import e4_derived as e4
-from atlas_hybrid.experiments.common import ExperimentInputs, ExperimentsConfig
-from atlas_hybrid.mlp import MLPConfig, TrainConfig
-from atlas_hybrid.rules import ExpertConfig, FactSpec, Rule
+from atlas_hybrid.experiments.common import ExperimentsConfig
 
 FEATURES = e4.BRIEF
 
@@ -45,23 +44,13 @@ def test_variant_columns_and_selection():
 
 
 def test_run_and_render_small():
-    expert = ExpertConfig(
-        facts=(FactSpec(e4.MASS, (0.3, 0.7), ("LOW", None, "HIGH")),),
-        rules=(Rule("R1", (f"{e4.MASS}:LOW",), 0, "t"), Rule("R2", (f"{e4.MASS}:HIGH",), 1, "t")),
-    )
-    inputs = ExperimentInputs(
-        train=_frame(120, 0),
-        val=_frame(60, 1),
+    inputs = make_inputs(
+        _frame(120, 0),
+        _frame(60, 1),
         test=_frame(60, 2),
-        full=None,
-        full_cols=(),
         features=FEATURES,
         label="Label",
-        split="split",
-        baseline=MLPConfig(hidden=(4,)),
-        train_cfg=TrainConfig(3, 2),
-        expert=expert,
-        seed=42,
+        expert=small_expert(e4.MASS),
         cfg=ExperimentsConfig(seeds=(0, 1), workers=1),
     )
     res = e4.run(inputs)

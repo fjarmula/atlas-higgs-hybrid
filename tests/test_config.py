@@ -42,3 +42,26 @@ def test_rule_with_unknown_fact_raises(tmp_path):
     path.write_text(text)
     with pytest.raises(ValueError, match="unknown facts"):
         load_config(path)
+
+
+def test_default_config_experiments_section():
+    cfg = load_config()
+    e = cfg.experiments
+    assert e.seed_std == pytest.approx(0.0027)
+    names = [n for n, _ in e.expert_variants]
+    assert names == ["R1-R4+R5", "R1-R4+R5+R6"]
+    for _, variant in e.expert_variants:
+        assert variant.rules[:4] == cfg.expert.rules  # R1 to R4 unchanged (D35)
+    assert e.attribution_seeds == (0, 1, 2, 3, 4)
+    assert e.forward_seeds == (0, 1, 2)
+    assert e.forward_steps == 5
+    assert [n for n, _ in e.feature_groups] == [
+        "mass",
+        "momentum",
+        "angles",
+        "directions",
+        "jets",
+        "vbf",
+    ]
+    assert e.e9_feature == "DER_pt_h"
+    assert [n for n, _ in e.e9_variants] == ["R1-R4+R7+R8", "R1-R4+R9+R10"]

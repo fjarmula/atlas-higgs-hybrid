@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from atlas_hybrid import features, hybrid, metrics, rules, study, tables
+from atlas_hybrid import features, hybrid, metrics, study, tables
 from atlas_hybrid.experiments import common
 from atlas_hybrid.experiments.common import ExperimentInputs, SeedTask
 from atlas_hybrid.experiments.e6_rules import (
@@ -21,10 +21,12 @@ from atlas_hybrid.experiments.e6_rules import (
     ORACLE_BINS_3D,
     PAIR,
     check_frozen_rules,
+    rule_support,
+    system_setup,
     top_confident_accuracy,
 )
 from atlas_hybrid.experiments.e7_full import align_full
-from atlas_hybrid.rules import UNCERTAIN, ExpertSystem
+from atlas_hybrid.rules import ExpertSystem
 
 SPLITS = ("train", "val", "test")
 TEST_NOTE = (
@@ -115,17 +117,9 @@ def run(inputs: ExperimentInputs) -> dict:
     setup, support, val, refs, hybrid_val = {}, {}, {}, {}, {}
     for name, system in fitted.items():
         inf = inferred[name]
-        train_cov = float((inf["train"].decision != UNCERTAIN).mean())
-        setup[name] = {
-            "train_coverage": train_cov,
-            "rules": [r.describe() for r in system.rules],
-            "cuts": {fc.feature: list(fc.cuts) for fc in system.facts},
-        }
-        support[name] = (
-            rules.support_table(system, frames["train"], label)
-            .loc[lambda t: t["kind"] == "rule"]
-            .to_dict("records")
-        )
+        setup[name] = system_setup(system, inf["train"])
+        train_cov = setup[name]["train_coverage"]
+        support[name] = rule_support(system, frames["train"], label)
         val[name] = metrics.review_scores(y["val"], inf["val"].decision)
         decided = val[name]["decided"]
         refs[name] = {
@@ -133,7 +127,7 @@ def run(inputs: ExperimentInputs) -> dict:
             "mlp": {m: top_confident_accuracy(p[m]["val"], y["val"], decided) for m in mlp_sets},
         }
         hyb = hybrid.decide(p["4 features"]["val"], inf["val"].decision)
-        hybrid_val[name] = {**metrics.review_scores(y["val"], hyb.decision)}
+        hybrid_val[name] = metrics.review_scores(y["val"], hyb.decision)
 
     frozen = {k: inferred[FROZEN_NAME][k].decision for k in ("val", "test")}
 
@@ -177,10 +171,6 @@ def _f(v: float | None) -> str:
     return "" if v is None else f"{v:.3f}"
 
 
-def _frame(rows: list[dict]) -> pd.DataFrame:
-    return pd.DataFrame(rows).astype(object)
-
-
 def render(results: dict) -> str:
     s = results["setup"]
     out = [
@@ -192,18 +182,16 @@ def render(results: dict) -> str:
         "",
         "## Setup",
         "",
-        tables.markdown(
-            _frame(
-                [
-                    {
-                        "System": name,
-                        "Train coverage": f"{v['train_coverage']:.3f}",
-                        "Cuts": "; ".join(f"{k} {c}" for k, c in v["cuts"].items()),
-                        "Rules": "; ".join(v["rules"]),
-                    }
-                    for name, v in s["systems"].items()
-                ]
-            )
+        tables.markdown_rows(
+            [
+                {
+                    "System": name,
+                    "Train coverage": f"{v['train_coverage']:.3f}",
+                    "Cuts": "; ".join(f"{k} {c}" for k, c in v["cuts"].items()),
+                    "Rules": "; ".join(v["rules"]),
+                }
+                for name, v in s["systems"].items()
+            ]
         ),
         "## Rule support (train)",
         "",
@@ -212,19 +200,17 @@ def render(results: dict) -> str:
         out += [
             f"### {name}",
             "",
-            tables.markdown(
-                _frame(
-                    [
-                        {
-                            "Rule": r["name"],
-                            "Condition": r["condition"],
-                            "Class": r["class"],
-                            "n": r["n"],
-                            "Purity": r["purity"],
-                        }
-                        for r in rows
-                    ]
-                )
+            tables.markdown_rows(
+                [
+                    {
+                        "Rule": r["name"],
+                        "Condition": r["condition"],
+                        "Class": r["class"],
+                        "n": r["n"],
+                        "Purity": r["purity"],
+                    }
+                    for r in rows
+                ]
             ),
         ]
     ref_rows = []
@@ -248,15 +234,15 @@ def render(results: dict) -> str:
         "Bound: best labelling of train-binned cells (F10) at the system's train coverage. "
         "MLP: accuracy on the same number of its most confident events.",
         "",
-        tables.markdown(_frame(ref_rows)),
+        tables.markdown_rows(ref_rows),
         "## Hybrid with the 4-feature MLP (validation)",
         "",
         tables.markdown(tables.results_table(results["hybrid_val"])),
         "## MLP and hybrid with the extra column (validation)",
         "",
-        tables.markdown(_frame([{"System": k, **v} for k, v in results["mlp_val"].items()])),
+        tables.markdown_rows([{"System": k, **v} for k, v in results["mlp_val"].items()]),
         "## Test (scored once)",
         "",
-        tables.markdown(_frame([{"System": k, **v} for k, v in results["test"].items()])),
+        tables.markdown_rows([{"System": k, **v} for k, v in results["test"].items()]),
     ]
     return "\n".join(out) + "\n"

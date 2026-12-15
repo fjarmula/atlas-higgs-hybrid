@@ -1,7 +1,6 @@
 import numpy as np
 import pytest
 
-from atlas_hybrid import hybrid
 from atlas_hybrid.experiments.common import ExperimentsConfig
 from atlas_hybrid.experiments.e1_band import (
     band_row,
@@ -21,18 +20,6 @@ def _data(n=200, seed=0):
     p = np.clip(0.5 + (y - 0.5) * rng.uniform(0, 1, n) + rng.normal(0, 0.2, n), 0, 1)
     expert = rng.choice([0, 1, U], n)
     return y, p, expert
-
-
-def test_decide_default_band_unchanged_and_validated():
-    y, p, expert = _data()
-    a = hybrid.decide(p, expert)
-    b = hybrid.decide(p, expert, low=0.20, high=0.80)
-    assert np.array_equal(a.decision, b.decision)
-    wide = hybrid.decide(p, expert, low=0.5, high=0.5)
-    assert (wide.reason != hybrid.BAND).all()
-    for low, high in [(-0.1, 0.8), (0.6, 0.8), (0.2, 0.4), (0.2, 1.1)]:
-        with pytest.raises(ValueError, match="band"):
-            hybrid.decide(p, expert, low=low, high=high)
 
 
 def test_mlp_selective_picks_most_confident():

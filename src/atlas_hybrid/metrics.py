@@ -51,6 +51,22 @@ def review_scores(y: np.ndarray, decision: np.ndarray, uncertain: int = -1) -> d
     }
 
 
+def seed_summary(
+    rows: list[dict], keys: tuple[str, ...] = ("macro_f1", "accuracy", "roc_auc")
+) -> dict:
+    """Mean, sample std, min and max over seeds."""
+    out = {}
+    for k in keys:
+        v = np.array([r[k] for r in rows], dtype=float)
+        out[k] = {
+            "mean": float(v.mean()),
+            "std": float(v.std(ddof=1)) if len(v) > 1 else 0.0,
+            "min": float(v.min()),
+            "max": float(v.max()),
+        }
+    return out
+
+
 OUTCOMES = ("correct", "incorrect", "review")
 
 

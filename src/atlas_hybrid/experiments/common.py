@@ -1,4 +1,4 @@
-"""Shared pieces of the C5c experiments E1 to E7: inputs, parallel seeded training, noise test.
+"""Shared pieces of the C5c experiments E1 to E9: inputs, parallel seeded training, noise test.
 
 Every experiment fits on train and selects on validation. The test split reaches an
 experiment only if its registry entry says it scores an approved variant row, and then
@@ -8,7 +8,6 @@ once, after every choice was made on validation.
 from __future__ import annotations
 
 import os
-from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 
@@ -18,7 +17,6 @@ import torch
 
 from atlas_hybrid import metrics, mlp
 from atlas_hybrid.rules import ExpertConfig
-from atlas_hybrid.tables import markdown
 
 
 @dataclass(frozen=True)
@@ -61,7 +59,6 @@ class ExperimentInputs:
     full_cols: tuple[str, ...]
     features: tuple[str, ...]
     label: str
-    split: str
     baseline: mlp.MLPConfig
     train_cfg: mlp.TrainConfig
     expert: ExpertConfig
@@ -142,22 +139,6 @@ def seed_rows(runs: list[SeedRun], y_val: np.ndarray) -> list[dict]:
     ]
 
 
-def summarize(
-    rows: list[dict], keys: tuple[str, ...] = ("macro_f1", "accuracy", "roc_auc")
-) -> dict:
-    """Mean, sample std, min and max over seeds."""
-    out = {}
-    for k in keys:
-        v = np.array([r[k] for r in rows], dtype=float)
-        out[k] = {
-            "mean": float(v.mean()),
-            "std": float(v.std(ddof=1)) if len(v) > 1 else 0.0,
-            "min": float(v.min()),
-            "max": float(v.max()),
-        }
-    return out
-
-
 def verdict(delta: float, cfg: ExperimentsConfig) -> str:
     """'outside noise' only when |delta| exceeds noise_factor x the baseline seed std."""
     return "outside noise" if abs(delta) > cfg.noise_factor * cfg.seed_std else "inside noise"
@@ -185,10 +166,3 @@ def paired_delta(rows_a: list[dict], rows_b: list[dict], key: str, cfg: Experime
         "in_seed_std": mean / cfg.seed_std,
         "verdict": verdict(mean, cfg),
     }
-
-
-def table(rows: list[dict]) -> str:
-    return markdown(pd.DataFrame(rows).astype(object))
-
-
-Experiment = Callable[[ExperimentInputs], dict]
