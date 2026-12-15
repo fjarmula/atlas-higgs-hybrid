@@ -1,6 +1,6 @@
 # Single entry point for humans and agents. Every target runs through uv.
 .PHONY: sync lint format test check data eda baseline expert hybrid tune final probe \
-	e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 experiments findings figures reproduce
+	e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 experiments findings figures notebook reproduce
 
 sync:
 	uv sync
@@ -60,9 +60,13 @@ findings:
 figures:
 	uv run atlas figures
 
+# C7 report notebook: executes it top to bottom from the outputs above and saves outputs.
+notebook:
+	uv run python -c "from pathlib import Path; from atlas_hybrid.report import execute_notebook; execute_notebook(Path('notebooks/report.ipynb'))"
+
 # Rerun every stage and fail if any file under results/ differs from git or is new.
 # Enforces the byte-identical invariant; needs data/raw (no download if the checksum matches).
 # A stage that adds a target adds it here too.
-reproduce: data eda baseline expert hybrid tune final probe experiments findings figures
-	@test -z "$$(git status --porcelain -- results/)" || \
-		{ git status --short -- results/; echo "reproduce: results/ differs from git"; exit 1; }
+reproduce: data eda baseline expert hybrid tune final probe experiments findings figures notebook
+	@test -z "$$(git status --porcelain -- results/ notebooks/)" || \
+		{ git status --short -- results/ notebooks/; echo "reproduce: results/ or notebooks/ differs from git"; exit 1; }

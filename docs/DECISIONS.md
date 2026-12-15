@@ -488,3 +488,15 @@ inferno for the series too (its orange end clashes with the background class col
 drawn on the same axes).
 Why: asked by the user (2026-12-15); inferno and viridis are perceptually uniform and
 keep their order in grayscale print.
+
+## D47. The notebook is executed by `make notebook` and tracked with its outputs
+Choice: `make notebook` runs `notebooks/report.ipynb` in a fresh kernel with nbclient
+(`report.execute_notebook`, no timing metadata) and saves it with outputs; it is part of
+`make reproduce`, which now also fails if `notebooks/` differs from git. nbclient and
+ipykernel are dev dependencies (user, 2026-12-15). The setup cell turns on inline figures
+and silences tqdm's missing-ipywidgets warning, whose text holds an absolute path.
+Reruns are byte-identical (checked).
+Alternatives: run the code cells with plain Python and save the notebook without outputs
+(no dependency, but a reader on GitHub sees no table or figure); nbconvert (larger).
+Why: the brief asks for a notebook that shows the results; tracked outputs make it
+readable without a kernel, and the reproduce check keeps them in step with the code.
