@@ -1,11 +1,15 @@
+import json
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
 
+from atlas_hybrid.config import load_config
 from atlas_hybrid.experiments import e9_expert_extra as e9
 from atlas_hybrid.experiments.common import ExperimentInputs, ExperimentsConfig
+from atlas_hybrid.experiments.e8_attribution import ranked_add_one
 from atlas_hybrid.mlp import MLPConfig, TrainConfig
 from atlas_hybrid.rules import ExpertConfig, FactSpec, Rule
 
@@ -113,3 +117,11 @@ def test_run_requires_full_test_and_feature():
         e9.run(replace(_inputs(), test=None))
     with pytest.raises(ValueError):
         e9.run(_inputs(feature=""))
+
+
+def test_configured_feature_is_e8_top_add_one_column():
+    path = Path(__file__).resolve().parents[1] / "results" / "study" / "e8.json"
+    if not path.exists():
+        pytest.skip("results/study/e8.json is not tracked here")
+    top = ranked_add_one(json.loads(path.read_text()))[0][0]
+    assert load_config().experiments.e9_feature == top
