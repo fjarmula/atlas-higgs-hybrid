@@ -140,7 +140,8 @@ Asks which information the four brief inputs lack (D40, D41). Outside the main t
   F10 bounds and MLP confidence at equal coverage; one test row for the MLP and the frozen
   hybrid on 4 + DER_pt_h, scored once. Outputs `results/study/e9.{json,md}`; F27.
 - Figure `results/figures/c6c_feature_attribution` (`atlas figures`).
-Both stages are in `make experiments` and `make reproduce` (about 4.5 min together).
+Both stages are in `make experiments` and `make reproduce`; run alone, E8 and E9 take about
+4.5 min together. A full `make reproduce` took 36.6 min on the C6c run (D40).
 
 ### C6d. Refactor and cleanup
 Behaviour-preserving pass before C7 (D42): every tracked file under `results/` stays
