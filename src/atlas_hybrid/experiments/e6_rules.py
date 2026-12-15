@@ -58,11 +58,16 @@ def top_confident_accuracy(p: np.ndarray, y: np.ndarray, n: int) -> float | None
 
 
 def system_setup(system: ExpertSystem, inf_train: Inference) -> dict:
-    """Train coverage, readable rules and fact cuts of one fitted system."""
+    """Train coverage, readable rules and the cuts of the fact columns its rules read.
+
+    A variant may define facts it never uses (E9 shares one fact list between variants);
+    listing those cuts would suggest the rules read that column.
+    """
+    used = {c.split(":")[0] for r in system.rules for c in r.conditions}
     return {
         "train_coverage": float((inf_train.decision != UNCERTAIN).mean()),
         "rules": [r.describe() for r in system.rules],
-        "cuts": {fc.feature: list(fc.cuts) for fc in system.facts},
+        "cuts": {fc.feature: list(fc.cuts) for fc in system.facts if fc.feature in used},
     }
 
 
