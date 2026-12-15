@@ -13,7 +13,7 @@ matplotlib.use("Agg")  # headless-safe; the CLI saves files, nobody calls plt.sh
 
 import numpy as np
 import pandas as pd
-from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
+from matplotlib.colors import Normalize, to_rgb
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
@@ -23,10 +23,10 @@ from atlas_hybrid.data import LABEL
 SIGNAL_COLOR = "#257de0"  # dataviz palette slot 1 (blue)
 BACKGROUND_COLOR = "#f47230"  # slot 2 (orange)
 INK = "#666666"
-# Orange (background-rich) -> neutral gray -> blue (signal-rich), matching the line colors.
-SIGNAL_CMAP = LinearSegmentedColormap.from_list(
-    "bkg_sig", [BACKGROUND_COLOR, "#eeeeee", SIGNAL_COLOR]
-)
+# Heatmaps use inferno (perceptually uniform, prints in grayscale). Ordered line series use
+# viridis instead: inferno's orange end would collide with BACKGROUND_COLOR on the same axes.
+SEQUENTIAL_CMAP = "inferno"
+SERIES_CMAP = "viridis"
 MIN_CELL_EVENTS = 30
 
 
@@ -70,14 +70,21 @@ def signal_fraction_map(train: pd.DataFrame, x: str, y: str, bins: int = 10) -> 
     # Quantile edges make unequal widths, so draw cells by index and label ticks with edges.
     fig = Figure(figsize=(8, 6.5), layout="constrained")
     ax = fig.subplots()
-    # A fraction lives in [0, 1]; centring on the training mean makes "above prior" blue.
-    norm = TwoSlopeNorm(vcenter=center, vmin=0.0, vmax=1.0)
-    mesh = ax.pcolormesh(frac.T, cmap=SIGNAL_CMAP, norm=norm)
+    # A fraction lives in [0, 1] and is sequential, so one fixed scale keeps maps comparable.
+    cmap = matplotlib.colormaps[SEQUENTIAL_CMAP]
+    norm = Normalize(vmin=0.0, vmax=1.0)
+    mesh = ax.pcolormesh(frac.T, cmap=cmap, norm=norm)
     for i in range(count.shape[0]):
         for j in range(count.shape[1]):
             if count[i, j] >= MIN_CELL_EVENTS:
                 ax.text(
-                    i + 0.5, j + 0.5, f"{int(count[i, j])}", ha="center", va="center", fontsize=7
+                    i + 0.5,
+                    j + 0.5,
+                    f"{int(count[i, j])}",
+                    ha="center",
+                    va="center",
+                    fontsize=7,
+                    color=_text_color(cmap(norm(frac[i, j]))),
                 )
     ax.set_xticks(range(len(xe)), [f"{v:.0f}" for v in xe], rotation=45)
     ax.set_yticks(range(len(ye)), [f"{v:.0f}" for v in ye])
@@ -233,7 +240,7 @@ def architecture_grid(e2: dict, seed_std: float) -> Figure:
     )
     plain = [c for c in configs if c["kind"] == "plain"]
     depths = sorted({c["depth"] for c in plain})
-    shades = _blues(len(depths))
+    shades = _sequential(len(depths))
     markers = "osD^v"
     for i, depth in enumerate(depths):
         rows = sorted((c for c in plain if c["depth"] == depth), key=lambda c: c["width"])
@@ -270,10 +277,17 @@ def architecture_grid(e2: dict, seed_std: float) -> Figure:
     return fig
 
 
-def _blues(n: int) -> list:
-    """`n` sequential shades of blue, light to dark, ending at the signal colour."""
-    cmap = LinearSegmentedColormap.from_list("blues", ["#a9cdf2", SIGNAL_COLOR, "#0f3d75"])
-    return [cmap(v) for v in np.linspace(0.0, 1.0, n)]
+def _sequential(n: int) -> list:
+    """`n` ordered colours from viridis, trimmed so none is near-white or near-black."""
+    cmap = matplotlib.colormaps[SERIES_CMAP]
+    return [cmap(v) for v in np.linspace(0.15, 0.85, n)]
+
+
+def _text_color(rgba) -> str:
+    """Black or white label, whichever contrasts more with the cell colour (relative luminance)."""
+    r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in to_rgb(rgba))
+    luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    return "black" if luminance > 0.18 else "white"
 
 
 def expert_vs_oracle(probes: dict, e6: dict) -> Figure:

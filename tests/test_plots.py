@@ -177,3 +177,14 @@ def test_feature_attribution_has_two_panels_and_one_bar_per_extra():
     fig = plots.feature_attribution(e8, 0.002)
     assert len(fig.axes) == 2
     assert len(fig.axes[0].patches) == 4
+
+
+def test_sequential_shades_avoid_extremes() -> None:
+    shades = plots._sequential(5)
+    assert len(shades) == 5
+    assert all(0.1 < sum(c[:3]) / 3 < 0.9 for c in shades)
+
+
+def test_text_color_contrasts_with_cell() -> None:
+    assert plots._text_color((0.0, 0.0, 0.0, 1.0)) == "white"
+    assert plots._text_color((1.0, 1.0, 1.0, 1.0)) == "black"
