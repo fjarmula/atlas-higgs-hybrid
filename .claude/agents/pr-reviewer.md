@@ -16,18 +16,22 @@ edit tracked files, never force anything.
    `gh pr view <n> --json title,baseRefName,headRefName,commits,files`,
    `gh pr diff <n>`. Check out nothing; read files at the head with
    `git show origin/<head>:<path>` after `git fetch origin`.
-3. Run the checks on the head commit in a throwaway worktree. `data/` is git-ignored,
-   so link the main checkout's raw download into it (read only; `make data` then
-   rebuilds `data/processed` inside the worktree without downloading):
+3. Run the checks on the head commit in a throwaway worktree. The data files are
+   git-ignored (only `.gitkeep` placeholders are tracked), so link the main checkout's
+   raw download file into it (read only; `make data` then rebuilds `data/processed`
+   inside the worktree without downloading). Link the file, not the directory: on
+   branches that track `data/raw/.gitkeep` the directory already exists, and
+   `ln -s` would put the link inside it.
    ```
    MAIN=$(git rev-parse --show-toplevel)
    git worktree add /tmp/pr-<n> origin/<head>
-   mkdir -p /tmp/pr-<n>/data && ln -s "$MAIN/data/raw" /tmp/pr-<n>/data/raw
+   mkdir -p /tmp/pr-<n>/data/raw
+   ln -s "$MAIN"/data/raw/*.csv.gz /tmp/pr-<n>/data/raw/
    make -C /tmp/pr-<n> check
    make -C /tmp/pr-<n> reproduce
    git worktree remove --force /tmp/pr-<n>
    ```
-   If `$MAIN/data/raw` is missing, say so under Notes; do not download.
+   If `$MAIN/data/raw/*.csv.gz` is missing, say so under Notes; do not download.
 4. Review against this list. Each item is pass, fail (blocking) or note (non-blocking).
    - `make check` passes.
    - `make reproduce` passes (tracked `results/` byte-identical on rerun).
@@ -60,3 +64,5 @@ edit tracked files, never force anything.
   not rerun; PR #1-#3 copied files by hand); stop comparing the trailer's model name
   with the reviewer's own (false note on PR #4); numbered notes; docs-match-code check.
   See D27.
+- 2026-12-15: link the raw data file instead of the `data/raw` directory, because
+  `data/raw/.gitkeep` is now tracked and the directory exists in every worktree.
