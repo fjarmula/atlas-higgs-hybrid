@@ -186,6 +186,22 @@ moved out of `cli.py` gained docstrings and tests, so `src/` is about line-neutr
 ### C7. Notebook
 Thin `notebooks/report.ipynb` that calls the package and reproduces every number and figure.
 
+Done:
+- `notebooks/report.ipynb` calls `atlas_hybrid.report` only: data card, rule base,
+  five-row table (recomputed from `results/runs/` and checked against
+  `results/final/summary.json`), loss and outcome figures, worked cases, tuning summary,
+  C6, C6c and C7 study figures. `make notebook` executes it (D47).
+- `atlas e10` (calibration) and `atlas e11` (data beyond the cap) port the C6b probes
+  (D39, D44); `atlas e11` refuses extra events that overlap the frozen split
+  (`data.extra_events`). F28, F29 supersede F22, F23.
+- `atlas e12`: class threshold sweep on validation, main table keeps 0.50 (D43, F30).
+- Figures `c7_calibration`, `c7_data_scaling`, `c7_threshold_sweep` (`atlas figures`).
+- `rules.py` renamed `expert.py` (`expert.scores`); inferno / viridis colormaps (D46).
+- Review cleanup from PRs #11 and #12: forward-selection panel titled optimistic; E9 cut
+  table lists only the columns each variant's rules read; `study` takes `ID` and `SPLIT`
+  from `data` (cycle broken with an annotation-only import) and drops `FORBIDDEN`;
+  `hybrid.mlp_class` docstring; D45 for the data placeholders and reviewer link.
+
 ### C8. Paper
 LaTeX, at most 15 pages. Edited with the `academic-humanizer` skill; checked against
 Wikipedia's "Signs of AI writing" list.
