@@ -10,12 +10,12 @@ import numpy as np
 import pandas as pd
 
 from atlas_hybrid import features, hybrid, metrics
+from atlas_hybrid.data import ID
 from atlas_hybrid.experiments import common
 from atlas_hybrid.experiments.common import ExperimentInputs, SeedRun, SeedTask
-from atlas_hybrid.rules import ExpertSystem
+from atlas_hybrid.expert import ExpertSystem
 from atlas_hybrid.tables import markdown_rows
 
-ID = "EventId"
 SETS = ("4 features", "30 features")
 DELTA_KEYS = ("macro_f1", "accuracy", "roc_auc", "coverage", "accuracy_on_decided", "recall_star")
 TEST_NOTE = (

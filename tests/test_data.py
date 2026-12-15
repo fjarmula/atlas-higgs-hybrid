@@ -11,6 +11,7 @@ from atlas_hybrid.data import (
     assign_splits,
     build_event_table,
     data_card,
+    extra_events,
     load_partition,
     sample_events,
 )
@@ -90,3 +91,12 @@ def test_data_card_counts(raw, cfg):
     for s in splits.values():
         assert s["signal"] + s["background"] == s["n"]
     assert card["missing_counts"] == {f: int(np.isnan(table[f]).sum()) for f in FEATURES}
+
+
+def test_extra_events_drop_every_frozen_event(raw, cfg):
+    partition = load_partition(raw, cfg.data)
+    table = build_event_table(raw, cfg)
+    extra = extra_events(partition, table)
+    assert len(extra) == len(partition) - len(table)
+    assert not set(extra["EventId"]) & set(table["EventId"])
+    assert set(extra["EventId"]) | set(table["EventId"]) == set(partition["EventId"])

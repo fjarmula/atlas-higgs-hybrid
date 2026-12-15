@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from atlas_hybrid import hybrid, metrics
+from atlas_hybrid.expert import UNCERTAIN
 from atlas_hybrid.hybrid import (
     AGREE,
     BAND,
@@ -15,7 +16,6 @@ from atlas_hybrid.hybrid import (
     pick_worked_cases,
     worked_cases_table,
 )
-from atlas_hybrid.rules import UNCERTAIN
 
 
 def test_frozen_constants():
@@ -258,3 +258,15 @@ def test_decide_default_band_unchanged_and_validated():
     for low, high in [(-0.1, 0.8), (0.6, 0.8), (0.2, 0.4), (0.2, 1.1)]:
         with pytest.raises(ValueError, match="band"):
             hybrid.decide(p, expert, low=low, high=high)
+
+
+def test_decide_threshold_moves_only_the_mlp_class():
+    p = np.array([0.3, 0.45, 0.55, 0.85])
+    expert = np.array([1, 1, 0, UNCERTAIN])
+    at_half = hybrid.decide(p, expert)
+    at_04 = hybrid.decide(p, expert, threshold=0.4)
+    assert list(hybrid.mlp_class(p, 0.4)) == [0, 1, 1, 1]
+    assert list(at_half.reason) == [DISAGREE, DISAGREE, DISAGREE, CONFIDENT]
+    assert list(at_04.reason) == [DISAGREE, AGREE, DISAGREE, CONFIDENT]
+    with pytest.raises(ValueError, match="threshold"):
+        hybrid.decide(p, expert, threshold=0.9)

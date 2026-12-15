@@ -173,6 +173,19 @@ vbf = [
     "DER_deltaeta_jet_jet", "DER_mass_jet_jet", "DER_prodeta_jet_jet", "DER_lep_eta_centrality",
 ]
 
+# E11 data scaling (D39, F23 diagnostic): nested stratified training sets, scored on val.
+# Sizes above the frozen train split add events from the challenge training partition
+# that are not in the frozen split. Never a table row.
+[experiments.e11]
+sizes = [1500, 3000, 6000, 12000, 24000, 48000, 96000]
+seeds = [0, 1, 2]
+knn_k = [50, 100, 200, 400]
+
+# E12 class threshold sweep on validation (D43). The main table keeps 0.50.
+[experiments.e12]
+range = [0.2, 0.8]
+step = 0.01
+
 # E9 expert variants with extra columns (D41), outside the main table. `feature` is the
 # extra column E8 ranks first by val macro-F1; its MLP and hybrid get one test row. The
 # facts name the frozen unnamed intervals as in E6, so R1 to R4 fire exactly as before.

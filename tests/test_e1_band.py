@@ -9,7 +9,7 @@ from atlas_hybrid.experiments.e1_band import (
     paired_bootstrap,
     per_band_summary,
 )
-from atlas_hybrid.rules import UNCERTAIN
+from atlas_hybrid.expert import UNCERTAIN
 
 U = UNCERTAIN
 

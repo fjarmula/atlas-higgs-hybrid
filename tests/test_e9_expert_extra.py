@@ -11,7 +11,7 @@ from atlas_hybrid.config import load_config
 from atlas_hybrid.experiments import e9_expert_extra as e9
 from atlas_hybrid.experiments.common import ExperimentsConfig
 from atlas_hybrid.experiments.e8_attribution import ranked_add_one
-from atlas_hybrid.rules import ExpertConfig, FactSpec, Rule
+from atlas_hybrid.expert import ExpertConfig, FactSpec, Rule
 
 BRIEF = ("DER_mass_vis", "PRI_tau_pt")
 EXTRA = ("DER_pt_h", "DER_mass_transverse_met_lep")

@@ -435,3 +435,68 @@ Alternatives: a broader restructure (config dataclasses in one module, a shared 
 builder, one top-n-confident helper); each is declined in PLAN C6d with its reason.
 Why: C7 needs every number callable from the library, and a reader of C8 should find one
 definition of each step. Changes to tracked outputs (the E9 cut table) wait for C7.
+
+## D43. The class threshold stays 0.50 in the main table; a validation sweep is a study (E12)
+Choice: every main-table row keeps p >= 0.50 (brief, frozen). Stage `atlas e12` sweeps the
+MLP class threshold t from 0.20 to 0.80 in steps of 0.01 on validation only (baseline
+config, seeds 0 to 9), with the hybrid using p >= t as its MLP class and the frozen band
+0.20 / 0.80. It marks 0.50, the macro-F1 and accuracy optima of the seed mean, and the
+prior-shift cut 1 / (1 + w) = 0.343 of E5 (F16). Figure `c7_threshold_sweep`; F30.
+Alternatives: report the hybrid at the macro-F1-optimal t (changes a frozen number and
+selects on the split that reports it); move the band with t (two changes at once).
+Why: the brief names no misclassification costs, so the cut that minimises expected error
+is the Bayes cut p = 0.5, and that cut is only right if p is calibrated, which E10 (F28)
+measures (ECE 0.015, fitted temperature 1.016). The sweep confirms it: the accuracy
+optimum is t = 0.51, 0.0002 from 0.50. Macro-F1 weights the rarer signal class more, so
+its optimum sits lower (t = 0.46, +0.0025, inside the 2 x seed-std noise bar). A cost
+or a recall target would justify another t; the sweep shows what each would trade.
+
+## D44. Probes A and B become stages E10 and E11 (fulfils D39)
+Choice: the C6b probes are ported into `src/atlas_hybrid/experiments/` as `atlas e10`
+(calibration) and `atlas e11` (data beyond the cap), in `make experiments` and `make
+reproduce`, with tracked `results/study/e10.{json,md}` and `e11.{json,md}`. Changes from
+the scripts: the temperature is fitted by an unpenalised logistic regression on logit(p)
+without intercept (same optimum as the bounded scalar search, no direct scipy use); train
+calibration is the mean over seeds 0 to 9 instead of seed 42 alone; the reliability table
+pools all ten seeds. E11 takes its extra events from `data.extra_events`, which drops every
+EventId of the frozen event table (train, val and test) and raises if one remains;
+`e11_scaling.check_disjoint` checks again against train and val inside the run, and the
+JSON records the overlap (0). The extra events never reach a table row.
+Alternatives: keep the scripts in the notes folder (the paper could not cite them).
+Why: the paper cites the calibration result for D43 and the scaling result for the
+plateau, so both must reach `results/` by code (D39).
+
+## D45. Data placeholders tracked; reviewer links the raw file (PR #12)
+Choice: `data/raw/.gitkeep` and `data/processed/.gitkeep` are tracked and `.gitignore`
+ignores everything else under `data/` (`data/**`, `!data/**/`, `!data/**/.gitkeep`), so a
+fresh clone shows where `make data` writes. Because `data/raw` now exists in every
+worktree, the `pr-reviewer` agent links the downloaded `*.csv.gz` file into the
+worktree's `data/raw/` instead of linking the directory (`ln -s` would have put the link
+inside the existing directory). Tested in a throwaway worktree: `make data` rebuilds the
+split from the linked file without a download.
+Alternatives: untracked `data/` (a newcomer has to read the README to find the layout).
+Why: recorded after the PR #12 review, which asked for a decision entry for both changes.
+
+## D46. Paper colormaps: inferno for maps, viridis for ordered series
+Choice: the signal-fraction map uses inferno on a fixed 0 to 1 scale with cell counts in
+black or white by luminance; ordered line series (depths in `c6_architecture_grid`, the
+three hybrid curves in `c7_threshold_sweep`) sample viridis between 0.15 and 0.85. Class
+colours (signal blue, background orange) and the categorical tab10 groups stay.
+Alternatives: the hand-made orange-grey-blue diverging map centred on the training signal
+fraction (readable on screen, not perceptually uniform, loses order in grayscale);
+inferno for the series too (its orange end clashes with the background class colour
+drawn on the same axes).
+Why: asked by the user (2026-12-15); inferno and viridis are perceptually uniform and
+keep their order in grayscale print.
+
+## D47. The notebook is executed by `make notebook` and tracked with its outputs
+Choice: `make notebook` runs `notebooks/report.ipynb` in a fresh kernel with nbclient
+(`report.execute_notebook`, no timing metadata) and saves it with outputs; it is part of
+`make reproduce`, which now also fails if `notebooks/` differs from git. nbclient and
+ipykernel are dev dependencies (user, 2026-12-15). The setup cell turns on inline figures
+and silences tqdm's missing-ipywidgets warning, whose text holds an absolute path.
+Reruns are byte-identical (checked).
+Alternatives: run the code cells with plain Python and save the notebook without outputs
+(no dependency, but a reader on GitHub sees no table or figure); nbconvert (larger).
+Why: the brief asks for a notebook that shows the results; tracked outputs make it
+readable without a kernel, and the reproduce check keeps them in step with the code.

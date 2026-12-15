@@ -6,8 +6,8 @@ import pytest
 
 from atlas_hybrid.config import Config, DataConfig, SplitConfig
 from atlas_hybrid.experiments.common import ExperimentInputs, ExperimentsConfig
+from atlas_hybrid.expert import ExpertConfig, FactSpec, Rule
 from atlas_hybrid.mlp import MLPConfig, TrainConfig
-from atlas_hybrid.rules import ExpertConfig, FactSpec, Rule
 from atlas_hybrid.tuning import TuningConfig
 
 FEATURES = ("PRI_tau_pt", "PRI_lep_pt", "PRI_met", "DER_mass_vis")

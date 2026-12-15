@@ -11,11 +11,11 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from atlas_hybrid import hybrid, metrics, rules, study, tables
+from atlas_hybrid import hybrid, metrics, study, tables
 from atlas_hybrid.experiments import common
 from atlas_hybrid.experiments.common import ExperimentInputs, SeedTask
+from atlas_hybrid.expert import UNCERTAIN, ExpertSystem, Inference, support_table
 from atlas_hybrid.features import scale_splits
-from atlas_hybrid.rules import UNCERTAIN, ExpertSystem, Inference
 
 FROZEN_NAME = "R1-R4"
 PAIR = ("DER_mass_vis", "PRI_tau_pt")
@@ -58,21 +58,22 @@ def top_confident_accuracy(p: np.ndarray, y: np.ndarray, n: int) -> float | None
 
 
 def system_setup(system: ExpertSystem, inf_train: Inference) -> dict:
-    """Train coverage, readable rules and fact cuts of one fitted system."""
+    """Train coverage, readable rules and the cuts of the fact columns its rules read.
+
+    A variant may define facts it never uses (E9 shares one fact list between variants);
+    listing those cuts would suggest the rules read that column.
+    """
+    used = {c.split(":")[0] for r in system.rules for c in r.conditions}
     return {
         "train_coverage": float((inf_train.decision != UNCERTAIN).mean()),
         "rules": [r.describe() for r in system.rules],
-        "cuts": {fc.feature: list(fc.cuts) for fc in system.facts},
+        "cuts": {fc.feature: list(fc.cuts) for fc in system.facts if fc.feature in used},
     }
 
 
 def rule_support(system: ExpertSystem, train: pd.DataFrame, label: str) -> list[dict]:
     """Per-rule support on the training split, as records."""
-    return (
-        rules.support_table(system, train, label)
-        .loc[lambda t: t["kind"] == "rule"]
-        .to_dict("records")
-    )
+    return support_table(system, train, label).loc[lambda t: t["kind"] == "rule"].to_dict("records")
 
 
 def run(inputs: ExperimentInputs) -> dict:

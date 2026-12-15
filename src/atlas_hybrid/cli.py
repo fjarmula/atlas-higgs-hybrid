@@ -13,7 +13,19 @@ import pandas as pd
 import torch
 from matplotlib.figure import Figure
 
-from atlas_hybrid import data, findings, hybrid, metrics, mlp, plots, rules, study, tables, tuning
+from atlas_hybrid import (
+    data,
+    expert,
+    findings,
+    hybrid,
+    metrics,
+    mlp,
+    plots,
+    report,
+    study,
+    tables,
+    tuning,
+)
 from atlas_hybrid.config import DEFAULT_CONFIG, Config, load_config
 from atlas_hybrid.experiments.common import ExperimentInputs
 from atlas_hybrid.experiments.registry import REGISTRY
@@ -46,19 +58,10 @@ def run_data(cfg: Config) -> None:
 
 def run_eda(cfg: Config) -> None:
     """Exploratory figures from the training split only."""
-    table = pd.read_csv(cfg.data.processed_path)
-    train = table[table[data.SPLIT] == "train"]
     out = cfg.root / "results" / "figures"
-    out.mkdir(parents=True, exist_ok=True)
-    figures = {
-        "eda_feature_distributions": plots.feature_distributions(train, cfg.data.features),
-        "eda_signal_fraction_map": plots.signal_fraction_map(
-            train, "DER_mass_vis", "PRI_tau_pt", bins=10
-        ),
-    }
-    for name, fig in figures.items():
+    for name, fig in report.eda_figures(cfg).items():
         _save_figure(fig, out / name)
-    print(f"eda: {len(train)} training events -> {out}")
+    print(f"eda: figures -> {out}")
 
 
 def _splits(cfg: Config) -> dict[str, pd.DataFrame]:
@@ -141,15 +144,15 @@ def run_expert(cfg: Config) -> None:
     for the C4 evaluation.
     """
     parts = _splits(cfg)
-    system = rules.ExpertSystem.fit(parts["train"], cfg.expert)
+    system = expert.ExpertSystem.fit(parts["train"], cfg.expert)
     out = cfg.root / "results" / "expert"
     out.mkdir(parents=True, exist_ok=True)
-    support = rules.support_table(system, parts["train"], data.LABEL)
+    support = expert.support_table(system, parts["train"], data.LABEL)
     support.to_csv(out / "support.csv", index=False)
     (out / "support.md").write_text(tables.markdown(support))
 
     inferred = {k: system.infer(v) for k, v in parts.items()}
-    scored = rules.expert_scores(inferred, parts, data.LABEL)
+    scored = expert.scores(inferred, parts, data.LABEL)
     summary = {
         "cuts_gev": {fc.feature: list(fc.cuts) for fc in system.facts},
         "rules": {r.id: {"rule": r.describe(), "reason": r.reason} for r in system.rules},
@@ -284,12 +287,12 @@ def run_final(cfg: Config) -> None:
     torch.save(result.model.state_dict(), runs / "tuned" / "model.pt")
     _save_predictions(result.model, parts, x, runs / "tuned" / "predictions.csv")
 
-    expert = pd.read_csv(runs / "expert" / "predictions.csv")
+    expert_preds = pd.read_csv(runs / "expert" / "predictions.csv")
     table = pd.read_csv(cfg.data.processed_path)
     features = list(cfg.data.features)
     events = {
         name: hybrid.join_predictions(
-            pd.read_csv(runs / name / "predictions.csv"), expert, table, features
+            pd.read_csv(runs / name / "predictions.csv"), expert_preds, table, features
         )
         for name in ("baseline", "tuned")
     }
@@ -334,7 +337,7 @@ def run_probe(cfg: Config) -> None:
 
 
 def run_experiment(cfg: Config, name: str) -> None:
-    """One C5c experiment. The test split is loaded only for an approved variant row."""
+    """One experiment (E1 to E12). The test split is loaded only for an approved variant row."""
     torch.set_num_threads(1)
     spec = REGISTRY[name]
     parts = _splits(cfg)
@@ -346,6 +349,10 @@ def run_experiment(cfg: Config, name: str) -> None:
         events = pd.concat(parts.values(), ignore_index=True)
         full, cols = study.join_full_features(events, raw, data.LABEL, data.SPLIT)
         full_cols = tuple(cols)
+    pool = None
+    if spec.needs_pool:
+        table = pd.read_csv(cfg.data.processed_path)
+        pool = data.extra_events(data.load_partition(data.read_raw(cfg.data), cfg.data), table)
     inputs = ExperimentInputs(
         train=parts["train"],
         val=parts["val"],
@@ -359,6 +366,7 @@ def run_experiment(cfg: Config, name: str) -> None:
         expert=cfg.expert,
         seed=cfg.seed,
         cfg=cfg.experiments,
+        pool=pool,
     )
     results = study.rounded(spec.run(inputs))
     out = cfg.root / "results" / "study"
@@ -395,26 +403,10 @@ def run_findings(cfg: Config) -> None:
 
 
 def run_figures(cfg: Config) -> None:
-    """C6 paper figures, drawn only from tracked result files; trains nothing."""
-    res = cfg.root / "results"
-
-    def load(name: str) -> dict:
-        return json.loads((res / "study" / f"{name}.json").read_text())
-
-    tuning_summary = json.loads((res / "tuning" / "summary.json").read_text())
-    figures = {
-        "c6_tuning_best_so_far": plots.tuning_best_so_far(
-            pd.read_csv(res / "tuning" / "best_so_far.csv"),
-            tuning_summary["baseline_trial_macro_f1"],
-        ),
-        "c6_band_sweep": plots.band_sweep(load("e1")),
-        "c6_architecture_grid": plots.architecture_grid(load("e2"), cfg.experiments.seed_std),
-        "c6_expert_vs_oracle": plots.expert_vs_oracle(load("probes"), load("e6")),
-        "c6_features_4_vs_30": plots.features_4_vs_30(load("e7")),
-        "c6c_feature_attribution": plots.feature_attribution(load("e8"), cfg.experiments.seed_std),
-    }
+    """C6 to C7 paper figures, drawn only from tracked result files; trains nothing."""
+    figures = report.study_figures(cfg)
     for name, fig in figures.items():
-        _save_figure(fig, res / "figures" / name)
+        _save_figure(fig, cfg.root / "results" / "figures" / name)
     print(f"figures: {', '.join(figures)}")
 
 

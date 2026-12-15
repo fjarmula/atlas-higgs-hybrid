@@ -177,3 +177,54 @@ def test_feature_attribution_has_two_panels_and_one_bar_per_extra():
     fig = plots.feature_attribution(e8, 0.002)
     assert len(fig.axes) == 2
     assert len(fig.axes[0].patches) == 4
+
+
+def test_sequential_shades_avoid_extremes() -> None:
+    shades = plots._sequential(5)
+    assert len(shades) == 5
+    assert all(0.1 < sum(c[:3]) / 3 < 0.9 for c in shades)
+
+
+def test_text_color_contrasts_with_cell() -> None:
+    assert plots._text_color((0.0, 0.0, 0.0, 1.0)) == "white"
+    assert plots._text_color((1.0, 1.0, 1.0, 1.0)) == "black"
+
+
+def test_calibration_plots_reliability_and_shades_band():
+    rel = [{"n": n, "mean_p": m, "signal_fraction": m} for n, m in ((5, 0.1), (0, None), (5, 0.9))]
+    raw = {"ece_width": 0.01, "band_accuracy": 0.9, "band_fraction": 0.5}
+    e10 = {
+        "setup": {"band": [0.2, 0.8]},
+        "mean": {"fitted_temperature": 1.0, "raw": raw},
+        "reliability_pooled": rel,
+    }
+    ax = plots.calibration(e10).axes[0]
+    assert len(ax.lines[1].get_xdata()) == 2  # empty bin skipped
+
+
+def test_data_scaling_two_panels_with_all_three_models():
+    score = {"macro_f1": 0.7, "roc_auc": 0.8}
+    e11 = {
+        "setup": {
+            "sizes": {"10": 10, "20": 20, "all": 50},
+            "mlp_seeds": [0, 1],
+            "n_train_frozen": 20,
+        },
+        "mlp": {k: {m: {"mean": 0.7, "std": 0.01} for m in score} for k in ("10", "20")},
+        "hgb": {k: score for k in ("10", "20", "all")},
+        "knn": {"5": score},
+    }
+    fig = plots.data_scaling(e11)
+    assert len(fig.axes) == 2
+    assert len(fig.axes[0].get_legend().get_texts()) == 3
+
+
+def test_threshold_sweep_marks_three_thresholds():
+    keys = ("macro_f1", "accuracy", "coverage", "accuracy_on_decided", "recall_star")
+    curve = [
+        {"threshold": t, **dict.fromkeys(keys, 0.5), "macro_f1_std": 0.01} for t in (0.4, 0.5, 0.6)
+    ]
+    marks = {"brief": 0.5, "macro_f1_optimum": 0.4, "prior_shift": 0.34}
+    fig = plots.threshold_sweep({"curve": curve, "marks": marks})
+    top, bottom = fig.axes
+    assert len(top.lines) == 2 + 3 and len(bottom.lines) == 3 + 3

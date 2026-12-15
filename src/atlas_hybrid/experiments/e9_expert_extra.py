@@ -26,7 +26,7 @@ from atlas_hybrid.experiments.e6_rules import (
     top_confident_accuracy,
 )
 from atlas_hybrid.experiments.e7_full import align_full
-from atlas_hybrid.rules import ExpertSystem
+from atlas_hybrid.expert import ExpertSystem
 
 SPLITS = ("train", "val", "test")
 TEST_NOTE = (

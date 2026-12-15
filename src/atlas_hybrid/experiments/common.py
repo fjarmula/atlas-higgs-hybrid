@@ -1,4 +1,4 @@
-"""Shared pieces of the C5c experiments E1 to E9: inputs, parallel seeded training, noise test.
+"""Shared pieces of the experiments E1 to E12: inputs, parallel seeded training, noise test.
 
 Every experiment fits on train and selects on validation. The test split reaches an
 experiment only if its registry entry says it scores an approved variant row, and then
@@ -16,7 +16,7 @@ import pandas as pd
 import torch
 
 from atlas_hybrid import metrics, mlp
-from atlas_hybrid.rules import ExpertConfig
+from atlas_hybrid.expert import ExpertConfig
 
 
 @dataclass(frozen=True)
@@ -45,6 +45,13 @@ class ExperimentsConfig:
     # E9 (D41): the extra column E8 ranks first, and rule variants over the extra columns.
     e9_feature: str = ""
     e9_variants: tuple[tuple[str, ExpertConfig], ...] = field(default=())
+    # E11 data scaling (D39): nested training sizes, MLP seeds, k-NN k on all events.
+    scaling_sizes: tuple[int, ...] = (1500, 3000, 6000, 12000, 24000, 48000, 96000)
+    scaling_seeds: tuple[int, ...] = (0, 1, 2)
+    scaling_knn_k: tuple[int, ...] = (50, 100, 200, 400)
+    # E12 class threshold sweep, validation only (the main table keeps 0.50).
+    threshold_range: tuple[float, float] = (0.2, 0.8)
+    threshold_step: float = 0.01
 
 
 @dataclass(frozen=True)
@@ -64,6 +71,8 @@ class ExperimentInputs:
     expert: ExpertConfig
     seed: int
     cfg: ExperimentsConfig
+    # Challenge events outside the frozen split, 4 features (E11 only, diagnostic).
+    pool: pd.DataFrame | None = None
 
 
 @dataclass(frozen=True)
