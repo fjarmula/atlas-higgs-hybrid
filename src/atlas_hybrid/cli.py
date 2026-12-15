@@ -13,7 +13,19 @@ import pandas as pd
 import torch
 from matplotlib.figure import Figure
 
-from atlas_hybrid import data, expert, findings, hybrid, metrics, mlp, plots, study, tables, tuning
+from atlas_hybrid import (
+    data,
+    expert,
+    findings,
+    hybrid,
+    metrics,
+    mlp,
+    plots,
+    report,
+    study,
+    tables,
+    tuning,
+)
 from atlas_hybrid.config import DEFAULT_CONFIG, Config, load_config
 from atlas_hybrid.experiments.common import ExperimentInputs
 from atlas_hybrid.experiments.registry import REGISTRY
@@ -46,19 +58,10 @@ def run_data(cfg: Config) -> None:
 
 def run_eda(cfg: Config) -> None:
     """Exploratory figures from the training split only."""
-    table = pd.read_csv(cfg.data.processed_path)
-    train = table[table[data.SPLIT] == "train"]
     out = cfg.root / "results" / "figures"
-    out.mkdir(parents=True, exist_ok=True)
-    figures = {
-        "eda_feature_distributions": plots.feature_distributions(train, cfg.data.features),
-        "eda_signal_fraction_map": plots.signal_fraction_map(
-            train, "DER_mass_vis", "PRI_tau_pt", bins=10
-        ),
-    }
-    for name, fig in figures.items():
+    for name, fig in report.eda_figures(cfg).items():
         _save_figure(fig, out / name)
-    print(f"eda: {len(train)} training events -> {out}")
+    print(f"eda: figures -> {out}")
 
 
 def _splits(cfg: Config) -> dict[str, pd.DataFrame]:
@@ -400,29 +403,10 @@ def run_findings(cfg: Config) -> None:
 
 
 def run_figures(cfg: Config) -> None:
-    """C6 paper figures, drawn only from tracked result files; trains nothing."""
-    res = cfg.root / "results"
-
-    def load(name: str) -> dict:
-        return json.loads((res / "study" / f"{name}.json").read_text())
-
-    tuning_summary = json.loads((res / "tuning" / "summary.json").read_text())
-    figures = {
-        "c6_tuning_best_so_far": plots.tuning_best_so_far(
-            pd.read_csv(res / "tuning" / "best_so_far.csv"),
-            tuning_summary["baseline_trial_macro_f1"],
-        ),
-        "c6_band_sweep": plots.band_sweep(load("e1")),
-        "c6_architecture_grid": plots.architecture_grid(load("e2"), cfg.experiments.seed_std),
-        "c6_expert_vs_oracle": plots.expert_vs_oracle(load("probes"), load("e6")),
-        "c6_features_4_vs_30": plots.features_4_vs_30(load("e7")),
-        "c6c_feature_attribution": plots.feature_attribution(load("e8"), cfg.experiments.seed_std),
-        "c7_calibration": plots.calibration(load("e10")),
-        "c7_data_scaling": plots.data_scaling(load("e11")),
-        "c7_threshold_sweep": plots.threshold_sweep(load("e12")),
-    }
+    """C6 to C7 paper figures, drawn only from tracked result files; trains nothing."""
+    figures = report.study_figures(cfg)
     for name, fig in figures.items():
-        _save_figure(fig, res / "figures" / name)
+        _save_figure(fig, cfg.root / "results" / "figures" / name)
     print(f"figures: {', '.join(figures)}")
 
 
