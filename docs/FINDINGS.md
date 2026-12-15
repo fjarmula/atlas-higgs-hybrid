@@ -531,3 +531,65 @@ MET (pT(H), transverse mass, MET centrality, MMC) each add +0.03 macro-F1, jet a
 adds +0.02 to +0.03 (F25), and five well-chosen columns recover 87% of the 30-feature gain
 (F26). For the expert, one readable transverse-mass rule pair moves the rule-base limit of
 F10 (F27). Figure `c6c_feature_attribution` (F25, F26).
+
+## F28. E10: calibration of the baseline MLP, tracked (C7, supersedes F22), 2026-12-15
+
+- **Setup:** probe A of F22 ported as `atlas e10` (D44): baseline config, seeds 0 to 9,
+  validation only; ECE over 10 equal-width and 10 equal-count bins; temperature (logistic
+  fit on logit p) and isotonic maps cross-fitted on two stratified halves of val; frozen
+  hybrid on raw and recalibrated p; train calibration as the mean over the same seeds;
+  reliability table with all ten seeds pooled. This entry replaces F22 as the citable
+  source; F22 stays as the record of the untracked probe.
+- **Numbers:** seed means, raw p: ECE 0.0153 (equal-width), 0.0166 (equal-count); Brier
+  0.1536; mean p 0.3465 against signal fraction 0.3427. Train ECE 0.0075. Fitted
+  temperature 1.016. Outside the band (p <= 0.20 or p >= 0.80): 0.475 of val, MLP accuracy
+  0.909 (p >= 0.80: 0.890; p <= 0.20: 0.914). Largest pooled reliability gap: bin 0.6 to
+  0.7, mean p 0.648 vs signal fraction 0.615. Frozen hybrid, raw / temperature / isotonic:
+  coverage 0.632 / 0.630 / 0.636, accuracy on decided 0.852 / 0.853 / 0.853, Recall*
+  0.322 / 0.320 / 0.333.
+- **Files:** `results/study/e10.{json,md}`; figure `results/figures/c7_calibration`.
+- **Interpretation:** the F22 numbers reproduce to the third decimal by code (the pooled
+  reliability gap is 0.033 here against 0.045 for seed 42 alone in F22). p is close to
+  calibrated, so the brief's band means what it says: events with p >= 0.80 are right
+  89% of the time, and recalibration moves every hybrid column by at most 0.011. This is
+  also the condition under which 0.50 is the error-minimising cut (D43, F30).
+
+## F29. E11: data scaling beyond the 20,000-event cap, tracked (C7, supersedes F23), 2026-12-15
+
+- **Setup:** probe B of F23 ported as `atlas e11` (D44). 230,000 extra events from the
+  training partition, from `data.extra_events`, which drops every EventId of the frozen
+  event table (train, val and test) and raises on any overlap; the run checks train and
+  val again (overlap 0, recorded in the JSON). Nested stratified training sets of 1,500 to
+  96,000 events and all 242,000 for HGB and k-NN; scaler per set; frozen val only.
+  Baseline MLP seeds 0 to 2. Diagnostic outside the brief's cap, never a table row. This
+  entry replaces F23 as the citable source.
+- **Numbers:** MLP val macro-F1 / AUC (mean of 3 seeds): 1,500: 0.729 / 0.821; 12,000:
+  0.738 / 0.836; 48,000: 0.740 / 0.839; 96,000: 0.741 / 0.840 (std 0.001 to 0.006). HGB:
+  12,000: 0.726 / 0.822; 96,000: 0.732 / 0.832; 242,000: 0.737 / 0.835. k-NN on 242,000:
+  best macro-F1 0.732 (k = 50), best AUC 0.831 (k = 100). Run time about 40 s.
+- **Files:** `results/study/e11.{json,md}`; figure `results/figures/c7_data_scaling`.
+- **Interpretation:** identical to F23 at three decimals: eight times the data adds
+  +0.003 macro-F1 and +0.0045 AUC to the MLP, and three model families meet near 0.74 /
+  0.84. The plateau is a property of the four inputs (C6c summary), not of the cap.
+
+## F30. E12: class threshold sweep on validation (C7, D43), 2026-12-15
+
+- **Setup:** baseline config, seeds 0 to 9, val only. t from 0.20 to 0.80 in steps of
+  0.01; MLP class p >= t; hybrid with the same class rule and the frozen band 0.20 / 0.80.
+  Marked: 0.50, the macro-F1 and accuracy optima of the seed mean, the E5 prior-shift cut
+  1/(1 + w) = 0.343. Paired deltas against 0.50 with the 2 x seed-std noise bar (F8).
+- **Numbers:** seed means, macro-F1 / accuracy / hybrid coverage / accuracy on decided /
+  Recall*: t = 0.50: 0.7374 / 0.7724 / 0.632 / 0.852 / 0.322. Macro-F1 optimum t = 0.46:
+  0.7399 / 0.7687 / 0.631 / 0.854 / 0.326 (macro-F1 +0.0025, 95% 0.0006 to 0.0044, inside
+  noise). Accuracy optimum t = 0.51: accuracy 0.7726 (+0.0002 vs 0.50). t = 0.343:
+  0.7298 / 0.7430 / 0.613 / 0.861 / 0.332 (macro-F1 -0.0076 and accuracy -0.029, outside
+  noise; Recall* +0.010). Across the whole grid the hybrid's Recall* stays within 0.21 to
+  0.34 and its accuracy on decided within 0.85 to 0.87.
+- **Files:** `results/study/e12.{json,md}`; figure `results/figures/c7_threshold_sweep`.
+- **Interpretation:** the accuracy optimum lands on 0.51, as expected for a calibrated p
+  (F28) with no costs: 0.50 is the Bayes cut. Macro-F1 gives the minority class equal
+  weight, so its optimum is lower, but the gain at 0.46 is read on validation and is
+  inside seed noise; the main table loses nothing by keeping the brief's 0.50 (D43). The
+  E5 cut reproduces F16 (-0.0076 macro-F1). In the hybrid the threshold matters little:
+  the band and the expert decide which events are accepted, so moving t from 0.50 to
+  0.343 trades 2 points of coverage for 1 point of Recall*.
