@@ -10,12 +10,15 @@ import shutil
 import urllib.request
 import zlib
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from atlas_hybrid.config import Config, DataConfig, SplitConfig
+if TYPE_CHECKING:
+    # Annotations only: a runtime import would make a cycle (config -> study -> data).
+    from atlas_hybrid.config import Config, DataConfig, SplitConfig
 
 LABEL = "label"
 SPLIT = "split"

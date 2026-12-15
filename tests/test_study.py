@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from atlas_hybrid import study
+from atlas_hybrid.config import load_config
 
 
 def _cells_frame(n=2000, seed=0):
@@ -70,8 +71,9 @@ def test_rounded_is_recursive():
     assert out == {"a": [0.1235, 1.0], "b": 3}
 
 
-def test_full_feature_columns_exclude_forbidden():
-    cols = ["EventId", "DER_a", "PRI_b", "Weight", "KaggleWeight", "KaggleSet", "Label", "x"]
+def test_full_feature_columns_exclude_every_configured_excluded_column():
+    excluded = list(load_config().data.excluded)
+    cols = [*excluded, "DER_a", "PRI_b", "x"]
     assert study.full_feature_columns(cols) == ["DER_a", "PRI_b"]
 
 
