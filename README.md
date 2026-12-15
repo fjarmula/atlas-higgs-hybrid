@@ -96,6 +96,8 @@ src/atlas_hybrid/        library code, one module per concern
   plots.py               figures
   cli.py                 the `atlas` command; file I/O only
   experiments/           E1 to E9, with registry.py and common.py
+data/raw/                raw CERN file, downloaded by `make data` (git-ignored)
+data/processed/          event table with the frozen split, built by `make data` (git-ignored)
 tests/                   pytest suite; synthetic frames only, no downloads
 configs/default.toml     every setting that affects a number in results/
 docs/PLAN.md             stages, requirements, checkpoints
