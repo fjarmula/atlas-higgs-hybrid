@@ -476,3 +476,15 @@ inside the existing directory). Tested in a throwaway worktree: `make data` rebu
 split from the linked file without a download.
 Alternatives: untracked `data/` (a newcomer has to read the README to find the layout).
 Why: recorded after the PR #12 review, which asked for a decision entry for both changes.
+
+## D46. Paper colormaps: inferno for maps, viridis for ordered series
+Choice: the signal-fraction map uses inferno on a fixed 0 to 1 scale with cell counts in
+black or white by luminance; ordered line series (depths in `c6_architecture_grid`, the
+three hybrid curves in `c7_threshold_sweep`) sample viridis between 0.15 and 0.85. Class
+colours (signal blue, background orange) and the categorical tab10 groups stay.
+Alternatives: the hand-made orange-grey-blue diverging map centred on the training signal
+fraction (readable on screen, not perceptually uniform, loses order in grayscale);
+inferno for the series too (its orange end clashes with the background class colour
+drawn on the same axes).
+Why: asked by the user (2026-12-15); inferno and viridis are perceptually uniform and
+keep their order in grayscale print.
