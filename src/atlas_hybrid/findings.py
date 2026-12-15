@@ -9,7 +9,7 @@ from collections.abc import Sequence
 import numpy as np
 import pandas as pd
 
-from atlas_hybrid import hybrid, metrics
+from atlas_hybrid import data, hybrid, metrics
 from atlas_hybrid.experiments.common import table
 
 ACCEPTED = "accepted"
@@ -66,6 +66,21 @@ def review_queue(events: pd.DataFrame, features: Sequence[str]) -> dict:
         r: _group(events[events["reason"] == r], features, n, n_signal) for r in hybrid.REASONS
     }
     return {"groups": groups, "reasons": reasons}
+
+
+def review_queues(
+    events: dict[str, pd.DataFrame],
+    features: Sequence[str],
+    splits: tuple[str, ...] = ("val", "test"),
+) -> dict:
+    """`review_queue` per hybrid ("Baseline hybrid", "Tuned hybrid") and split."""
+    return {
+        f"{name.capitalize()} hybrid": {
+            k: review_queue(ev[ev[data.SPLIT] == k].reset_index(drop=True), features)
+            for k in splits
+        }
+        for name, ev in events.items()
+    }
 
 
 def _queue_rows(name: str, groups: dict, features: Sequence[str]) -> list[dict]:

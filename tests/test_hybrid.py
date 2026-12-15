@@ -200,3 +200,47 @@ def test_worked_cases_table_layout_and_values():
     assert row.loc["Expert output", "Case A"] == "1"
     assert row.loc["MLP p", "Case A"] == "0.9000"
     assert row.loc["DER_mass_vis (GeV)", "Case A"] == "17.000"
+
+
+def _table_events():
+    base = _joined()
+    tuned = base.copy()
+    tuned["mlp"] = 1 - tuned["mlp"]
+    return {"baseline": base, "tuned": tuned}
+
+
+def test_table_decisions_order_and_split_filter():
+    ev = _table_events()
+    dec = hybrid.table_decisions(ev, "test")
+    assert list(dec) == [
+        "y",
+        "Baseline MLP",
+        "Expert",
+        "Baseline hybrid",
+        "Tuned MLP",
+        "Tuned hybrid",
+    ]
+    assert all(len(v) == 4 for v in dec.values())
+    assert (dec["Tuned MLP"] == 1 - dec["Baseline MLP"]).all()
+
+
+def test_table_decisions_raises_when_events_differ():
+    ev = _table_events()
+    ev["tuned"] = ev["tuned"].iloc[1:]
+    with pytest.raises(ValueError):
+        hybrid.table_decisions(ev, "test")
+
+
+def test_split_scores_rows_and_reasons():
+    scored = hybrid.split_scores(_joined())
+    assert list(scored) == ["val", "test"]
+    assert list(scored["test"]["rows"]) == ["Baseline MLP", "Expert", "Baseline hybrid"]
+    assert list(scored["test"]["hybrid_reasons"]) == list(hybrid.REASONS)
+    assert sum(scored["test"]["hybrid_reasons"].values()) == 4
+
+
+def test_table_scores_rows_and_outcomes_keys():
+    scored = hybrid.table_scores(_table_events())
+    assert list(scored["test"]) == ["rows", "outcomes"]
+    assert list(scored["test"]["rows"]) == list(scored["test"]["outcomes"])
+    assert len(scored["test"]["rows"]) == 5

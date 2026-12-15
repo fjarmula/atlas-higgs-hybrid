@@ -11,6 +11,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import torch
+from matplotlib.figure import Figure
 
 from atlas_hybrid import data, findings, hybrid, metrics, mlp, plots, rules, study, tables, tuning
 from atlas_hybrid.config import DEFAULT_CONFIG, Config, load_config
@@ -24,7 +25,7 @@ def _write_json(obj: dict, path: Path) -> None:
     path.write_text(json.dumps(obj, indent=2) + "\n")
 
 
-def _save_figure(fig, path_stem: Path) -> None:
+def _save_figure(fig: Figure, path_stem: Path) -> None:
     """PDF for the paper, PNG for quick review. No timestamps, so reruns give identical files."""
     path_stem.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path_stem.with_suffix(".pdf"), metadata={"CreationDate": None})
@@ -148,14 +149,7 @@ def run_expert(cfg: Config) -> None:
     (out / "support.md").write_text(tables.markdown(support))
 
     inferred = {k: system.infer(v) for k, v in parts.items()}
-    scored = {}
-    for k in ("train", "val"):
-        inf = inferred[k]
-        scored[k] = {
-            **metrics.decided_scores(parts[k][data.LABEL].to_numpy(), inf.decision),
-            "status": {s: int((inf.status == s).sum()) for s in rules.STATUSES},
-            "fired": {r: int(inf.fired[r].sum()) for r in inf.fired.columns},
-        }
+    scored = rules.expert_scores(inferred, parts, data.LABEL)
     summary = {
         "cuts_gev": {fc.feature: list(fc.cuts) for fc in system.facts},
         "rules": {r.id: {"rule": r.describe(), "reason": r.reason} for r in system.rules},
@@ -190,18 +184,7 @@ def run_hybrid(cfg: Config) -> None:
         pd.read_csv(cfg.data.processed_path),
         features,
     )
-    scored = {}
-    for k in ("val", "test"):
-        ev = events[events[data.SPLIT] == k]
-        y = ev[data.LABEL].to_numpy()
-        scored[k] = {
-            "rows": {
-                "Baseline MLP": metrics.review_scores(y, ev["mlp"].to_numpy()),
-                "Expert": metrics.review_scores(y, ev["expert"].to_numpy()),
-                "Baseline hybrid": metrics.review_scores(y, ev["hybrid"].to_numpy()),
-            },
-            "hybrid_reasons": {r: int((ev["reason"] == r).sum()) for r in hybrid.REASONS},
-        }
+    scored = hybrid.split_scores(events)
     summary = {
         "thresholds": {"mlp": metrics.THRESHOLD, "low": hybrid.LOW, "high": hybrid.HIGH},
         **scored,
@@ -262,22 +245,6 @@ def run_tune(cfg: Config) -> None:
     print(json.dumps(best, indent=2))
 
 
-def _five_rows(events: dict[str, pd.DataFrame], split: str) -> dict[str, np.ndarray]:
-    """Decisions of the five systems on one split, in table order."""
-    base = events["baseline"][events["baseline"][data.SPLIT] == split]
-    tuned = events["tuned"][events["tuned"][data.SPLIT] == split]
-    if not base[data.ID].equals(tuned[data.ID]):
-        raise ValueError("baseline and tuned predictions cover different events")
-    return {
-        "y": base[data.LABEL].to_numpy(),
-        "Baseline MLP": base["mlp"].to_numpy(),
-        "Expert": base["expert"].to_numpy(),
-        "Baseline hybrid": base["hybrid"].to_numpy(),
-        "Tuned MLP": tuned["mlp"].to_numpy(),
-        "Tuned hybrid": tuned["hybrid"].to_numpy(),
-    }
-
-
 def run_final(cfg: Config) -> None:
     """Retrain the TPE-selected config with the config seed; write the five-row table.
 
@@ -326,14 +293,7 @@ def run_final(cfg: Config) -> None:
         )
         for name in ("baseline", "tuned")
     }
-    scored = {}
-    for k in ("val", "test"):
-        decisions = _five_rows(events, k)
-        y_k = decisions.pop("y")
-        scored[k] = {
-            "rows": {s: metrics.review_scores(y_k, d) for s, d in decisions.items()},
-            "outcomes": {s: metrics.outcome_counts(y_k, d) for s, d in decisions.items()},
-        }
+    scored = hybrid.table_scores(events)
     final = cfg.root / "results" / "final"
     _write_json(scored, final / "summary.json")
     for k in ("val", "test"):
@@ -419,19 +379,13 @@ def run_findings(cfg: Config) -> None:
         "baseline": pd.read_csv(runs / "hybrid" / "predictions.csv"),
         "tuned": pd.read_csv(runs / "tuned_hybrid" / "predictions.csv"),
     }
-    queue = {
-        f"{name.capitalize()} hybrid": {
-            k: findings.review_queue(ev[ev[data.SPLIT] == k].reset_index(drop=True), features)
-            for k in ("val", "test")
-        }
-        for name, ev in events.items()
-    }
+    queue = findings.review_queues(events, features)
     queue = study.rounded(queue)
     study_out = cfg.root / "results" / "study"
     _write_json(queue, study_out / "c6_review_queue.json")
     (study_out / "c6_review_queue.md").write_text(findings.render_review_queue(queue, features))
 
-    decisions = _five_rows(events, "test")
+    decisions = hybrid.table_decisions(events, "test")
     y = decisions.pop("y")
     boot = study.rounded(findings.bootstrap_table(y, decisions, cfg.study.n_bootstrap, cfg.seed))
     final = cfg.root / "results" / "final"

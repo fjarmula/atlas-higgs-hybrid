@@ -72,3 +72,12 @@ def test_renderers_produce_markdown_tables():
     y = np.array([1, 0, 1, 0])
     boot = findings.bootstrap_table(y, {"A": y, "B": y}, 10, 0, pairs=[("A", "B")])
     assert "| A - B |" in findings.render_bootstrap(boot)
+
+
+def test_review_queues_names_and_splits():
+    ev = _events()
+    ev["split"] = ["val", "val", "test", "test"]
+    res = findings.review_queues({"baseline": ev, "tuned": ev}, FEATURES)
+    assert list(res) == ["Baseline hybrid", "Tuned hybrid"]
+    assert list(res["Tuned hybrid"]) == ["val", "test"]
+    assert res["Baseline hybrid"]["val"]["groups"]["all"]["n"] == 2

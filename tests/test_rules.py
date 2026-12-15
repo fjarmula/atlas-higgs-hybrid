@@ -12,6 +12,7 @@ from atlas_hybrid.rules import (
     FactCuts,
     FactSpec,
     Rule,
+    expert_scores,
     support_table,
 )
 
@@ -198,3 +199,16 @@ def test_support_table_empty_region_has_nan_purity():
     train = pd.DataFrame({"A": [25.0, 25.0], "B": [9.0, 9.0], "y": [1, 0]})
     row = support_table(_system(), train, "y").set_index("name").loc["R2"]
     assert row["n"] == 0 and np.isnan(row["purity"])
+
+
+def test_expert_scores_keys_counts_and_default_splits():
+    system = _system()
+    ev = _events().assign(label=[1, 0, 0, 1, 1])
+    parts = {"train": ev, "val": ev, "test": ev}
+    inferred = {k: system.infer(v) for k, v in parts.items()}
+    scored = expert_scores(inferred, parts, "label")
+    assert list(scored) == ["train", "val"]
+    assert list(scored["val"])[-2:] == ["status", "fired"]
+    assert sum(scored["val"]["status"].values()) == len(ev)
+    assert scored["val"]["status"][CONFLICT] == 1
+    assert scored["val"]["fired"] == {"R1": 2, "R2": 2}

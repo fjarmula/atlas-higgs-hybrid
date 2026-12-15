@@ -14,7 +14,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from atlas_hybrid import data
+from atlas_hybrid import data, metrics
 from atlas_hybrid.metrics import THRESHOLD
 from atlas_hybrid.rules import UNCERTAIN
 
@@ -108,6 +108,57 @@ CASE_RULE = (
     "Case A: accepted because the expert agrees with the MLP on class 1. "
     "Case B: sent to review because the expert disagrees with the MLP."
 )
+
+
+def table_decisions(events: dict[str, pd.DataFrame], split: str) -> dict[str, np.ndarray]:
+    """Decisions of the five systems on one split, in table order (labels under "y").
+
+    `events` maps "baseline" and "tuned" to `join_predictions` output.
+    """
+    base = events["baseline"][events["baseline"][data.SPLIT] == split]
+    tuned = events["tuned"][events["tuned"][data.SPLIT] == split]
+    if not base[data.ID].equals(tuned[data.ID]):
+        raise ValueError("baseline and tuned predictions cover different events")
+    return {
+        "y": base[data.LABEL].to_numpy(),
+        "Baseline MLP": base["mlp"].to_numpy(),
+        "Expert": base["expert"].to_numpy(),
+        "Baseline hybrid": base["hybrid"].to_numpy(),
+        "Tuned MLP": tuned["mlp"].to_numpy(),
+        "Tuned hybrid": tuned["hybrid"].to_numpy(),
+    }
+
+
+def split_scores(events: pd.DataFrame, splits: tuple[str, ...] = ("val", "test")) -> dict:
+    """Review-aware scores of the MLP, expert and hybrid rows plus hybrid reason counts."""
+    scored = {}
+    for k in splits:
+        ev = events[events[data.SPLIT] == k]
+        y = ev[data.LABEL].to_numpy()
+        scored[k] = {
+            "rows": {
+                "Baseline MLP": metrics.review_scores(y, ev["mlp"].to_numpy()),
+                "Expert": metrics.review_scores(y, ev["expert"].to_numpy()),
+                "Baseline hybrid": metrics.review_scores(y, ev["hybrid"].to_numpy()),
+            },
+            "hybrid_reasons": {r: int((ev["reason"] == r).sum()) for r in REASONS},
+        }
+    return scored
+
+
+def table_scores(
+    events: dict[str, pd.DataFrame], splits: tuple[str, ...] = ("val", "test")
+) -> dict:
+    """Review-aware scores and outcome counts of the five table rows per split."""
+    scored = {}
+    for k in splits:
+        decisions = table_decisions(events, k)
+        y_k = decisions.pop("y")
+        scored[k] = {
+            "rows": {s: metrics.review_scores(y_k, d) for s, d in decisions.items()},
+            "outcomes": {s: metrics.outcome_counts(y_k, d) for s, d in decisions.items()},
+        }
+    return scored
 
 
 def pick_worked_cases(events: pd.DataFrame) -> pd.DataFrame:
