@@ -5,22 +5,19 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+from conftest import make_inputs, small_expert
 
 from atlas_hybrid.config import load_config
 from atlas_hybrid.experiments import e9_expert_extra as e9
-from atlas_hybrid.experiments.common import ExperimentInputs, ExperimentsConfig
+from atlas_hybrid.experiments.common import ExperimentsConfig
 from atlas_hybrid.experiments.e8_attribution import ranked_add_one
-from atlas_hybrid.mlp import MLPConfig, TrainConfig
 from atlas_hybrid.rules import ExpertConfig, FactSpec, Rule
 
 BRIEF = ("DER_mass_vis", "PRI_tau_pt")
 EXTRA = ("DER_pt_h", "DER_mass_transverse_met_lep")
 HL = ("low", "high")
 FROZEN_FACTS = (FactSpec("PRI_tau_pt", (0.5,), HL), FactSpec("DER_mass_vis", (0.5,), HL))
-FROZEN_RULES = (
-    Rule("R1", ("PRI_tau_pt:high",), 1, "high pt"),
-    Rule("R2", ("PRI_tau_pt:low",), 0, "low pt"),
-)
+FROZEN_RULES = small_expert("PRI_tau_pt", (0.5,)).rules
 
 
 def _variant(name, col, extra_id, facts=FROZEN_FACTS):
@@ -48,18 +45,14 @@ def _inputs(variants=None, feature="DER_pt_h"):
             _variant("R1-R4+R5", "DER_pt_h", "R5"),
             _variant("R1-R4+R6", "DER_mass_transverse_met_lep", "R6"),
         )
-    return ExperimentInputs(
-        train=parts["train"],
-        val=parts["val"],
+    return make_inputs(
+        parts["train"],
+        parts["val"],
         test=parts["test"],
         full=full,
         full_cols=tuple(full.columns),
         features=BRIEF,
-        label="label",
-        baseline=MLPConfig(hidden=(4,)),
-        train_cfg=TrainConfig(3, 2),
         expert=ExpertConfig(facts=FROZEN_FACTS, rules=FROZEN_RULES),
-        seed=42,
         cfg=ExperimentsConfig(workers=1, e9_feature=feature, e9_variants=variants),
     )
 

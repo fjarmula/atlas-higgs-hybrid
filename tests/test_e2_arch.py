@@ -1,10 +1,11 @@
 import numpy as np
 import pandas as pd
 import pytest
+from conftest import make_inputs
 
 from atlas_hybrid import mlp
 from atlas_hybrid.experiments import e2_arch
-from atlas_hybrid.experiments.common import ExperimentInputs, ExperimentsConfig
+from atlas_hybrid.experiments.common import ExperimentsConfig
 
 
 def _cfg(**kw):
@@ -27,17 +28,12 @@ def _inputs(cfg, hidden=(4, 4)):
         y = (x[:, 0] + rng.normal(0, 0.5, n) > 0).astype(int)
         return pd.DataFrame({"a": x[:, 0], "b": x[:, 1], "c": x[:, 2], "Label": y})
 
-    return ExperimentInputs(
-        train=frame(80),
-        val=frame(40),
-        test=None,
-        full=None,
-        full_cols=(),
+    return make_inputs(
+        frame(80),
+        frame(40),
         features=("a", "b", "c"),
         label="Label",
         baseline=mlp.MLPConfig(hidden=hidden),
-        train_cfg=mlp.TrainConfig(3, 2),
-        expert=None,
         seed=0,
         cfg=cfg,
     )

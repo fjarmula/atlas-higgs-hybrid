@@ -244,3 +244,17 @@ def test_table_scores_rows_and_outcomes_keys():
     assert list(scored["test"]) == ["rows", "outcomes"]
     assert list(scored["test"]["rows"]) == list(scored["test"]["outcomes"])
     assert len(scored["test"]["rows"]) == 5
+
+
+def test_decide_default_band_unchanged_and_validated():
+    rng = np.random.default_rng(0)
+    p = np.clip(rng.uniform(0, 1, 200), 0, 1)
+    expert = rng.choice([0, 1, UNCERTAIN], 200)
+    a = hybrid.decide(p, expert)
+    b = hybrid.decide(p, expert, low=0.20, high=0.80)
+    assert np.array_equal(a.decision, b.decision)
+    wide = hybrid.decide(p, expert, low=0.5, high=0.5)
+    assert (wide.reason != hybrid.BAND).all()
+    for low, high in [(-0.1, 0.8), (0.6, 0.8), (0.2, 0.4), (0.2, 1.1)]:
+        with pytest.raises(ValueError, match="band"):
+            hybrid.decide(p, expert, low=low, high=high)

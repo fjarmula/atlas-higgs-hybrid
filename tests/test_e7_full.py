@@ -1,11 +1,12 @@
+from dataclasses import replace
+
 import numpy as np
 import pandas as pd
 import pytest
+from conftest import make_inputs, small_expert
 
 from atlas_hybrid.experiments import e7_full
-from atlas_hybrid.experiments.common import ExperimentInputs, ExperimentsConfig
-from atlas_hybrid.mlp import MLPConfig, TrainConfig
-from atlas_hybrid.rules import ExpertConfig, FactSpec, Rule
+from atlas_hybrid.experiments.common import ExperimentsConfig
 
 BRIEF = ("PRI_tau_pt", "PRI_met")
 FULL = ("PRI_tau_pt", "PRI_met", "DER_mass_vis", "PRI_jet_num")
@@ -29,25 +30,14 @@ def _inputs():
         k: full[full["split"] == k][["EventId", *BRIEF, "label"]].sample(frac=1, random_state=1)
         for k in ("train", "val", "test")
     }
-    expert = ExpertConfig(
-        facts=(FactSpec("PRI_tau_pt", (0.5,), ("low", "high")),),
-        rules=(
-            Rule("R1", ("PRI_tau_pt:high",), 1, "high pt"),
-            Rule("R2", ("PRI_tau_pt:low",), 0, "low pt"),
-        ),
-    )
-    return ExperimentInputs(
-        train=parts["train"],
-        val=parts["val"],
+    return make_inputs(
+        parts["train"],
+        parts["val"],
         test=parts["test"],
         full=full,
         full_cols=FULL,
         features=BRIEF,
-        label="label",
-        baseline=MLPConfig(hidden=(4,)),
-        train_cfg=TrainConfig(3, 2),
-        expert=expert,
-        seed=42,
+        expert=small_expert("PRI_tau_pt", (0.5,)),
         cfg=ExperimentsConfig(seeds=(0, 1), workers=1),
     )
 
@@ -86,7 +76,7 @@ def test_run_shapes_and_render():
 
 
 def test_run_requires_full_and_test():
-    from dataclasses import replace
-
     with pytest.raises(ValueError):
         e7_full.run(replace(_inputs(), full=None))
+    with pytest.raises(ValueError):
+        e7_full.run(replace(_inputs(), test=None))

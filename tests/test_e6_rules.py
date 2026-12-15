@@ -1,17 +1,16 @@
 import numpy as np
 import pandas as pd
 import pytest
+from conftest import make_inputs, small_expert
 
 from atlas_hybrid.experiments import e6_rules
-from atlas_hybrid.experiments.common import ExperimentInputs, ExperimentsConfig
-from atlas_hybrid.mlp import MLPConfig, TrainConfig
+from atlas_hybrid.experiments.common import ExperimentsConfig
 from atlas_hybrid.rules import ExpertConfig, ExpertSystem, FactSpec, Rule
 
 FEATURES = ("DER_mass_vis", "PRI_tau_pt", "PRI_met")
-FACTS = (FactSpec("DER_mass_vis", (0.3, 0.7), ("LOW", None, "HIGH")),)
-R1 = Rule("R1", ("DER_mass_vis:HIGH",), 1, "t")
-R2 = Rule("R2", ("DER_mass_vis:LOW",), 0, "t")
-FROZEN = ExpertConfig(FACTS, (R1, R2))
+FROZEN = small_expert("DER_mass_vis")
+FACTS = FROZEN.facts
+R1, R2 = FROZEN.rules
 # Renames the unnamed middle interval and adds one rule on it; R1 and R2 are untouched.
 RENAMED = ExpertConfig(
     (FactSpec("DER_mass_vis", (0.3, 0.7), ("LOW", "MID", "HIGH")),),
@@ -64,16 +63,12 @@ def test_top_confident_accuracy_takes_largest_margins():
 
 def test_run_on_tiny_frames_reports_every_key():
     train, val, test = _frame(seed=0), _frame(seed=1), _frame(seed=2)
-    inputs = ExperimentInputs(
-        train=train,
-        val=val,
+    inputs = make_inputs(
+        train,
+        val,
         test=test,
-        full=None,
-        full_cols=(),
         features=FEATURES,
         label="Label",
-        baseline=MLPConfig(hidden=(4,)),
-        train_cfg=TrainConfig(max_epochs=3, patience=2),
         expert=FROZEN,
         seed=0,
         cfg=ExperimentsConfig(workers=1, expert_variants=(("R1-R4+R3", RENAMED),)),

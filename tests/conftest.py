@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from atlas_hybrid.config import Config, DataConfig, SplitConfig
+from atlas_hybrid.experiments.common import ExperimentInputs, ExperimentsConfig
 from atlas_hybrid.mlp import MLPConfig, TrainConfig
 from atlas_hybrid.rules import ExpertConfig, FactSpec, Rule
 from atlas_hybrid.tuning import TuningConfig
@@ -65,6 +66,37 @@ def make_tuning(n_trials=4):
         batch_size=(16, 32),
         weight_decay=(1e-6, 1e-3),
     )
+
+
+def small_expert(feature="f0", quantiles=(0.3, 0.7), high_class=1, levels=None):
+    """Two-rule expert on one feature: the top level predicts `high_class`, the bottom level
+    the other class. The default levels leave the middle interval unnamed (uncertain)."""
+    levels = levels or (("LOW", None, "HIGH") if len(quantiles) == 2 else ("low", "high"))
+    low, high = levels[0], levels[-1]
+    return ExpertConfig(
+        facts=(FactSpec(feature, quantiles, levels),),
+        rules=(
+            Rule("R1", (f"{feature}:{high}",), high_class, "test"),
+            Rule("R2", (f"{feature}:{low}",), 1 - high_class, "test"),
+        ),
+    )
+
+
+def make_inputs(train, val, **overrides):
+    """ExperimentInputs with the defaults the experiment tests share; pass only what differs."""
+    base = dict(
+        test=None,
+        full=None,
+        full_cols=(),
+        features=("f0", "f1"),
+        label="label",
+        baseline=MLPConfig(hidden=(4,)),
+        train_cfg=TrainConfig(3, 2),
+        expert=None,
+        seed=42,
+        cfg=ExperimentsConfig(workers=1),
+    )
+    return ExperimentInputs(train=train, val=val, **{**base, **overrides})
 
 
 @pytest.fixture

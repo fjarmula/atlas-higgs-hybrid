@@ -1,11 +1,10 @@
 import numpy as np
 import pandas as pd
 import pytest
+from conftest import make_inputs, small_expert
 
 from atlas_hybrid.experiments import e5_weighting as e5
 from atlas_hybrid.experiments.common import ExperimentInputs, ExperimentsConfig
-from atlas_hybrid.mlp import MLPConfig, TrainConfig
-from atlas_hybrid.rules import ExpertConfig, FactSpec, Rule
 
 
 def test_train_pos_weight_and_threshold():
@@ -25,22 +24,13 @@ def _frame(seed: int, n: int = 150) -> pd.DataFrame:
 
 
 def _inputs(with_test: bool) -> ExperimentInputs:
-    expert = ExpertConfig(
-        facts=(FactSpec("A", (0.25, 0.75), ("LOW", None, "HIGH")),),
-        rules=(Rule("R1", ("A:HIGH",), 1, "t"), Rule("R2", ("A:LOW",), 0, "t")),
-    )
-    return ExperimentInputs(
-        train=_frame(0),
-        val=_frame(1),
+    return make_inputs(
+        _frame(0),
+        _frame(1),
         test=_frame(2) if with_test else None,
-        full=None,
-        full_cols=(),
         features=("A", "B"),
         label="Label",
-        baseline=MLPConfig(hidden=(4,)),
-        train_cfg=TrainConfig(3, 2),
-        expert=expert,
-        seed=42,
+        expert=small_expert("A", (0.25, 0.75)),
         cfg=ExperimentsConfig(seeds=(0, 1), workers=1),
     )
 

@@ -1,11 +1,10 @@
 import numpy as np
 import pandas as pd
 import pytest
+from conftest import make_inputs, small_expert
 
 from atlas_hybrid.experiments import e3_ensemble
-from atlas_hybrid.experiments.common import ExperimentInputs, ExperimentsConfig
-from atlas_hybrid.mlp import MLPConfig, TrainConfig
-from atlas_hybrid.rules import ExpertConfig, FactSpec, Rule
+from atlas_hybrid.experiments.common import ExperimentsConfig
 
 
 def _frame(rng, n):
@@ -16,21 +15,10 @@ def _frame(rng, n):
 
 def _inputs(seeds=(0, 1, 2, 3), ensemble_size=2):
     rng = np.random.default_rng(0)
-    expert = ExpertConfig(
-        facts=(FactSpec("f0", (0.3, 0.7), ("LOW", None, "HIGH")),),
-        rules=(Rule("R1", ("f0:LOW",), 1, "test"), Rule("R2", ("f0:HIGH",), 0, "test")),
-    )
-    return ExperimentInputs(
-        train=_frame(rng, 120),
-        val=_frame(rng, 80),
-        test=None,
-        full=None,
-        full_cols=(),
-        features=("f0", "f1"),
-        label="label",
-        baseline=MLPConfig(hidden=(4,)),
-        train_cfg=TrainConfig(3, 2),
-        expert=expert,
+    return make_inputs(
+        _frame(rng, 120),
+        _frame(rng, 80),
+        expert=small_expert(high_class=0),
         seed=0,
         cfg=ExperimentsConfig(seeds=seeds, ensemble_size=ensemble_size, workers=1),
     )

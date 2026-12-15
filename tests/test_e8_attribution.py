@@ -3,24 +3,17 @@ from dataclasses import replace
 import numpy as np
 import pandas as pd
 import pytest
+from conftest import make_inputs, small_expert
 
 from atlas_hybrid.experiments import e8_attribution as e8
-from atlas_hybrid.experiments.common import ExperimentInputs, ExperimentsConfig
-from atlas_hybrid.mlp import MLPConfig, TrainConfig
-from atlas_hybrid.rules import ExpertConfig, FactSpec, Rule
+from atlas_hybrid.experiments.common import ExperimentsConfig
 
 BRIEF = ("PRI_tau_pt", "PRI_met")
 EXTRAS = ("DER_mass_vis", "PRI_jet_num", "PRI_lep_pt", "PRI_jet_all_pt")
 FULL = BRIEF + EXTRAS
 GROUPS = (("mass", ("DER_mass_vis", "PRI_lep_pt")), ("jets", ("PRI_jet_num", "PRI_jet_all_pt")))
 
-EXPERT = ExpertConfig(
-    facts=(FactSpec("PRI_tau_pt", (0.5,), ("low", "high")),),
-    rules=(
-        Rule("R1", ("PRI_tau_pt:high",), 1, "high pt"),
-        Rule("R2", ("PRI_tau_pt:low",), 0, "low pt"),
-    ),
-)
+EXPERT = small_expert("PRI_tau_pt", (0.5,))
 
 
 def _inputs(**cfg_kw):
@@ -45,18 +38,13 @@ def _inputs(**cfg_kw):
         feature_groups=GROUPS,
         **cfg_kw,
     )
-    return ExperimentInputs(
-        train=parts["train"],
-        val=parts["val"],
-        test=None,
+    return make_inputs(
+        parts["train"],
+        parts["val"],
         full=full,
         full_cols=FULL,
         features=BRIEF,
-        label="label",
-        baseline=MLPConfig(hidden=(4,)),
-        train_cfg=TrainConfig(3, 2),
         expert=EXPERT,
-        seed=42,
         cfg=cfg,
     )
 
