@@ -60,9 +60,10 @@ findings:
 figures:
 	uv run atlas figures
 
-# C7 report notebook: executes it top to bottom from the outputs above and saves outputs.
+# C7 report script (percent format, opens as a notebook in editors): runs top to bottom from
+# the outputs above and writes nothing (D49).
 notebook:
-	uv run python -c "from pathlib import Path; from atlas_hybrid.report import execute_notebook; execute_notebook(Path('notebooks/report.ipynb'))"
+	uv run python notebooks/report.py
 
 # C8 paper (D48): paper/paper.tex is local (gitignored, D6). Packs it with the figure PDFs it
 # includes into paper/overleaf.zip for upload; builds paper/paper.pdf too if tectonic exists.

@@ -139,23 +139,3 @@ def study_figures(cfg: Config) -> dict[str, Figure]:
 def study_markdown(cfg: Config, name: str) -> str:
     """A tracked study table (`results/study/<name>.md`) as written by its stage."""
     return (cfg.root / "results" / "study" / f"{name}.md").read_text()
-
-
-def execute_notebook(path: Path, timeout: int = 600) -> None:
-    """Run a notebook top to bottom in a fresh kernel and save it with its outputs.
-
-    No timing metadata is recorded, so a rerun on the same outputs writes the same bytes.
-    nbclient is a dev dependency (only `make notebook` needs it), so it is imported here.
-    """
-    import nbformat
-    from nbclient import NotebookClient
-
-    nb = nbformat.read(path, as_version=4)
-    NotebookClient(
-        nb,
-        timeout=timeout,
-        kernel_name="python3",
-        record_timing=False,
-        resources={"metadata": {"path": str(path.parent)}},
-    ).execute()
-    nbformat.write(nb, path)
