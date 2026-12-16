@@ -150,7 +150,7 @@ is added. Ranked by value; "S" is a Sonnet subagent, "H" a Haiku subagent.
 
 | # | Evidence | Change | Reason | Risk | By |
 |---|---|---|---|---|---|
-| 1 | `cli.py:150-158` (expert scores), `:193-204` (hybrid rows), `:265-278` (`_five_rows`), `:329-336` (final rows), `:422-429` (review queue) | Move into `rules.py`, `hybrid.py` and `findings.py` as pure functions; `cli.py` keeps file I/O only | The C7 notebook may call library functions only (CLAUDE.md); `cli.py` says it holds no logic | Dict key order changes a JSON byte; checked by `make reproduce` | S |
+| 1 | `cli.py:150-158` (expert scores), `:193-204` (hybrid rows), `:265-278` (`_five_rows`), `:329-336` (final rows), `:422-429` (review queue) | Move into `rules.py` (now `expert.py`), `hybrid.py` and `findings.py` as pure functions; `cli.py` keeps file I/O only | The C7 notebook may call library functions only (CLAUDE.md); `cli.py` says it holds no logic | Dict key order changes a JSON byte; checked by `make reproduce` | S |
 | 2 | `experiments/common.py:190`, `study.py:323`, `e6_rules.py:251`, `e9_expert_extra.py:180` | One `tables.markdown_rows(rows)`; `findings.py` stops importing `experiments.common` | Four copies of one line; the C6 module should not depend on the experiment package | None: same function | S |
 | 3 | `study.py:143` `spread` = `common.py:145` `summarize` | One `metrics.seed_summary`, used by the probe and E2 to E8 | Identical code in two places | None | S |
 | 4 | `common.py:64` `ExperimentInputs.split`, `common.py:194` `Experiment`, `study.py:118-140` unused `probs`, `e4_derived.py:99-100` always-true filter | Delete | Dead code a reader has to reason about | None | S |
