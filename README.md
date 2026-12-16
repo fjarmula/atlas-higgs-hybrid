@@ -9,7 +9,8 @@ events to human review are compared on the same 4,000 held-out events.
 
 ## Results
 
-Test split, 4,000 events. Unweighted metrics; Recall* counts only accepted true signal.
+Test split, 4,000 events. Unweighted metrics. Recall* is accepted true signal divided by
+all true signal, so reviewed signal counts as missed.
 
 | System | Coverage | Accuracy on decided | Recall* | Reviews |
 |---|---|---|---|---|
@@ -19,10 +20,10 @@ Test split, 4,000 events. Unweighted metrics; Recall* counts only accepted true 
 | Tuned MLP | 1.000 | 0.784 | 0.619 | 0 |
 | Tuned hybrid | 0.637 | 0.861 | 0.333 | 1451 |
 
-- The hybrid is more accurate than either part because it abstains. At equal coverage,
-  the MLP's own confidence does slightly better (0.016 on validation; 0.007 on test, with
-  a 95% interval that includes zero), as Chow's reject rule predicts for a calibrated
-  model.
+- The hybrid's accuracy on decided events is higher because it abstains on a third of
+  the events. At equal coverage, the MLP's own confidence does slightly better (0.016 on
+  validation; 0.007 on test, with a 95% interval that includes zero), as Chow's reject
+  rule predicts for a calibrated model.
 - Hyperparameter search made no difference in accuracy, only small Recall* and coverage
   shifts; most changes stay within the seed noise of 0.0027 macro-F1.
 - The four inputs likely set the limit: the MLP's validation error (0.228, mean of 10
