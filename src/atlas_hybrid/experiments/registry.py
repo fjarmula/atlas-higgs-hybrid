@@ -1,4 +1,4 @@
-"""Registry of the experiments E1 to E12 (PLAN C5b, C6c and C7). One module per experiment,
+"""Registry of the experiments E1 to E16 (PLAN C5b, C6c, C7 and C8). One module per experiment,
 each with `run(inputs) -> dict` and `render(results) -> str`; the cli writes the files."""
 
 from __future__ import annotations
@@ -19,6 +19,10 @@ from atlas_hybrid.experiments import (
     e10_calibration,
     e11_scaling,
     e12_threshold,
+    e13_test_selective,
+    e14_rule_information,
+    e15_bayes_bracket,
+    e16_regions,
 )
 from atlas_hybrid.experiments.common import ExperimentInputs
 
@@ -33,6 +37,8 @@ class Spec:
     needs_full: bool = False
     # Extra challenge events outside the frozen split (E11 diagnostic only).
     needs_pool: bool = False
+    # Rescores the saved per-event outputs (results/runs/); C8 study rows, no refit (D51).
+    needs_saved: bool = False
 
 
 REGISTRY: dict[str, Spec] = {
@@ -50,5 +56,28 @@ REGISTRY: dict[str, Spec] = {
         Spec("e10", e10_calibration.run, e10_calibration.render),
         Spec("e11", e11_scaling.run, e11_scaling.render, needs_pool=True),
         Spec("e12", e12_threshold.run, e12_threshold.render),
+        Spec(
+            "e13",
+            e13_test_selective.run,
+            e13_test_selective.render,
+            scores_test=True,
+            needs_saved=True,
+        ),
+        Spec(
+            "e14",
+            e14_rule_information.run,
+            e14_rule_information.render,
+            scores_test=True,
+            needs_saved=True,
+        ),
+        Spec("e15", e15_bayes_bracket.run, e15_bayes_bracket.render, needs_pool=True),
+        Spec(
+            "e16",
+            e16_regions.run,
+            e16_regions.render,
+            scores_test=True,
+            needs_full=True,
+            needs_saved=True,
+        ),
     )
 }

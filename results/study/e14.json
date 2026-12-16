@@ -1,0 +1,125 @@
+{
+  "setup": {
+    "source": "saved per-event outputs of the baseline hybrid (seed 42)",
+    "folds": 5,
+    "fold_seed": 42
+  },
+  "calibration_val": {
+    "logloss_p": 0.4641,
+    "logloss_p_expert": 0.4644,
+    "gain": -0.0002,
+    "coef_logit_p": 0.9627,
+    "coef_expert_1": 0.1355,
+    "coef_expert_0": 0.0921
+  },
+  "test_selective": {
+    "coverage": 0.6445,
+    "hybrid_accuracy": 0.8569,
+    "mlp_accuracy": 0.8638,
+    "p_expert_accuracy": 0.8638
+  },
+  "disagreements": {
+    "val": {
+      "n": 172,
+      "signal": 90,
+      "expert_right": 0.3372,
+      "mlp_right": 0.6628
+    },
+    "test": {
+      "n": 197,
+      "signal": 94,
+      "expert_right": 0.3452,
+      "mlp_right": 0.6548
+    }
+  },
+  "per_rule": {
+    "val": [
+      {
+        "fired": "R1",
+        "n": 557,
+        "expert_accuracy": 0.7271,
+        "mlp_accuracy": 0.7702,
+        "disagree_share": 0.1544
+      },
+      {
+        "fired": "R2",
+        "n": 320,
+        "expert_accuracy": 0.925,
+        "mlp_accuracy": 0.9437,
+        "disagree_share": 0.0312
+      },
+      {
+        "fired": "R2;R4",
+        "n": 81,
+        "expert_accuracy": 0.9877,
+        "mlp_accuracy": 0.9877,
+        "disagree_share": 0.0
+      },
+      {
+        "fired": "R3",
+        "n": 369,
+        "expert_accuracy": 0.8022,
+        "mlp_accuracy": 0.8482,
+        "disagree_share": 0.1599
+      },
+      {
+        "fired": "R3;R4",
+        "n": 386,
+        "expert_accuracy": 0.8912,
+        "mlp_accuracy": 0.8912,
+        "disagree_share": 0.0155
+      },
+      {
+        "fired": "R4",
+        "n": 678,
+        "expert_accuracy": 0.7714,
+        "mlp_accuracy": 0.7847,
+        "disagree_share": 0.0162
+      }
+    ],
+    "test": [
+      {
+        "fired": "R1",
+        "n": 569,
+        "expert_accuracy": 0.703,
+        "mlp_accuracy": 0.7645,
+        "disagree_share": 0.167
+      },
+      {
+        "fired": "R2",
+        "n": 297,
+        "expert_accuracy": 0.9327,
+        "mlp_accuracy": 0.9259,
+        "disagree_share": 0.0337
+      },
+      {
+        "fired": "R2;R4",
+        "n": 81,
+        "expert_accuracy": 0.9877,
+        "mlp_accuracy": 0.9877,
+        "disagree_share": 0.0
+      },
+      {
+        "fired": "R3",
+        "n": 389,
+        "expert_accuracy": 0.8149,
+        "mlp_accuracy": 0.874,
+        "disagree_share": 0.162
+      },
+      {
+        "fired": "R3;R4",
+        "n": 421,
+        "expert_accuracy": 0.8789,
+        "mlp_accuracy": 0.8907,
+        "disagree_share": 0.0404
+      },
+      {
+        "fired": "R4",
+        "n": 678,
+        "expert_accuracy": 0.792,
+        "mlp_accuracy": 0.792,
+        "disagree_share": 0.0177
+      }
+    ]
+  }
+}
