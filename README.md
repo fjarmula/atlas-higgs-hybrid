@@ -63,9 +63,10 @@ Run the stages in this order. Each reads `configs/default.toml` and writes under
 - `make figures`: the study figures from tracked results. Writes `results/figures/c6_*`,
   `c6c_feature_attribution` and `c7_*`. Trains nothing.
 
-`notebooks/report.ipynb` shows the main table, figures, worked cases, tuning summary and
-study figures. It calls `atlas_hybrid.report` only and needs the outputs above, including
-the git-ignored `results/runs/`.
+`notebooks/report.py` is a percent-format script (`# %%` cells open as notebook cells in
+VS Code and Jupyter; `make notebook` runs it, D49). It shows the main table, figures, worked
+cases, tuning summary and study figures, calls `atlas_hybrid.report` only, and needs the
+outputs above, including the git-ignored `results/runs/`. Outputs are not tracked.
 
 `make reproduce` runs every stage above in order, then fails if any file under `results/`
 differs from git or is new. It takes tens of minutes, mostly in tuning and the
@@ -104,7 +105,7 @@ src/atlas_hybrid/        library code, one module per concern
   experiments/           E1 to E12, with registry.py and common.py
 data/raw/                raw CERN file, downloaded by `make data` (git-ignored)
 data/processed/          event table with the frozen split, built by `make data` (git-ignored)
-notebooks/report.ipynb   report notebook (C7)
+notebooks/report.py      report notebook as a `# %%` script (C7, D49)
 tests/                   pytest suite; synthetic frames only, no downloads
 configs/default.toml     every setting that affects a number in results/
 docs/PLAN.md             stages, requirements, checkpoints

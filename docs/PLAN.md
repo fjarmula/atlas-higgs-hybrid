@@ -184,13 +184,13 @@ moved out of `cli.py` gained docstrings and tests, so `src/` is about line-neutr
 (+271/-266) while `cli.py` lost its scoring logic.
 
 ### C7. Notebook
-Thin `notebooks/report.ipynb` that calls the package and reproduces every number and figure.
+Thin `notebooks/report.py` (percent-format script, D49) that calls the package and reproduces every number and figure.
 
 Done:
-- `notebooks/report.ipynb` calls `atlas_hybrid.report` only: data card, rule base,
+- `notebooks/report.py` calls `atlas_hybrid.report` only: data card, rule base,
   five-row table (recomputed from `results/runs/` and checked against
   `results/final/summary.json`), loss and outcome figures, worked cases, tuning summary,
-  C6, C6c and C7 study figures. `make notebook` executes it (D47).
+  C6, C6c and C7 study figures. `make notebook` runs it (D49, which supersedes D47).
 - `atlas e10` (calibration) and `atlas e11` (data beyond the cap) port the C6b probes
   (D39, D44); `atlas e11` refuses extra events that overlap the frozen split
   (`data.extra_events`). F28, F29 supersede F22, F23.

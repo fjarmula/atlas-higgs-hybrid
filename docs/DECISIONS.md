@@ -517,3 +517,18 @@ record on 2026-12-16. Geifman and El-Yaniv 2017 is cited as arXiv:1705.08500 bec
 fetched pages did not show its venue. Of the D39 list, only Chow 1970, Geifman and
 El-Yaniv 2017, Guo et al. 2017 and Adam-Bourdarios et al. 2015 are cited; Bergstra et al.
 2011 (TPE), Akiba et al. 2019 (Optuna) and the CERN Open Data record are added.
+
+## D49. The report notebook is a percent-format script (supersedes D47)
+Choice: the report is `notebooks/report.py`, a plain Python file whose `# %%` and
+`# %% [markdown]` markers split it into cells. `make notebook` runs it with
+`uv run python notebooks/report.py`; it writes no file, so the `reproduce` check on
+`notebooks/` and `results/` stays. `notebooks/report.ipynb`, `report.execute_notebook` and
+the nbclient dev dependency are removed. ipykernel stays: VS Code needs it to run the
+`# %%` cells interactively. The `%matplotlib inline` magic is dropped (a syntax error in a
+script); `plots` already selects the Agg backend, so nothing blocks without a display.
+Alternatives: keep the .ipynb with tracked outputs (D47: readable on GitHub, but a large
+JSON diff for every figure change and an extra executor dependency); jupytext to keep both
+files in step (one more tool, two files to review).
+Why: asked by the user (2026-12-16). Outputs are no longer tracked, so a reader runs the
+script, or opens it as a notebook, to see the figures. The brief's "runnable notebook" is
+met because editors open `# %%` files as notebooks; the diff is plain text.
