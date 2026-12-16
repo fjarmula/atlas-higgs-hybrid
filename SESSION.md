@@ -4,14 +4,13 @@ Living handoff note. Update it at every checkpoint; keep it short. History lives
 
 ## Now
 
-- **Stage:** C7 notebook (PLAN C7, D43 to D47), submitted for review.
-- **Branch:** `feat/c7-notebook`.
+- **Stage:** C8 paper (PLAN C8), in progress.
+- **Branch:** `docs/c8-paper`.
 
 ## Next
 
-User review of C7; then PR and `pr-reviewer`. Then C8 paper: claims and figures in
-FINDINGS "C6 summary", "C6c summary", F24 and F28 to F30 (cite F28, F29, not F22, F23);
-the notebook `notebooks/report.ipynb` shows every table and figure.
+Write `paper/paper.tex` (local, gitignored) from FINDINGS "C6 summary", "C6c summary",
+F24 and F28 to F30 (cite F28, F29, not F22, F23); `make paper`; checkpoint.
 
 ## Open questions for the user
 
@@ -48,3 +47,4 @@ None.
 | 2026-12-15 | C6d | Submitted for review (D42) |
 | 2026-12-15 | C6d | Merged via PR #12 |
 | 2026-12-15 | C7 | Submitted for review (D43 to D47, F28 to F30) |
+| 2026-12-15 | C7 | Merged via PR #13 |
