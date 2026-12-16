@@ -5,7 +5,8 @@ Callers must pass training rows only; nothing here looks at the `split` column.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import functools
+from collections.abc import Callable, Sequence
 
 import matplotlib
 
@@ -30,6 +31,33 @@ BACKGROUND_COLOR = to_hex(matplotlib.colormaps[SEQUENTIAL_CMAP](0.65))  # orange
 INK = "#666666"
 REVIEW_COLOR = "#bbbbbb"
 MIN_CELL_EVENTS = 30
+
+# Paper figures are drawn at the width they are printed (D54): one column of the two-column
+# A4 layout is about 3.3 in, the full text width about 6.85 in. At print size, 8 pt labels
+# and 7 pt ticks stay readable; a figure drawn at 7 in and shrunk to a column was 3 to 4 pt.
+COLUMN_IN = 3.3
+TEXT_IN = 6.85
+PRINT_RC = {
+    "font.size": 8,
+    "axes.labelsize": 8,
+    "axes.titlesize": 8,
+    "xtick.labelsize": 7,
+    "ytick.labelsize": 7,
+    "legend.fontsize": 7,
+    "lines.linewidth": 1.3,
+    "lines.markersize": 4,
+}
+
+
+def _print_size(fn: Callable[..., Figure]) -> Callable[..., Figure]:
+    """Build the figure under PRINT_RC; fonts are fixed when each artist is created."""
+
+    @functools.wraps(fn)
+    def wrapped(*args, **kwargs) -> Figure:
+        with matplotlib.rc_context(PRINT_RC):
+            return fn(*args, **kwargs)
+
+    return wrapped
 
 
 def _style(ax) -> None:
@@ -100,9 +128,10 @@ def signal_fraction_map(train: pd.DataFrame, x: str, y: str, bins: int = 10) -> 
     return fig
 
 
+@_print_size
 def loss_curves(history: pd.DataFrame, best_epoch: int) -> Figure:
     """Train and validation loss per epoch, with the epoch whose weights were kept."""
-    fig = Figure(figsize=(6, 4), layout="constrained")
+    fig = Figure(figsize=(COLUMN_IN, 2.3), layout="constrained")
     ax = fig.subplots()
     ax.plot(history["epoch"], history["train_loss"], color=INK, lw=1.5, label="train")
     ax.plot(history["epoch"], history["val_loss"], color=SIGNAL_COLOR, lw=1.5, label="validation")
@@ -117,6 +146,7 @@ def loss_curves(history: pd.DataFrame, best_epoch: int) -> Figure:
 OUTCOME_COLORS = {"correct": SIGNAL_COLOR, "incorrect": BACKGROUND_COLOR, "review": REVIEW_COLOR}
 
 
+@_print_size
 def outcome_bars(counts: dict[str, dict[str, int]]) -> Figure:
     """Horizontal stacked bars: number of events correct, incorrect and in review per system.
 
@@ -124,7 +154,7 @@ def outcome_bars(counts: dict[str, dict[str, int]]) -> Figure:
     in the order given.
     """
     systems = list(counts)
-    fig = Figure(figsize=(7, 0.6 * len(systems) + 1.4), layout="constrained")
+    fig = Figure(figsize=(COLUMN_IN, 0.38 * len(systems) + 0.9), layout="constrained")
     ax = fig.subplots()
     ypos = np.arange(len(systems))[::-1]
     totals = [sum(counts[s].values()) for s in systems]
@@ -135,14 +165,14 @@ def outcome_bars(counts: dict[str, dict[str, int]]) -> Figure:
         n = np.array([counts[s][outcome] for s in systems], dtype=float)
         ax.barh(ypos, n, left=left, color=color, edgecolor="white", lw=1.0, label=outcome)
         for y, x0, w in zip(ypos, left, n, strict=True):
-            if w >= 0.06 * totals[0]:
+            if w >= 0.08 * totals[0]:
                 ax.text(
                     x0 + w / 2,
                     y,
                     f"{int(w):,}",
                     ha="center",
                     va="center",
-                    fontsize=8,
+                    fontsize=7,
                     color=_text_color(color),
                 )
         left += n
@@ -154,9 +184,10 @@ def outcome_bars(counts: dict[str, dict[str, int]]) -> Figure:
     return fig
 
 
+@_print_size
 def tuning_best_so_far(best_so_far: pd.DataFrame, baseline_macro_f1: float) -> Figure:
     """Best-so-far validation macro-F1 per trial for TPE and random search, plus raw scores."""
-    fig = Figure(figsize=(7, 4.2), layout="constrained")
+    fig = Figure(figsize=(COLUMN_IN, 2.4), layout="constrained")
     ax = fig.subplots()
     for sampler, color, name in (
         ("tpe", SIGNAL_COLOR, "TPE"),
@@ -164,7 +195,7 @@ def tuning_best_so_far(best_so_far: pd.DataFrame, baseline_macro_f1: float) -> F
     ):
         d = best_so_far[best_so_far["sampler"] == sampler].sort_values("trial")
         ax.plot(d["trial"], d["macro_f1"], "o", color=color, ms=3, alpha=0.3, lw=0)
-        ax.step(d["trial"], d["best_so_far"], where="post", color=color, lw=2, label=name)
+        ax.step(d["trial"], d["best_so_far"], where="post", color=color, lw=1.6, label=name)
     ax.axhline(baseline_macro_f1, color=INK, ls="--", lw=1.0, label="baseline config")
     ax.set_ylim(baseline_macro_f1 - 0.02, None)
     ax.set_xlabel("trial")
@@ -174,11 +205,12 @@ def tuning_best_so_far(best_so_far: pd.DataFrame, baseline_macro_f1: float) -> F
     return fig
 
 
+@_print_size
 def band_sweep(e1: dict) -> Figure:
     """Accuracy on decided events vs coverage as the review band widens, hybrid vs MLP."""
     rows = e1["per_band"]
     cov = [r["coverage"] for r in rows]
-    fig = Figure(figsize=(7, 4.8), layout="constrained")
+    fig = Figure(figsize=(COLUMN_IN, 3.4), layout="constrained")
     ax = fig.subplots()
     ax.plot(
         cov,
@@ -203,21 +235,25 @@ def band_sweep(e1: dict) -> Figure:
             ax.scatter(
                 [r["coverage"]],
                 [r["accuracy"]],
-                s=170,
+                s=90,
                 facecolors="none",
                 edgecolors=INK,
                 linewidths=1.5,
                 zorder=5,
-                label="policy band 0.20 to 0.80",
+                label="policy band 0.20 to 0.80 (h = 0.30)",
             )
-        if any(abs(r["halfwidth"] - h) < 1e-9 for h in (0.0, 0.3, 0.45)):
+        if any(abs(r["halfwidth"] - h) < 1e-9 for h in (0.0, 0.45)):
+            # h = 0.30 is named by the circle's legend entry. h = 0 is at the right edge,
+            # so its label runs leftwards; h = 0.45 is the leftmost point, so its label runs
+            # rightwards under the nearly flat hybrid curve.
+            offset, align = ((-4, -12), "right") if r["halfwidth"] == 0.0 else ((0, -12), "left")
             ax.annotate(
-                f"h={r['halfwidth']:g}",
+                f"h = {r['halfwidth']:.2f}",
                 (r["coverage"], r["accuracy"]),
-                xytext=(-8, 8) if r["halfwidth"] == 0.0 else (-12, -16),
-                ha="right" if r["halfwidth"] == 0.0 else "left",
+                xytext=offset,
+                ha=align,
                 textcoords="offset points",
-                fontsize=8,
+                fontsize=7,
                 color=INK,
             )
     seeds = e1["expert_vs_mlp"]["per_seed"]
@@ -230,9 +266,10 @@ def band_sweep(e1: dict) -> Figure:
         zorder=4,
         label="expert R1-R4",
     )
+    ax.margins(y=0.12)
     ax.set_xlabel("coverage (share of events decided)")
     ax.set_ylabel("accuracy on decided (validation)")
-    ax.legend(frameon=False, loc="upper right")
+    ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0.0, 1.0), borderaxespad=0.2)
     _style(ax)
     return fig
 
@@ -423,6 +460,7 @@ def features_4_vs_30(e7: dict) -> Figure:
     return fig
 
 
+@_print_size
 def feature_attribution(e8: dict, seed_std: float) -> Figure:
     """Add-one gains per extra column (left) and the greedy forward-selection curve (right)."""
     setup = e8["setup"]
@@ -442,7 +480,7 @@ def feature_attribution(e8: dict, seed_std: float) -> Figure:
         ),
         key=lambda r: r[1],
     )  # ascending: barh draws the first row at the bottom, so the largest ends on top
-    fig = Figure(figsize=(12, 6.2), layout="constrained")
+    fig = Figure(figsize=(TEXT_IN, 4.6), layout="constrained")
     ax, bx = fig.subplots(1, 2, gridspec_kw={"width_ratios": [1, 1.1]})
     y = np.arange(len(rows))
     ax.barh(
@@ -454,7 +492,7 @@ def feature_attribution(e8: dict, seed_std: float) -> Figure:
         edgecolor="white",
         error_kw={"ecolor": INK, "lw": 1.0, "capsize": 2},
     )
-    ax.set_yticks(y, [r[0] for r in rows], fontsize=7)
+    ax.set_yticks(y, [r[0] for r in rows])
     ax.axvline(
         setup["noise_factor"] * seed_std,
         color=INK,
@@ -467,7 +505,7 @@ def feature_attribution(e8: dict, seed_std: float) -> Figure:
     handles.append(
         Line2D([], [], color=INK, ls="--", lw=1.0, label=f"{setup['noise_factor']:g} x seed std")
     )
-    ax.legend(handles=handles, frameon=False, fontsize=8, loc="lower right")
+    ax.legend(handles=handles, frameon=False, loc="lower right")
     ax.set_xlabel("gain in validation macro-F1 over the 4 inputs")
     _style(ax)
 
@@ -481,28 +519,26 @@ def feature_attribution(e8: dict, seed_std: float) -> Figure:
         [ref4] + [s["macro_f1"] for s in steps],
         color=SIGNAL_COLOR,
         marker="o",
-        ms=5,
         lw=1.4,
     )
     bx.axhline(ref30, color=INK, ls="--", lw=1.0)
     bx.axhline(ref4, color=INK, ls=":", lw=1.0)
-    bx.text(xs[-1], ref30, "30 features", ha="right", va="bottom", fontsize=8, color=INK)
-    bx.text(xs[-1], ref4, "4 features", ha="right", va="bottom", fontsize=8, color=INK)
-    bx.set_xticks(
-        xs, ["4 features"] + [s["added"] for s in steps], rotation=35, ha="right", fontsize=8
-    )
+    bx.text(xs[-1], ref30, "30 features", ha="right", va="bottom", color=INK)
+    bx.text(xs[-1], ref4, "4 features", ha="right", va="bottom", color=INK)
+    bx.set_xticks(xs, ["4 features"] + [s["added"] for s in steps], rotation=35, ha="right")
     bx.set_ylabel("validation macro-F1 (mean of 3 seeds)")
-    bx.set_title("forward selection (chosen on validation, so optimistic)", fontsize=9, color=INK)
+    bx.set_title("forward selection (optimistic)", color=INK)
     _style(bx)
     return fig
 
 
+@_print_size
 def calibration(e10: dict) -> Figure:
     """Reliability of the baseline MLP (all seeds pooled) with the frozen band shaded."""
     rows = [r for r in e10["reliability_pooled"] if r["n"]]
     low, high = e10["setup"]["band"]
     m = e10["mean"]
-    fig = Figure(figsize=(5.6, 5.2), layout="constrained")
+    fig = Figure(figsize=(COLUMN_IN, 3.1), layout="constrained")
     ax = fig.subplots()
     for i, (lo, hi) in enumerate(((0.0, low), (high, 1.0))):
         ax.axvspan(
@@ -519,36 +555,35 @@ def calibration(e10: dict) -> Figure:
         [r["signal_fraction"] for r in rows],
         "o-",
         color=SIGNAL_COLOR,
-        ms=5,
-        lw=1.5,
         label="baseline MLP, validation",
     )
     ax.text(
         0.98,
         0.04,
-        f"ECE {m['raw']['ece_width']:.3f}, temperature {m['fitted_temperature']:.3f}\n"
-        f"accuracy outside the band {m['raw']['band_accuracy']:.3f} "
+        f"ECE {m['raw']['ece_width']:.3f}\ntemperature {m['fitted_temperature']:.3f}\n"
+        f"accuracy outside\nthe band {m['raw']['band_accuracy']:.3f}\n"
         f"({m['raw']['band_fraction']:.1%} of events)",
         transform=ax.transAxes,
         ha="right",
         va="bottom",
-        fontsize=8,
+        fontsize=7,
         color=INK,
     )
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.set_xlabel("mean predicted p in bin")
     ax.set_ylabel("signal fraction in bin")
-    ax.legend(frameon=False, loc="upper left", fontsize=8)
+    ax.legend(frameon=False, loc="upper left")
     _style(ax)
     return fig
 
 
+@_print_size
 def data_scaling(e11: dict) -> Figure:
     """Val macro-F1 and AUC against training-set size: MLP (mean +- std), HGB, best k-NN."""
     s = e11["setup"]
     sizes = [s["sizes"][k] for k in e11["mlp"]]
-    fig = Figure(figsize=(10, 4.4), layout="constrained")
+    fig = Figure(figsize=(0.75 * TEXT_IN, 2.5), layout="constrained")
     axes = fig.subplots(1, 2)
     for ax, key, name in zip(axes, ("macro_f1", "roc_auc"), ("macro-F1", "ROC AUC"), strict=True):
         ax.errorbar(
@@ -581,23 +616,36 @@ def data_scaling(e11: dict) -> Figure:
             label=f"k-NN, best k = {best[0]}",
         )
         ax.axvline(s["n_train_frozen"], color=INK, ls=":", lw=1.0)
+        ax.text(
+            s["n_train_frozen"],
+            1.0,
+            f" {s['n_train_frozen']:,} (training split)",
+            transform=ax.get_xaxis_transform(),
+            ha="left",
+            va="top",
+            fontsize=7,
+            color=INK,
+        )
         ax.set_xscale("log")
-        ax.set_xlabel("training events (dotted line: 12,000, the sample's training split)")
+        ax.set_xlabel("training events")
         ax.set_ylabel(f"validation {name}")
         _style(ax)
-    axes[0].legend(frameon=False, fontsize=8, loc="lower right")
+    axes[0].legend(frameon=False, loc="lower right")
     return fig
 
 
+@_print_size
 def threshold_sweep(e12: dict) -> Figure:
     """MLP (top) and hybrid (bottom) scores against the class threshold, seed means."""
     pts = e12["curve"]
     t = [r["threshold"] for r in pts]
     marks = e12["marks"]
-    fig = Figure(figsize=(7.5, 7), layout="constrained")
+    fig = Figure(figsize=(COLUMN_IN, 4.6), layout="constrained")
     ax, bx = fig.subplots(2, 1, sharex=True)
-    # Five distinct shades: a colour means the same quantity in both panels.
-    shades = iter(_sequential(5))
+    # Five shades, one per quantity. Neighbouring shades are given to different panels so
+    # the three lines that share a panel sit far apart on inferno; markers separate them too.
+    s0, s1, s2, s3, s4 = _sequential(5)
+    styles = iter(((s1, "o"), (s3, "s"), (s0, "o"), (s2, "s"), (s4, "^")))
     for a, keys in (
         (ax, (("macro_f1", "MLP macro-F1"), ("accuracy", "MLP accuracy"))),
         (
@@ -609,16 +657,18 @@ def threshold_sweep(e12: dict) -> Figure:
             ),
         ),
     ):
-        for (key, name), color in zip(keys, shades, strict=False):
+        for (key, name), (color, marker) in zip(keys, styles, strict=False):
             y = np.array([r[key] for r in pts])
-            a.plot(t, y, color=color, lw=1.6, label=name)
+            a.plot(t, y, color=color, marker=marker, ms=3.5, markevery=6, label=name)
             if f"{key}_std" in pts[0]:
                 sd = np.array([r[f"{key}_std"] for r in pts])
                 a.fill_between(t, y - sd, y + sd, color=color, alpha=0.2, lw=0)
         for name, style in (("brief", "-"), ("macro_f1_optimum", "--"), ("prior_shift", ":")):
             a.axvline(marks[name], color=INK, ls=style, lw=1.0)
-        a.legend(frameon=False, fontsize=8, loc="lower left")
+        a.legend(frameon=False, loc="lower left")
         _style(a)
+    # Room under the Recall* curve for the legend.
+    bx.set_ylim(0.0, 0.95)
     mark_handles = [
         Line2D([], [], color=INK, ls="-", lw=1.0, label="t = 0.50 (results table)"),
         Line2D(
@@ -638,8 +688,8 @@ def threshold_sweep(e12: dict) -> Figure:
             label=f"prior shift 1/(1+w) = {marks['prior_shift']:.3f} (class weighting)",
         ),
     ]
-    fig.legend(handles=mark_handles, loc="outside upper center", ncol=3, frameon=False, fontsize=8)
+    fig.legend(handles=mark_handles, loc="outside upper center", ncol=1, frameon=False)
     ax.set_ylabel("validation score")
     bx.set_ylabel("validation score")
-    bx.set_xlabel("class threshold t (MLP class is p >= t; band 0.20 / 0.80 fixed)")
+    bx.set_xlabel("class threshold t (MLP class is p >= t)")
     return fig

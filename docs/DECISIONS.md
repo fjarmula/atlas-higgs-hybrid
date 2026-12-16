@@ -586,3 +586,16 @@ Alternatives: have `atlas findings` emit each derived number (more code for five
 that a reader can recompute in one line).
 Why: the C8 review (B11) flagged these as untracked. They are reproducible from tracked
 files without running a model, which is what D39 protects.
+
+## D54. Paper figures are drawn at their printed width
+Choice: the eight figures the paper includes are built at the width LaTeX prints them
+(one column 3.3 in, full text width 6.85 in, the data-scaling figure at 0.75 of it) under
+one rc context in `plots.py`: 8 pt labels, 7 pt ticks, legends and annotations. In the
+threshold sweep the three hybrid lines take inferno shades that are not neighbours
+(0.10, 0.43, 0.75) and every line has its own marker. The band sweep names h = 0.30 in
+the legend entry of the policy-band circle and keeps its legend above the axes; its h = 0
+label runs leftwards so it stays inside the axes. Exploratory figures keep their sizes.
+Alternatives: keep 6 to 12 in figures and let LaTeX shrink them (text printed at 3 to 4 pt,
+second review); make every figure full width (doubles the page count of figures).
+Why: asked by the user ("Redraw figures", 2026-12-16, relayed by the coordinating session)
+after the second review; still inferno only (D50).

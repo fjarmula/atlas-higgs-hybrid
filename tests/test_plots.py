@@ -82,7 +82,7 @@ def test_band_sweep_marks_frozen_band_and_expert_point():
     fig = plots.band_sweep(_e1())
     ax = fig.axes[0]
     labels = [t.get_text() for t in ax.get_legend().get_texts()]
-    assert "policy band 0.20 to 0.80" in labels
+    assert "policy band 0.20 to 0.80 (h = 0.30)" in labels
     assert "expert R1-R4" in labels
     assert len(ax.lines) == 2
 
