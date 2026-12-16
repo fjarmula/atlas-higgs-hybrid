@@ -118,7 +118,7 @@ OUTCOME_COLORS = {"correct": SIGNAL_COLOR, "incorrect": BACKGROUND_COLOR, "revie
 
 
 def outcome_bars(counts: dict[str, dict[str, int]]) -> Figure:
-    """Horizontal stacked bars: share of events correct, incorrect and in review per system.
+    """Horizontal stacked bars: number of events correct, incorrect and in review per system.
 
     `counts` maps system name to `metrics.outcome_counts`; systems are drawn top to bottom
     in the order given.
@@ -127,25 +127,28 @@ def outcome_bars(counts: dict[str, dict[str, int]]) -> Figure:
     fig = Figure(figsize=(7, 0.6 * len(systems) + 1.4), layout="constrained")
     ax = fig.subplots()
     ypos = np.arange(len(systems))[::-1]
+    totals = [sum(counts[s].values()) for s in systems]
+    if len(set(totals)) != 1:
+        raise ValueError("every system must be scored on the same events")
     left = np.zeros(len(systems))
     for outcome, color in OUTCOME_COLORS.items():
-        share = np.array([counts[s][outcome] / sum(counts[s].values()) for s in systems])
-        ax.barh(ypos, share, left=left, color=color, edgecolor="white", lw=1.0, label=outcome)
-        for y, x0, w in zip(ypos, left, share, strict=True):
-            if w >= 0.06:
+        n = np.array([counts[s][outcome] for s in systems], dtype=float)
+        ax.barh(ypos, n, left=left, color=color, edgecolor="white", lw=1.0, label=outcome)
+        for y, x0, w in zip(ypos, left, n, strict=True):
+            if w >= 0.06 * totals[0]:
                 ax.text(
                     x0 + w / 2,
                     y,
-                    f"{w:.2f}",
+                    f"{int(w):,}",
                     ha="center",
                     va="center",
                     fontsize=8,
                     color=_text_color(color),
                 )
-        left += share
+        left += n
     ax.set_yticks(ypos, systems)
-    ax.set_xlim(0, 1)
-    ax.set_xlabel("share of events")
+    ax.set_xlim(0, totals[0])
+    ax.set_xlabel(f"test events (of {totals[0]:,})")
     fig.legend(loc="outside upper center", ncol=3, frameon=False)
     _style(ax)
     return fig
@@ -205,7 +208,7 @@ def band_sweep(e1: dict) -> Figure:
                 edgecolors=INK,
                 linewidths=1.5,
                 zorder=5,
-                label="frozen 0.20/0.80",
+                label="policy band 0.20 to 0.80",
             )
         if any(abs(r["halfwidth"] - h) < 1e-9 for h in (0.0, 0.3, 0.45)):
             ax.annotate(
@@ -426,6 +429,8 @@ def feature_attribution(e8: dict, seed_std: float) -> Figure:
     group_of = {f: g for g, cols in setup["groups"].items() for f in cols}
     groups = list(setup["groups"])
     palette = dict(zip(groups, _sequential(len(groups)), strict=False))
+    # Neighbouring inferno shades are close, so each group also gets its own hatch.
+    hatches = dict(zip(groups, ("", "//", "..", "xx", "\\\\", "++"), strict=False))
     rows = sorted(
         (
             (
@@ -445,6 +450,8 @@ def feature_attribution(e8: dict, seed_std: float) -> Figure:
         [r[1] for r in rows],
         xerr=[r[2] for r in rows],
         color=[palette[group_of[r[0]]] for r in rows],
+        hatch=[hatches[group_of[r[0]]] for r in rows],
+        edgecolor="white",
         error_kw={"ecolor": INK, "lw": 1.0, "capsize": 2},
     )
     ax.set_yticks(y, [r[0] for r in rows], fontsize=7)
@@ -454,12 +461,14 @@ def feature_attribution(e8: dict, seed_std: float) -> Figure:
         ls="--",
         lw=1.0,
     )
-    handles = [Patch(color=palette[g], label=g) for g in groups]
+    handles = [
+        Patch(facecolor=palette[g], hatch=hatches[g], edgecolor="white", label=g) for g in groups
+    ]
     handles.append(
         Line2D([], [], color=INK, ls="--", lw=1.0, label=f"{setup['noise_factor']:g} x seed std")
     )
     ax.legend(handles=handles, frameon=False, fontsize=8, loc="lower right")
-    ax.set_xlabel("Gain in val macro-F1 over the 4 features")
+    ax.set_xlabel("gain in validation macro-F1 over the 4 inputs")
     _style(ax)
 
     fwd = e8["forward"]
@@ -482,8 +491,8 @@ def feature_attribution(e8: dict, seed_std: float) -> Figure:
     bx.set_xticks(
         xs, ["4 features"] + [s["added"] for s in steps], rotation=35, ha="right", fontsize=8
     )
-    bx.set_ylabel("Val macro-F1 (mean of forward seeds)")
-    bx.set_title("forward selection: optimistic (selected on validation)", fontsize=9, color=INK)
+    bx.set_ylabel("validation macro-F1 (mean of 3 seeds)")
+    bx.set_title("forward selection (chosen on validation, so optimistic)", fontsize=9, color=INK)
     _style(bx)
     return fig
 
@@ -512,14 +521,14 @@ def calibration(e10: dict) -> Figure:
         color=SIGNAL_COLOR,
         ms=5,
         lw=1.5,
-        label="baseline MLP, val",
+        label="baseline MLP, validation",
     )
     ax.text(
         0.98,
         0.04,
         f"ECE {m['raw']['ece_width']:.3f}, temperature {m['fitted_temperature']:.3f}\n"
         f"accuracy outside the band {m['raw']['band_accuracy']:.3f} "
-        f"({m['raw']['band_fraction']:.0%} of events)",
+        f"({m['raw']['band_fraction']:.1%} of events)",
         transform=ax.transAxes,
         ha="right",
         va="bottom",
@@ -573,8 +582,8 @@ def data_scaling(e11: dict) -> Figure:
         )
         ax.axvline(s["n_train_frozen"], color=INK, ls=":", lw=1.0)
         ax.set_xscale("log")
-        ax.set_xlabel("training events (dotted: frozen train split)")
-        ax.set_ylabel(f"val {name}")
+        ax.set_xlabel("training events (dotted line: 12,000, the sample's training split)")
+        ax.set_ylabel(f"validation {name}")
         _style(ax)
     axes[0].legend(frameon=False, fontsize=8, loc="lower right")
     return fig
@@ -587,7 +596,8 @@ def threshold_sweep(e12: dict) -> Figure:
     marks = e12["marks"]
     fig = Figure(figsize=(7.5, 7), layout="constrained")
     ax, bx = fig.subplots(2, 1, sharex=True)
-    colors = _sequential(3)
+    # Five distinct shades: a colour means the same quantity in both panels.
+    shades = iter(_sequential(5))
     for a, keys in (
         (ax, (("macro_f1", "MLP macro-F1"), ("accuracy", "MLP accuracy"))),
         (
@@ -599,7 +609,7 @@ def threshold_sweep(e12: dict) -> Figure:
             ),
         ),
     ):
-        for (key, name), color in zip(keys, colors, strict=False):
+        for (key, name), color in zip(keys, shades, strict=False):
             y = np.array([r[key] for r in pts])
             a.plot(t, y, color=color, lw=1.6, label=name)
             if f"{key}_std" in pts[0]:
@@ -610,14 +620,14 @@ def threshold_sweep(e12: dict) -> Figure:
         a.legend(frameon=False, fontsize=8, loc="lower left")
         _style(a)
     mark_handles = [
-        Line2D([], [], color=INK, ls="-", lw=1.0, label="t = 0.50 (brief, main table)"),
+        Line2D([], [], color=INK, ls="-", lw=1.0, label="t = 0.50 (results table)"),
         Line2D(
             [],
             [],
             color=INK,
             ls="--",
             lw=1.0,
-            label=f"macro-F1 optimum t = {marks['macro_f1_optimum']:.2f} (read on val)",
+            label=f"macro-F1 optimum t = {marks['macro_f1_optimum']:.2f} (on validation)",
         ),
         Line2D(
             [],
@@ -625,7 +635,7 @@ def threshold_sweep(e12: dict) -> Figure:
             color=INK,
             ls=":",
             lw=1.0,
-            label=f"prior shift 1/(1+w) = {marks['prior_shift']:.3f} (E5)",
+            label=f"prior shift 1/(1+w) = {marks['prior_shift']:.3f} (class weighting)",
         ),
     ]
     fig.legend(handles=mark_handles, loc="outside upper center", ncol=3, frameon=False, fontsize=8)
