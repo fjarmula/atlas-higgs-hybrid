@@ -206,6 +206,20 @@ Done:
 LaTeX, at most 15 pages. Edited with the `academic-humanizer` skill; checked against
 Wikipedia's "Signs of AI writing" list.
 
+Done:
+- `paper/paper.tex` (local, gitignored, D6), compiled in Overleaf (D48). `make paper`
+  writes `paper/overleaf.zip` (tex and the eight figure PDFs it includes); the user
+  commits `paper/paper.pdf`.
+- Brief items: data card and split table, MLP, rule table with training support, decision
+  table, five-row test table, loss figure (`baseline_loss`), stacked bar (`outcomes_test`),
+  two worked cases, tuning space, scores, settings, one benefit (TPE search) and one
+  failure (no measurable gain).
+- Study: E1 as Chow's reject rule and selective classification (F9, F12); seed noise (F8,
+  F13 to F16); feature limit (F11, F18, F25 to F27, F29); calibration and threshold (F28,
+  F30, D43). F22 and F23 are not cited.
+- Every decimal in the text was matched by script against the tracked files under
+  `results/`; every reference against its source record (D48).
+
 ## Model delegation
 
 | Work | Model |

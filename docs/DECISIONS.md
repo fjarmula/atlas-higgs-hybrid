@@ -500,3 +500,20 @@ Alternatives: run the code cells with plain Python and save the notebook without
 (no dependency, but a reader on GitHub sees no table or figure); nbconvert (larger).
 Why: the brief asks for a notebook that shows the results; tracked outputs make it
 readable without a kernel, and the reproduce check keeps them in step with the code.
+
+## D48. Paper compiled in Overleaf; `make paper` packs the upload (supersedes D12)
+Choice: no LaTeX engine is installed locally, and the user chose to compile in Overleaf
+(2026-12-16) rather than install Tectonic. `paper/paper.tex` stays local (D6). `make
+paper` copies the figure PDFs that `paper.tex` includes from `results/figures/` into
+`paper/figures/` and zips both into `paper/overleaf.zip` (both ignored); if `tectonic` is
+on the PATH it also builds `paper/paper.pdf`. `paper.tex` sets `\graphicspath` to
+`../results/figures/` and `figures/`, so it compiles in the repository and in Overleaf
+unchanged. The user commits `paper/paper.pdf` after compiling.
+Alternatives: install Tectonic (about 30 MB plus a TeX package cache); keep the figures
+only under `results/` (an Overleaf upload would miss them).
+Why: user's choice. The 15-page limit is checked on the Overleaf build.
+Citations: every reference was checked against its publisher, arXiv, Crossref or DataCite
+record on 2026-12-16. Geifman and El-Yaniv 2017 is cited as arXiv:1705.08500 because the
+fetched pages did not show its venue. Of the D39 list, only Chow 1970, Geifman and
+El-Yaniv 2017, Guo et al. 2017 and Adam-Bourdarios et al. 2015 are cited; Bergstra et al.
+2011 (TPE), Akiba et al. 2019 (Optuna) and the CERN Open Data record are added.
