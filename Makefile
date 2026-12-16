@@ -1,6 +1,6 @@
 # Single entry point for humans and agents. Every target runs through uv.
 .PHONY: sync lint format test check data eda baseline expert hybrid tune final probe \
-	e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 experiments findings figures notebook reproduce
+	e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 experiments findings figures notebook paper reproduce
 
 sync:
 	uv sync
@@ -63,6 +63,19 @@ figures:
 # C7 report notebook: executes it top to bottom from the outputs above and saves outputs.
 notebook:
 	uv run python -c "from pathlib import Path; from atlas_hybrid.report import execute_notebook; execute_notebook(Path('notebooks/report.ipynb'))"
+
+# C8 paper (D48): paper/paper.tex is local (gitignored, D6). Packs it with the figure PDFs it
+# includes into paper/overleaf.zip for upload; builds paper/paper.pdf too if tectonic exists.
+PAPER_FIGS = $(shell sed -n 's/.*includegraphics[^{]*{\([^}]*\)}.*/\1/p' paper/paper.tex 2>/dev/null)
+
+paper:
+	@test -f paper/paper.tex || { echo "paper: paper/paper.tex not found (kept local, D6)"; exit 1; }
+	rm -rf paper/figures paper/overleaf.zip
+	mkdir -p paper/figures
+	cp $(addprefix results/figures/,$(PAPER_FIGS)) paper/figures/
+	cd paper && zip -q -X -r overleaf.zip paper.tex figures
+	@if command -v tectonic >/dev/null; then cd paper && tectonic -X compile paper.tex; \
+	else echo "paper: wrote paper/overleaf.zip; no tectonic, compile it in Overleaf"; fi
 
 # Rerun every stage and fail if any file under results/ differs from git or is new.
 # Enforces the byte-identical invariant; needs data/raw (no download if the checksum matches).
