@@ -1,8 +1,8 @@
 # %% [markdown]
 # # ATLAS Higgs 2014: MLP, expert system and hybrid
 #
-# Report notebook for stage C7. It calls library functions only (`atlas_hybrid.report`,
-# `atlas_hybrid.tables`) and reads the outputs of the `make` stages; it trains nothing.
+# Report notebook for stage C7. It calls library functions only (`atlas_hybrid.report`)
+# and reads the outputs of the `make` stages; it trains nothing.
 # Run `make reproduce` (or at least `make data baseline expert hybrid tune final experiments
 # figures`) first. Each section names the findings (`docs/FINDINGS.md`) and decisions
 # (`docs/DECISIONS.md`) behind it. All metrics are unweighted.
@@ -20,7 +20,7 @@ warnings.filterwarnings("ignore", message="IProgress not found")
 
 # %%
 # The filter above must run before these imports pull in optuna.
-from atlas_hybrid import report, tables  # noqa: E402
+from atlas_hybrid import report  # noqa: E402
 from atlas_hybrid.config import load_config  # noqa: E402
 
 cfg = load_config()
@@ -56,13 +56,13 @@ report.rule_base(cfg)
 # bootstrap intervals in F21).
 
 # %%
-print(tables.markdown(report.five_row_table(cfg)))
+report.five_row_table(cfg).set_index("System")
 
 # %% [markdown]
 # Validation split, for context only (nothing on this page was selected on test).
 
 # %%
-print(tables.markdown(report.five_row_table(cfg, "val")))
+report.five_row_table(cfg, "val").set_index("System")
 
 # %% [markdown]
 # ### Baseline MLP training curves (F1)
@@ -83,7 +83,7 @@ report.outcome_figure(cfg)
 # the expert agrees with the MLP on class 1; case B goes to review because they disagree.
 
 # %%
-print(tables.markdown(report.worked_cases(cfg)))
+report.worked_cases(cfg).set_index("Field")
 
 # %% [markdown]
 # ## Tuning summary
@@ -157,5 +157,16 @@ figs["c7_data_scaling"]
 # %%
 figs["c7_threshold_sweep"]
 
+# %% [markdown]
+# Seed means over the baseline MLP's 10 seeds on validation, at the four marked thresholds
+# (`results/study/e12.md`). The prior-shift mark is the cut implied by the class weight (E5).
+
 # %%
-print(report.study_markdown(cfg, "e12").split("## Curve")[0])
+e12 = report.study_tables(cfg, "e12")
+e12["Marked thresholds, seed means"]
+
+# %% [markdown]
+# Paired differences against t = 0.50, with 95% intervals.
+
+# %%
+e12["Paired deltas against t = 0.50"]

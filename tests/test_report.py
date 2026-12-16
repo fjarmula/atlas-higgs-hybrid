@@ -65,3 +65,18 @@ def test_data_card_keeps_integer_counts(tmp_path):
     card = report.data_card(cfg)
     assert card.loc[0, "split"] == "train"
     assert card["n"].dtype.kind == "i"
+
+
+def test_study_tables_parse_each_heading_into_a_numeric_frame(tmp_path):
+    cfg = replace(make_config(), root=tmp_path)
+    (tmp_path / "results" / "study").mkdir(parents=True)
+    (tmp_path / "results" / "study" / "ex.md").write_text(
+        "# Ex\n\nSetup prose.\n\n## First\n\n| mark | value | ci95 |\n|---|---|---|\n"
+        "| a | 0.5 | [0.1, 0.2] |\n| b | -1 | [0.3, 0.4] |\n\n## Second\n\n"
+        "| k | n |\n|---|---|\n| x | 3 |\n"
+    )
+    out = report.study_tables(cfg, "ex")
+    assert list(out) == ["First", "Second"]
+    assert list(out["First"]["value"]) == [0.5, -1.0]
+    assert out["First"]["ci95"].iloc[0] == "[0.1, 0.2]"
+    assert out["Second"]["n"].dtype.kind == "i"

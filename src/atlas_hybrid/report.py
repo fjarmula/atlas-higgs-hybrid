@@ -8,6 +8,7 @@ the CLI uses. Nothing here trains, tunes or selects.
 
 from __future__ import annotations
 
+import contextlib
 import json
 from pathlib import Path
 
@@ -139,3 +140,32 @@ def study_figures(cfg: Config) -> dict[str, Figure]:
 def study_markdown(cfg: Config, name: str) -> str:
     """A tracked study table (`results/study/<name>.md`) as written by its stage."""
     return (cfg.root / "results" / "study" / f"{name}.md").read_text()
+
+
+def study_tables(cfg: Config, name: str) -> dict[str, pd.DataFrame]:
+    """The pipe tables of a tracked study file, keyed by their `## ` heading.
+
+    Parsed from the same `.md` the stage wrote, so the notebook shows those exact values
+    as data frames instead of printed text. Columns that are all numbers become numeric.
+    """
+    out: dict[str, pd.DataFrame] = {}
+    heading = None
+    rows: list[list[str]] = []
+    for line in [*study_markdown(cfg, name).splitlines(), ""]:
+        if line.startswith("|"):
+            rows.append([c.strip() for c in line.strip().strip("|").split("|")])
+            continue
+        if rows and heading is not None:
+            header, *body = [r for r in rows if not set("".join(r)) <= set("-: ")]
+            out[heading] = _numeric(pd.DataFrame(body, columns=header))
+        rows = []
+        if line.startswith("## "):
+            heading = line[3:].strip()
+    return out
+
+
+def _numeric(frame: pd.DataFrame) -> pd.DataFrame:
+    for col in frame.columns:
+        with contextlib.suppress(ValueError):
+            frame[col] = pd.to_numeric(frame[col])
+    return frame
