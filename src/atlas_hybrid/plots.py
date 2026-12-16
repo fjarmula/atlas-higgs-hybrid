@@ -13,20 +13,22 @@ matplotlib.use("Agg")  # headless-safe; the CLI saves files, nobody calls plt.sh
 
 import numpy as np
 import pandas as pd
-from matplotlib.colors import Normalize, to_rgb
+from matplotlib.colors import Normalize, to_hex, to_rgb
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
 from atlas_hybrid.data import LABEL
 
-SIGNAL_COLOR = "#257de0"  # dataviz palette slot 1 (blue)
-BACKGROUND_COLOR = "#f47230"  # slot 2 (orange)
-INK = "#666666"
-# Heatmaps use inferno (perceptually uniform, prints in grayscale). Ordered line series use
-# viridis instead: inferno's orange end would collide with BACKGROUND_COLOR on the same axes.
+# Every colour comes from one perceptually uniform map that keeps its order in grayscale
+# (D50). Greys (INK, REVIEW_COLOR) are neutral marks, not data colours.
 SEQUENTIAL_CMAP = "inferno"
-SERIES_CMAP = "viridis"
+# Series stop at 0.75: the pale yellow end has too little contrast on a white page.
+SERIES_RANGE = (0.10, 0.75)
+SIGNAL_COLOR = to_hex(matplotlib.colormaps[SEQUENTIAL_CMAP](0.25))  # dark purple
+BACKGROUND_COLOR = to_hex(matplotlib.colormaps[SEQUENTIAL_CMAP](0.65))  # orange-red
+INK = "#666666"
+REVIEW_COLOR = "#bbbbbb"
 MIN_CELL_EVENTS = 30
 
 
@@ -112,7 +114,7 @@ def loss_curves(history: pd.DataFrame, best_epoch: int) -> Figure:
     return fig
 
 
-OUTCOME_COLORS = {"correct": SIGNAL_COLOR, "incorrect": BACKGROUND_COLOR, "review": "#bbbbbb"}
+OUTCOME_COLORS = {"correct": SIGNAL_COLOR, "incorrect": BACKGROUND_COLOR, "review": REVIEW_COLOR}
 
 
 def outcome_bars(counts: dict[str, dict[str, int]]) -> Figure:
@@ -131,7 +133,15 @@ def outcome_bars(counts: dict[str, dict[str, int]]) -> Figure:
         ax.barh(ypos, share, left=left, color=color, edgecolor="white", lw=1.0, label=outcome)
         for y, x0, w in zip(ypos, left, share, strict=True):
             if w >= 0.06:
-                ax.text(x0 + w / 2, y, f"{w:.2f}", ha="center", va="center", fontsize=8)
+                ax.text(
+                    x0 + w / 2,
+                    y,
+                    f"{w:.2f}",
+                    ha="center",
+                    va="center",
+                    fontsize=8,
+                    color=_text_color(color),
+                )
         left += share
     ax.set_yticks(ypos, systems)
     ax.set_xlim(0, 1)
@@ -261,9 +271,10 @@ def architecture_grid(e2: dict, seed_std: float) -> Figure:
             [c["n_parameters"] for c in res],
             [c["macro_f1"]["mean"] for c in res],
             yerr=[c["macro_f1"]["std"] for c in res],
-            color=BACKGROUND_COLOR,
-            marker="o",
-            ms=6,
+            # INK and its own marker: the depth series already use the inferno range.
+            color=INK,
+            marker="X",
+            ms=7,
             lw=0,
             elinewidth=1.2,
             capsize=2,
@@ -278,9 +289,9 @@ def architecture_grid(e2: dict, seed_std: float) -> Figure:
 
 
 def _sequential(n: int) -> list:
-    """`n` ordered colours from viridis, trimmed so none is near-white or near-black."""
-    cmap = matplotlib.colormaps[SERIES_CMAP]
-    return [cmap(v) for v in np.linspace(0.15, 0.85, n)]
+    """`n` ordered colours from inferno, trimmed so none is near-black or pale yellow."""
+    cmap = matplotlib.colormaps[SEQUENTIAL_CMAP]
+    return [cmap(v) for v in np.linspace(*SERIES_RANGE, n)]
 
 
 def _text_color(rgba) -> str:
@@ -414,7 +425,7 @@ def feature_attribution(e8: dict, seed_std: float) -> Figure:
     setup = e8["setup"]
     group_of = {f: g for g, cols in setup["groups"].items() for f in cols}
     groups = list(setup["groups"])
-    palette = dict(zip(groups, _tab10(len(groups)), strict=False))
+    palette = dict(zip(groups, _sequential(len(groups)), strict=False))
     rows = sorted(
         (
             (
@@ -475,12 +486,6 @@ def feature_attribution(e8: dict, seed_std: float) -> Figure:
     bx.set_title("forward selection: optimistic (selected on validation)", fontsize=9, color=INK)
     _style(bx)
     return fig
-
-
-def _tab10(n: int) -> list:
-    """First `n` colours of matplotlib's tab10 cycle."""
-    cmap = matplotlib.colormaps["tab10"]
-    return [cmap(i) for i in range(n)]
 
 
 def calibration(e10: dict) -> Figure:
