@@ -196,7 +196,7 @@ Done:
   (`data.extra_events`). F28, F29 supersede F22, F23.
 - `atlas e12`: class threshold sweep on validation, main table keeps 0.50 (D43, F30).
 - Figures `c7_calibration`, `c7_data_scaling`, `c7_threshold_sweep` (`atlas figures`).
-- `rules.py` renamed `expert.py` (`expert.scores`); inferno / viridis colormaps (D46).
+- `rules.py` renamed `expert.py` (`expert.scores`); inferno / viridis colormaps (D46; since C8 inferno only, D50).
 - Review cleanup from PRs #11 and #12: forward-selection panel titled optimistic; E9 cut
   table lists only the columns each variant's rules read; `study` takes `ID` and `SPLIT`
   from `data` (cycle broken with an annotation-only import) and drops `FORBIDDEN`;
@@ -217,6 +217,7 @@ Done:
 - Study: E1 as Chow's reject rule and selective classification (F9, F12); seed noise (F8,
   F13 to F16); feature limit (F11, F18, F25 to F27, F29); calibration and threshold (F28,
   F30, D43). F22 and F23 are not cited.
+- Figures redrawn from inferno only (D50); the notebook is `notebooks/report.py` (D49).
 - Every decimal in the text was matched by script against the tracked files under
   `results/`; every reference against its source record (D48).
 

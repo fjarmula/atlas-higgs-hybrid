@@ -532,3 +532,19 @@ files in step (one more tool, two files to review).
 Why: asked by the user (2026-12-16). Outputs are no longer tracked, so a reader runs the
 script, or opens it as a notebook, to see the figures. The brief's "runnable notebook" is
 met because editors open `# %%` files as notebooks; the diff is plain text.
+
+## D50. One colormap: every figure draws from inferno (supersedes D46)
+Choice: `plots.py` takes every data colour from inferno. Signal is inferno(0.25), dark
+purple; background is inferno(0.65), orange-red (0.65 rather than 0.70 for more contrast on
+white). Ordered series and the categorical physics groups in `c6c_feature_attribution`
+sample inferno evenly between 0.10 and 0.75; the pale yellow end above 0.75 has too little
+contrast on a white page. Neutral marks stay grey: `INK` for references and the residual
+models in `c6_architecture_grid` (also an X marker, since the depth series use the inferno
+range), and light grey for review bars. Bar labels pick black or white by luminance.
+viridis and tab10 are no longer used.
+Alternatives: keep D46 (inferno for maps, viridis for series, blue and orange classes);
+viridis everywhere (its yellow end has the same contrast problem and it reads less well for
+two classes).
+Why: asked by the user (2026-12-16, relayed by the coordinating session): one colormap
+across all figures. inferno was already the map colormap and keeps its order in grayscale.
+Every tracked figure was regenerated; no number changed.
