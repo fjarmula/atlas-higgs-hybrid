@@ -599,3 +599,14 @@ Alternatives: keep 6 to 12 in figures and let LaTeX shrink them (text printed at
 second review); make every figure full width (doubles the page count of figures).
 Why: asked by the user ("Redraw figures", 2026-12-16, relayed by the coordinating session)
 after the second review; still inferno only (D50).
+
+## D55. The paper is built locally with Tectonic (partly supersedes D48)
+Choice: `make paper` compiles `paper/paper.tex` with Tectonic (installed with Homebrew)
+into `paper/paper.pdf`, and still writes `paper/overleaf.zip`, so Overleaf remains possible.
+The tracked PDF is the local build. Layout is checked on the built PDF: page count, every
+float before the bibliography (`\FloatBarrier` before Limitations and before the
+references), and no overfull boxes in the log.
+Alternatives: keep compiling in Overleaf only (D48: each layout change needs a round trip
+through the user).
+Why: asked by the user ("install the latex compiler - that will be quicker", 2026-12-16,
+relayed by the coordinating session). D48's citation checks and `make paper` packing stay.

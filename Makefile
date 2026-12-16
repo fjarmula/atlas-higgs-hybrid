@@ -65,8 +65,8 @@ figures:
 notebook:
 	uv run python notebooks/report.py
 
-# C8 paper (D48): paper/paper.tex is local (gitignored, D6). Packs it with the figure PDFs it
-# includes into paper/overleaf.zip for upload; builds paper/paper.pdf too if tectonic exists.
+# C8 paper (D48, D55): paper/paper.tex is local (gitignored, D6). Packs it with the figure PDFs it
+# includes into paper/overleaf.zip for upload and builds paper/paper.pdf with tectonic.
 PAPER_FIGS = $(shell sed -n 's/.*includegraphics[^{]*{\([^}]*\)}.*/\1/p' paper/paper.tex 2>/dev/null)
 
 paper:
