@@ -13,6 +13,11 @@ import warnings
 # optuna imports tqdm, which warns without ipywidgets; the report shows no progress bars.
 warnings.filterwarnings("ignore", message="IProgress not found")
 
+# The library draws with the Agg backend; in the .ipynb these lines show figures inline.
+# Plain `python notebooks/report.py` reads them as comments.
+# %config InlineBackend.figure_formats = ["retina"]
+# %matplotlib inline
+
 # %%
 # The filter above must run before these imports pull in optuna.
 from atlas_hybrid import report, tables  # noqa: E402
