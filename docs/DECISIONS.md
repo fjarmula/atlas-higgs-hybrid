@@ -610,3 +610,5 @@ Alternatives: keep compiling in Overleaf only (D48: each layout change needs a r
 through the user).
 Why: asked by the user ("install the latex compiler - that will be quicker", 2026-12-16,
 relayed by the coordinating session). D48's citation checks and `make paper` packing stay.
+`paper/` is outside `make reproduce`: a rebuild may change the bytes of the tracked PDF
+(the PDF records its build time), so the PDF is committed only when the paper changes.

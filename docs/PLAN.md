@@ -207,9 +207,9 @@ LaTeX, at most 15 pages. Edited with the `academic-humanizer` skill; checked aga
 Wikipedia's "Signs of AI writing" list.
 
 Done:
-- `paper/paper.tex` (local, gitignored, D6), compiled in Overleaf (D48). `make paper`
-  writes `paper/overleaf.zip` (tex and the eight figure PDFs it includes); the user
-  commits `paper/paper.pdf`.
+- `paper/paper.tex` (local, gitignored, D6), built locally with Tectonic by `make paper`
+  into the tracked `paper/paper.pdf` (D55, partly superseding D48). `make paper` also
+  writes `paper/overleaf.zip` (tex and the eight figure PDFs it includes) for Overleaf.
 - Brief items: data card and split table, MLP, rule table with training support, decision
   table, five-row test table, loss figure (`baseline_loss`), stacked bar (`outcomes_test`),
   two worked cases, tuning space, scores, settings, one benefit (TPE search) and one
