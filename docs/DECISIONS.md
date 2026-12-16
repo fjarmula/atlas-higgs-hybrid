@@ -500,3 +500,113 @@ Alternatives: run the code cells with plain Python and save the notebook without
 (no dependency, but a reader on GitHub sees no table or figure); nbconvert (larger).
 Why: the brief asks for a notebook that shows the results; tracked outputs make it
 readable without a kernel, and the reproduce check keeps them in step with the code.
+
+## D48. Paper compiled in Overleaf; `make paper` packs the upload (supersedes D12)
+Choice: no LaTeX engine is installed locally, and the user chose to compile in Overleaf
+(2026-12-16) rather than install Tectonic. `paper/paper.tex` stays local (D6). `make
+paper` copies the figure PDFs that `paper.tex` includes from `results/figures/` into
+`paper/figures/` and zips both into `paper/overleaf.zip` (both ignored); if `tectonic` is
+on the PATH it also builds `paper/paper.pdf`. `paper.tex` sets `\graphicspath` to
+`../results/figures/` and `figures/`, so it compiles in the repository and in Overleaf
+unchanged. The user commits `paper/paper.pdf` after compiling.
+Alternatives: install Tectonic (about 30 MB plus a TeX package cache); keep the figures
+only under `results/` (an Overleaf upload would miss them).
+Why: user's choice. The 15-page limit is checked on the Overleaf build.
+Citations: every reference was checked against its publisher, arXiv, Crossref or DataCite
+record on 2026-12-16. Geifman and El-Yaniv 2017 is cited as arXiv:1705.08500 because the
+fetched pages did not show its venue. Of the D39 list, only Chow 1970, Geifman and
+El-Yaniv 2017, Guo et al. 2017 and Adam-Bourdarios et al. 2015 are cited; Bergstra et al.
+2011 (TPE), Akiba et al. 2019 (Optuna) and the CERN Open Data record are added.
+
+## D49. The report notebook is a percent-format script (supersedes D47)
+Choice: the report is `notebooks/report.py`, a plain Python file whose `# %%` and
+`# %% [markdown]` markers split it into cells. `make notebook` runs it with
+`uv run python notebooks/report.py`; it writes no file, so the `reproduce` check on
+`notebooks/` and `results/` stays. `notebooks/report.ipynb`, `report.execute_notebook` and
+the nbclient dev dependency are removed. ipykernel stays: VS Code needs it to run the
+`# %%` cells interactively. The `%matplotlib inline` magic is dropped (a syntax error in a
+script); `plots` already selects the Agg backend, so nothing blocks without a display.
+Alternatives: keep the .ipynb with tracked outputs (D47: readable on GitHub, but a large
+JSON diff for every figure change and an extra executor dependency); jupytext to keep both
+files in step (one more tool, two files to review).
+Why: asked by the user (2026-12-16). Outputs are no longer tracked, so a reader runs the
+script, or opens it as a notebook, to see the figures. The brief's "runnable notebook" is
+met because editors open `# %%` files as notebooks; the diff is plain text.
+
+## D50. One colormap: every figure draws from inferno (supersedes D46)
+Choice: `plots.py` takes every data colour from inferno. Signal is inferno(0.25), dark
+purple; background is inferno(0.65), orange-red (0.65 rather than 0.70 for more contrast on
+white). Ordered series and the categorical physics groups in `c6c_feature_attribution`
+sample inferno evenly between 0.10 and 0.75; the pale yellow end above 0.75 has too little
+contrast on a white page. Neutral marks stay grey: `INK` for references and the residual
+models in `c6_architecture_grid` (also an X marker, since the depth series use the inferno
+range), and light grey for review bars. Bar labels pick black or white by luminance.
+viridis and tab10 are no longer used.
+Alternatives: keep D46 (inferno for maps, viridis for series, blue and orange classes);
+viridis everywhere (its yellow end has the same contrast problem and it reads less well for
+two classes).
+Why: asked by the user (2026-12-16, relayed by the coordinating session): one colormap
+across all figures. inferno was already the map colormap and keeps its order in grayscale.
+Every tracked figure was regenerated; no number changed.
+
+## D51. C8 study stages E13 to E16 rescore saved outputs
+Choice: four tracked stages, run by `make e13` to `make e16` and part of `make experiments`.
+E13, E14 and E16 read the saved seed-42 per-event outputs of the main table
+(`results/runs/{expert,hybrid,tuned_hybrid}/predictions.csv`, flag `needs_saved`); they
+refit nothing and choose nothing on test, so the main table is unchanged. E13 recomputes
+the hybrid at each band and fails if h = 0.30 does not reproduce the saved column. E14 uses
+those saved outputs only (one seed), not 10 retrained seeds: its question is about the
+models in the table. E15 fits 1-NN, k-NN and HGB on train plus the extra events of E11
+(no overlap with train, val or test) and scores val only; its Cover-Hart lower bound is
+asymptotic, so the paper calls the bracket an estimate. E16 is descriptive.
+Alternatives: leave the test gap and the Bayes question as hedges in the text (the review
+graded that as a gap); E14 over 10 seeds (about 10 minutes for the same answer on a
+question that concerns the seed-42 models).
+Why: approved by the user ("Apply all", 2026-12-16, relayed by the coordinating session)
+after the C8 review, which found the abstract's 0.016 was a validation number and asked for
+direct evidence for the Chow explanation and the ceiling.
+
+## D52. Outcome bars show counts; figures lose internal labels
+Choice: `outcome_bars` plots event counts (0 to 4,000) with the count on each segment,
+not shares. Figure text drops stage and file labels ("(E5)", "frozen", "brief, main
+table") in favour of plain descriptions ("policy band 0.20 to 0.80", "t = 0.50 (results
+table)"); the attribution panel adds hatching per physics group.
+Alternatives: shares with counts in the caption (the first version).
+Why: the brief asks for counts in the stacked bar; the review found the internal labels
+unreadable to an outside reader. Approved with "Apply all" (2026-12-16).
+
+## D53. Paper numbers may be simple arithmetic on tracked files
+Choice: a number in the paper either appears in a tracked file under `results/` or is a
+count, median, difference or ratio computed directly from one tracked file, with the file
+named here: TPE and random-search median trial (0.7351, 0.7320) and trials above the
+baseline (17 and 11 of 40) from `results/tuning/trials.csv`; the share of the 30-feature
+gap closed by forward selection (53% at one column, 87% at five) from
+`results/study/e8.md`; percentages of tracked ratios.
+Alternatives: have `atlas findings` emit each derived number (more code for five numbers
+that a reader can recompute in one line).
+Why: the C8 review (B11) flagged these as untracked. They are reproducible from tracked
+files without running a model, which is what D39 protects.
+
+## D54. Paper figures are drawn at their printed width
+Choice: the eight figures the paper includes are built at the width LaTeX prints them
+(one column 3.3 in, full text width 6.85 in, the data-scaling figure at 0.75 of it) under
+one rc context in `plots.py`: 8 pt labels, 7 pt ticks, legends and annotations. In the
+threshold sweep the three hybrid lines take inferno shades that are not neighbours
+(0.10, 0.43, 0.75) and every line has its own marker. The band sweep names h = 0.30 in
+the legend entry of the policy-band circle and keeps its legend above the axes; its h = 0
+label runs leftwards so it stays inside the axes. Exploratory figures keep their sizes.
+Alternatives: keep 6 to 12 in figures and let LaTeX shrink them (text printed at 3 to 4 pt,
+second review); make every figure full width (doubles the page count of figures).
+Why: asked by the user ("Redraw figures", 2026-12-16, relayed by the coordinating session)
+after the second review; still inferno only (D50).
+
+## D55. The paper is built locally with Tectonic (partly supersedes D48)
+Choice: `make paper` compiles `paper/paper.tex` with Tectonic (installed with Homebrew)
+into `paper/paper.pdf`, and still writes `paper/overleaf.zip`, so Overleaf remains possible.
+The tracked PDF is the local build. Layout is checked on the built PDF: page count, every
+float before the bibliography (`\FloatBarrier` before Limitations and before the
+references), and no overfull boxes in the log.
+Alternatives: keep compiling in Overleaf only (D48: each layout change needs a round trip
+through the user).
+Why: asked by the user ("install the latex compiler - that will be quicker", 2026-12-16,
+relayed by the coordinating session). D48's citation checks and `make paper` packing stay.

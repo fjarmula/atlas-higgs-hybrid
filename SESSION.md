@@ -4,14 +4,15 @@ Living handoff note. Update it at every checkpoint; keep it short. History lives
 
 ## Now
 
-- **Stage:** C7 notebook (PLAN C7, D43 to D47), submitted for review.
-- **Branch:** `feat/c7-notebook`.
+- **Stage:** C8 paper done and approved (PLAN C8, D48 to D55, F31 to F35). All stages C0 to
+  C8 are complete; the project is finished once this branch is merged.
+- **Branch:** `docs/c8-paper`.
 
 ## Next
 
-User review of C7; then PR and `pr-reviewer`. Then C8 paper: claims and figures in
-FINDINGS "C6 summary", "C6c summary", F24 and F28 to F30 (cite F28, F29, not F22, F23);
-the notebook `notebooks/report.ipynb` shows every table and figure.
+Coordinator opens the C8 PR and runs `pr-reviewer`. After the merge nothing is left.
+The paper builds locally with `make paper` (Tectonic, D55; 8 pages); `paper/overleaf.zip`
+still works for Overleaf.
 
 ## Open questions for the user
 
@@ -48,3 +49,7 @@ None.
 | 2026-12-15 | C6d | Submitted for review (D42) |
 | 2026-12-15 | C6d | Merged via PR #12 |
 | 2026-12-15 | C7 | Submitted for review (D43 to D47, F28 to F30) |
+| 2026-12-15 | C7 | Merged via PR #13 |
+| 2026-12-16 | C8 | Submitted for review (D48 to D50) |
+| 2026-12-16 | C8 | Review applied: E13 to E16 (D51 to D53, F31 to F35) |
+| 2026-12-16 | C8 | Figures redrawn for print, local Tectonic build (D54, D55); approved |

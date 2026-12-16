@@ -26,6 +26,8 @@ paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
 paper/*.toc
+paper/*.zip
+paper/figures/
 
 # OS / editors
 .DS_Store

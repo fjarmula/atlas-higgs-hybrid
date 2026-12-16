@@ -73,6 +73,7 @@ def run(inputs: ExperimentInputs) -> dict:
     pool = inputs.pool
     if pool is None:
         raise ValueError("E11 needs the extra events (registry needs_pool)")
+    # Test is not passed here: `data.extra_events` already dropped every test EventId.
     overlap = check_disjoint(pool, inputs.train, inputs.val)
     y_val = inputs.val[label].to_numpy()
     sets = training_sets(inputs.train, pool, cfg.scaling_sizes, label, inputs.seed)

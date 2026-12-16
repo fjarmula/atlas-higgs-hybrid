@@ -1,6 +1,6 @@
 # Single entry point for humans and agents. Every target runs through uv.
 .PHONY: sync lint format test check data eda baseline expert hybrid tune final probe \
-	e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 experiments findings figures notebook reproduce
+	e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 e13 e14 e15 e16 experiments findings figures notebook paper reproduce
 
 sync:
 	uv sync
@@ -45,12 +45,12 @@ final:
 probe:
 	uv run atlas probe
 
-# C5c experiments E1 to E7, C6c E8, E9 and C7 E10 to E12; each writes
+# C5c experiments E1 to E7, C6c E8, E9, C7 E10 to E12 and C8 E13 to E16; each writes
 # results/study/e<n>.{json,md}.
-e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12:
+e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 e13 e14 e15 e16:
 	uv run atlas $@
 
-experiments: e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12
+experiments: e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 e13 e14 e15 e16
 
 # C6: review queue and bootstrap intervals from saved per-event outputs (no training).
 findings:
@@ -60,9 +60,23 @@ findings:
 figures:
 	uv run atlas figures
 
-# C7 report notebook: executes it top to bottom from the outputs above and saves outputs.
+# C7 report script (percent format, opens as a notebook in editors): runs top to bottom from
+# the outputs above and writes nothing (D49).
 notebook:
-	uv run python -c "from pathlib import Path; from atlas_hybrid.report import execute_notebook; execute_notebook(Path('notebooks/report.ipynb'))"
+	uv run python notebooks/report.py
+
+# C8 paper (D48, D55): paper/paper.tex is local (gitignored, D6). Packs it with the figure PDFs it
+# includes into paper/overleaf.zip for upload and builds paper/paper.pdf with tectonic.
+PAPER_FIGS = $(shell sed -n 's/.*includegraphics[^{]*{\([^}]*\)}.*/\1/p' paper/paper.tex 2>/dev/null)
+
+paper:
+	@test -f paper/paper.tex || { echo "paper: paper/paper.tex not found (kept local, D6)"; exit 1; }
+	rm -rf paper/figures paper/overleaf.zip
+	mkdir -p paper/figures
+	cp $(addprefix results/figures/,$(PAPER_FIGS)) paper/figures/
+	cd paper && zip -q -X -r overleaf.zip paper.tex figures
+	@if command -v tectonic >/dev/null; then cd paper && tectonic -X compile paper.tex; \
+	else echo "paper: wrote paper/overleaf.zip; no tectonic, compile it in Overleaf"; fi
 
 # Rerun every stage and fail if any file under results/ differs from git or is new.
 # Enforces the byte-identical invariant; needs data/raw (no download if the checksum matches).

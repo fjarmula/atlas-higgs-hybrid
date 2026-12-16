@@ -150,7 +150,7 @@ is added. Ranked by value; "S" is a Sonnet subagent, "H" a Haiku subagent.
 
 | # | Evidence | Change | Reason | Risk | By |
 |---|---|---|---|---|---|
-| 1 | `cli.py:150-158` (expert scores), `:193-204` (hybrid rows), `:265-278` (`_five_rows`), `:329-336` (final rows), `:422-429` (review queue) | Move into `rules.py`, `hybrid.py` and `findings.py` as pure functions; `cli.py` keeps file I/O only | The C7 notebook may call library functions only (CLAUDE.md); `cli.py` says it holds no logic | Dict key order changes a JSON byte; checked by `make reproduce` | S |
+| 1 | `cli.py:150-158` (expert scores), `:193-204` (hybrid rows), `:265-278` (`_five_rows`), `:329-336` (final rows), `:422-429` (review queue) | Move into `rules.py` (now `expert.py`), `hybrid.py` and `findings.py` as pure functions; `cli.py` keeps file I/O only | The C7 notebook may call library functions only (CLAUDE.md); `cli.py` says it holds no logic | Dict key order changes a JSON byte; checked by `make reproduce` | S |
 | 2 | `experiments/common.py:190`, `study.py:323`, `e6_rules.py:251`, `e9_expert_extra.py:180` | One `tables.markdown_rows(rows)`; `findings.py` stops importing `experiments.common` | Four copies of one line; the C6 module should not depend on the experiment package | None: same function | S |
 | 3 | `study.py:143` `spread` = `common.py:145` `summarize` | One `metrics.seed_summary`, used by the probe and E2 to E8 | Identical code in two places | None | S |
 | 4 | `common.py:64` `ExperimentInputs.split`, `common.py:194` `Experiment`, `study.py:118-140` unused `probs`, `e4_derived.py:99-100` always-true filter | Delete | Dead code a reader has to reason about | None | S |
@@ -184,19 +184,19 @@ moved out of `cli.py` gained docstrings and tests, so `src/` is about line-neutr
 (+271/-266) while `cli.py` lost its scoring logic.
 
 ### C7. Notebook
-Thin `notebooks/report.ipynb` that calls the package and reproduces every number and figure.
+Thin `notebooks/report.py` (percent-format script, D49) that calls the package and reproduces every number and figure.
 
 Done:
-- `notebooks/report.ipynb` calls `atlas_hybrid.report` only: data card, rule base,
+- `notebooks/report.py` calls `atlas_hybrid.report` only: data card, rule base,
   five-row table (recomputed from `results/runs/` and checked against
   `results/final/summary.json`), loss and outcome figures, worked cases, tuning summary,
-  C6, C6c and C7 study figures. `make notebook` executes it (D47).
+  C6, C6c and C7 study figures. `make notebook` runs it (D49, which supersedes D47).
 - `atlas e10` (calibration) and `atlas e11` (data beyond the cap) port the C6b probes
   (D39, D44); `atlas e11` refuses extra events that overlap the frozen split
   (`data.extra_events`). F28, F29 supersede F22, F23.
 - `atlas e12`: class threshold sweep on validation, main table keeps 0.50 (D43, F30).
 - Figures `c7_calibration`, `c7_data_scaling`, `c7_threshold_sweep` (`atlas figures`).
-- `rules.py` renamed `expert.py` (`expert.scores`); inferno / viridis colormaps (D46).
+- `rules.py` renamed `expert.py` (`expert.scores`); inferno / viridis colormaps (D46; since C8 inferno only, D50).
 - Review cleanup from PRs #11 and #12: forward-selection panel titled optimistic; E9 cut
   table lists only the columns each variant's rules read; `study` takes `ID` and `SPLIT`
   from `data` (cycle broken with an annotation-only import) and drops `FORBIDDEN`;
@@ -205,6 +205,25 @@ Done:
 ### C8. Paper
 LaTeX, at most 15 pages. Edited with the `academic-humanizer` skill; checked against
 Wikipedia's "Signs of AI writing" list.
+
+Done:
+- `paper/paper.tex` (local, gitignored, D6), compiled in Overleaf (D48). `make paper`
+  writes `paper/overleaf.zip` (tex and the eight figure PDFs it includes); the user
+  commits `paper/paper.pdf`.
+- Brief items: data card and split table, MLP, rule table with training support, decision
+  table, five-row test table, loss figure (`baseline_loss`), stacked bar (`outcomes_test`),
+  two worked cases, tuning space, scores, settings, one benefit (TPE search) and one
+  failure (no measurable gain).
+- Study: E1 as Chow's reject rule and selective classification (F9, F12); seed noise (F8,
+  F13 to F16); feature limit (F11, F18, F25 to F27, F29); calibration and threshold (F28,
+  F30, D43). F22 and F23 are not cited.
+- Figures redrawn from inferno only (D50); the notebook is `notebooks/report.py` (D49).
+- After the review ("Apply all"): study stages E13 to E16 rescore saved outputs (D51;
+  F31 to F34): the hybrid-vs-confidence gap on test, the information test for the rules,
+  a Bayes-error bracket, regions and per-rule test purity. F35 corrects F27. Outcome bars
+  show counts and figures lose internal labels (D52); derived paper numbers follow D53.
+- Every decimal in the text was matched by script against the tracked files under
+  `results/`; every reference against its source record (D48).
 
 ## Model delegation
 

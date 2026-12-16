@@ -52,6 +52,9 @@ class ExperimentsConfig:
     # E12 class threshold sweep, validation only (the main table keeps 0.50).
     threshold_range: tuple[float, float] = (0.2, 0.8)
     threshold_step: float = 0.01
+    # E15 Bayes-error bracket: 1-NN fit sizes (plus all events) and k-NN k on all events.
+    bayes_nn_sizes: tuple[int, ...] = (12000, 48000)
+    bayes_knn_k: tuple[int, ...] = (50, 100, 200, 400, 800)
 
 
 @dataclass(frozen=True)
@@ -73,6 +76,9 @@ class ExperimentInputs:
     cfg: ExperimentsConfig
     # Challenge events outside the frozen split, 4 features (E11 only, diagnostic).
     pool: pd.DataFrame | None = None
+    # Per-event outputs saved by `atlas expert`, `hybrid` and `final` (E13, E14, E16): keys
+    # "expert", "hybrid", "tuned_hybrid". Rescored only; nothing is refitted on them.
+    saved: dict[str, pd.DataFrame] | None = None
 
 
 @dataclass(frozen=True)

@@ -78,13 +78,14 @@ def _variants(sub: dict, expert: ExpertConfig) -> tuple[tuple[str, ExpertConfig]
 
 def _experiments(raw: dict, expert: ExpertConfig) -> ExperimentsConfig:
     """`[experiments]`; E6 and E9 variants are the frozen rules plus named extra rules; E8,
-    E11 and E12 settings come from their own `[experiments.e<n>]` tables."""
+    E11, E12 and E15 settings come from their own `[experiments.e<n>]` tables."""
     section = dict(raw)
     e6 = section.pop("e6", None)
     e8 = section.pop("e8", {})
     e9 = section.pop("e9", None)
     e11 = section.pop("e11", {})
     e12 = section.pop("e12", {})
+    e15 = section.pop("e15", {})
     extra: dict = {}
     if e8:
         extra |= {
@@ -103,6 +104,8 @@ def _experiments(raw: dict, expert: ExpertConfig) -> ExperimentsConfig:
         }
     if e12:
         extra |= {"threshold_range": tuple(e12["range"]), "threshold_step": e12["step"]}
+    if e15:
+        extra |= {"bayes_nn_sizes": tuple(e15["nn_sizes"]), "bayes_knn_k": tuple(e15["knn_k"])}
     return ExperimentsConfig(
         **{k: tuple(v) if isinstance(v, list) else v for k, v in section.items()},
         expert_variants=_variants(e6, expert) if e6 else (),

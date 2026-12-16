@@ -65,3 +65,5 @@ def test_default_config_experiments_section():
     ]
     assert e.e9_feature == "DER_pt_h"
     assert [n for n, _ in e.e9_variants] == ["R1-R4+R7+R8", "R1-R4+R9+R10"]
+    assert e.bayes_nn_sizes == (12000, 48000)
+    assert e.bayes_knn_k == (50, 100, 200, 400, 800)
