@@ -612,3 +612,21 @@ Why: asked by the user ("install the latex compiler - that will be quicker", 202
 relayed by the coordinating session). D48's citation checks and `make paper` packing stay.
 `paper/` is outside `make reproduce`: a rebuild may change the bytes of the tracked PDF
 (the PDF records its build time), so the PDF is committed only when the paper changes.
+
+## D56. An executed `report.ipynb` is tracked beside `report.py` (partly supersedes D49)
+Choice: `notebooks/report.ipynb` is generated from `notebooks/report.py` with jupytext,
+executed once with nbconvert in a fresh kernel, stripped of per-cell timing metadata, and
+tracked with its outputs (13 inline figures, about 1.5 MB). `report.py` stays the source:
+`make notebook` still runs the script and writes no file, so the `reproduce` check on
+`notebooks/` is unchanged. Inline figures come from jupytext-commented magics in
+`report.py` (`# %config InlineBackend.figure_formats = ["retina"]`, `# %matplotlib
+inline`): a comment to plain Python, a magic in the notebook. jupytext and nbconvert are
+run with `uv run --with`, not added as dependencies. To refresh after editing `report.py`:
+`uv run --with jupytext jupytext --to ipynb notebooks/report.py -o notebooks/report.ipynb`,
+then execute with `uv run --with nbconvert --with nbclient jupyter nbconvert --to notebook
+--execute --inplace notebooks/report.ipynb` from `notebooks/`, then drop the `execution`
+cell metadata.
+Alternatives: keep only the script (D49: readers must run it to see figures).
+Why: asked by the user ("make a notebook from that report.py -> run it and push it to
+main", 2026-12-16). A reader sees results and figures on GitHub without running anything.
+The two files can drift; the script is authoritative.
