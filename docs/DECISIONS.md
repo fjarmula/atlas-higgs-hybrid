@@ -548,3 +548,41 @@ two classes).
 Why: asked by the user (2026-12-16, relayed by the coordinating session): one colormap
 across all figures. inferno was already the map colormap and keeps its order in grayscale.
 Every tracked figure was regenerated; no number changed.
+
+## D51. C8 study stages E13 to E16 rescore saved outputs
+Choice: four tracked stages, run by `make e13` to `make e16` and part of `make experiments`.
+E13, E14 and E16 read the saved seed-42 per-event outputs of the main table
+(`results/runs/{expert,hybrid,tuned_hybrid}/predictions.csv`, flag `needs_saved`); they
+refit nothing and choose nothing on test, so the main table is unchanged. E13 recomputes
+the hybrid at each band and fails if h = 0.30 does not reproduce the saved column. E14 uses
+those saved outputs only (one seed), not 10 retrained seeds: its question is about the
+models in the table. E15 fits 1-NN, k-NN and HGB on train plus the extra events of E11
+(no overlap with train, val or test) and scores val only; its Cover-Hart lower bound is
+asymptotic, so the paper calls the bracket an estimate. E16 is descriptive.
+Alternatives: leave the test gap and the Bayes question as hedges in the text (the review
+graded that as a gap); E14 over 10 seeds (about 10 minutes for the same answer on a
+question that concerns the seed-42 models).
+Why: approved by the user ("Apply all", 2026-12-16, relayed by the coordinating session)
+after the C8 review, which found the abstract's 0.016 was a validation number and asked for
+direct evidence for the Chow explanation and the ceiling.
+
+## D52. Outcome bars show counts; figures lose internal labels
+Choice: `outcome_bars` plots event counts (0 to 4,000) with the count on each segment,
+not shares. Figure text drops stage and file labels ("(E5)", "frozen", "brief, main
+table") in favour of plain descriptions ("policy band 0.20 to 0.80", "t = 0.50 (results
+table)"); the attribution panel adds hatching per physics group.
+Alternatives: shares with counts in the caption (the first version).
+Why: the brief asks for counts in the stacked bar; the review found the internal labels
+unreadable to an outside reader. Approved with "Apply all" (2026-12-16).
+
+## D53. Paper numbers may be simple arithmetic on tracked files
+Choice: a number in the paper either appears in a tracked file under `results/` or is a
+count, median, difference or ratio computed directly from one tracked file, with the file
+named here: TPE and random-search median trial (0.7351, 0.7320) and trials above the
+baseline (17 and 11 of 40) from `results/tuning/trials.csv`; the share of the 30-feature
+gap closed by forward selection (53% at one column, 87% at five) from
+`results/study/e8.md`; percentages of tracked ratios.
+Alternatives: have `atlas findings` emit each derived number (more code for five numbers
+that a reader can recompute in one line).
+Why: the C8 review (B11) flagged these as untracked. They are reproducible from tracked
+files without running a model, which is what D39 protects.

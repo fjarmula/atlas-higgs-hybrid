@@ -593,3 +593,77 @@ F10 (F27). Figure `c6c_feature_attribution` (F25, F26).
   E5 cut reproduces F16 (-0.0076 macro-F1). In the hybrid the threshold matters little:
   the band and the expert decide which events are accepted, so moving t from 0.50 to
   0.343 trades 2 points of coverage for 1 point of Recall*.
+
+## F31. E13: hybrid vs MLP confidence at equal coverage, val and test (C8, D51), 2026-12-16
+
+- **Setup:** seed-42 models of the main table, rescored from their saved per-event
+  outputs. The hybrid is recomputed from p and the expert code at each band; h = 0.30
+  reproduces the saved column (checked). MLP reference: the same number of events by
+  largest |p - 0.5|. Paired bootstrap at the frozen band, 1,000 resamples. Nothing is
+  refitted; the main table is unchanged.
+- **Numbers:** frozen band, hybrid minus MLP accuracy on decided: baseline val -0.0145
+  (95% -0.0232 to -0.0046); baseline test -0.0070 (-0.0164 to +0.0012), coverage 0.6445,
+  0.8569 vs 0.8638; tuned val -0.0131 (-0.0227 to -0.0044); tuned test -0.0094 (-0.0189
+  to 0.0000). Negative at 10 of 10 band widths in every row. True positives at equal
+  coverage, baseline test: hybrid 465, MLP 478. AURC of the MLP on test 0.1017.
+- **Files:** `results/study/e13.{json,md}`.
+- **Interpretation:** the sign of F12 holds on test at every band, but the test gap at the
+  frozen band is half the validation one and its interval includes zero. The paper states
+  0.016 as a validation number and gives 0.007 on test.
+
+## F32. E14: the expert outputs carry no information beyond p (C8, D51), 2026-12-16
+
+- **Setup:** baseline hybrid, seed 42, saved outputs. Logistic calibration of the label on
+  logit(p), with and without expert indicators, 5-fold out-of-fold log loss on val; the
+  model fitted on all of val is applied unchanged to test.
+- **Numbers:** val log loss 0.4641 (p) vs 0.4644 (p + expert), gain -0.0002; coefficients
+  logit p 0.9627, expert = 1 0.1355, expert = 0 0.0921. Test at coverage 0.6445: q(p,
+  expert) accuracy on decided 0.8638, equal to MLP |p - 0.5| (0.8638), hybrid 0.8569.
+  Disagreements: val 172, MLP right 0.6628; test 197, MLP right 0.6548. Per rule on test,
+  rule vs MLP accuracy: R1 0.703 vs 0.7645; R2 0.9327 vs 0.9259; R3 0.8149 vs 0.874; R4
+  0.792 vs 0.792.
+- **Files:** `results/study/e14.{json,md}`.
+- **Interpretation:** a direct check of the F12 explanation. The rules do not improve a
+  calibrated combination with p, and the MLP wins most disagreements. Only R2 is slightly
+  more accurate than the MLP on its own events.
+
+## F33. E15: Bayes-error bracket for the four inputs (C8, D51), 2026-12-16
+
+- **Setup:** fit on the frozen train split plus extra challenge events (242,000 in all,
+  no overlap with train or val), z-scored on train, scored on val. Lower bound from the
+  1-NN error by Cover and Hart, R* >= (1 - sqrt(1 - 2 R1)) / 2. Upper bound: the best
+  measured error (k-NN over k in 50 to 800, HGB). Test is not loaded.
+- **Numbers:** 1-NN error / lower bound: 12,000 0.3108 / 0.1924; 48,000 0.2963 / 0.1808;
+  242,000 0.301 / 0.1846. k-NN best 0.2333 (k = 200). HGB 0.2283. Bracket 0.1846 <= R* <=
+  0.2283. The seed-42 baseline MLP's val error is 0.229 (accuracy 0.771); the 10-seed mean is 0.228 (accuracy 0.7724, E5).
+- **Files:** `results/study/e15.{json,md}`.
+- **Interpretation:** the MLP sits at the upper end of the bracket, which supports the
+  ceiling reading of F23, F25 and F29 with a number. It remains an estimate: the bound is
+  asymptotic and the 1-NN error does not fall monotonically with n here, and the upper end
+  was read on val.
+
+## F34. E16: regions, deciles and per-rule purity by split (C8, D51), 2026-12-16
+
+- **Setup:** training-decile signal fractions of the four inputs; R1 to R4 purity on
+  train, val and test with the frozen cuts; the saved seed-42 baseline hybrid profiled by
+  visible-mass interval, MMC availability and jet count.
+- **Numbers:** decile signal fractions: tau pT 0.145 to 0.545, lepton pT 0.304 to 0.393,
+  MET 0.242 to 0.495, visible mass 0.067 to 0.575. Rule purity train / val / test: R1
+  0.7233 / 0.7271 / 0.703; R2 0.9333 / 0.9377 / 0.9444; R3 0.8369 / 0.8477 / 0.8481; R4
+  0.8352 / 0.8271 / 0.8364. Test: the no-fact mass interval (56 to 80 GeV) holds 388 of
+  the 657 reviewed positives (0.5906). MMC missing: 614 events, signal fraction 0.0619,
+  hybrid coverage 0.7443, accuracy on decided 0.9409. Hybrid accuracy on decided by jets:
+  0 jets 0.8841, 1 jet 0.8456, >= 2 jets 0.8322.
+- **Files:** `results/study/e16.{json,md}`.
+- **Interpretation:** the decile numbers that D19 quoted are now tracked. Rules hold
+  their purity on test except R1 (-0.020, about one standard error). The review queue's
+  signal is mostly in the mass interval that no rule reads, so a better rule there is
+  where Recall* could move.
+
+## F35. Correction to F27 (supersedes its last comparison), 2026-12-16
+
+F27 says the 4 + DER_pt_h hybrid gains "more than every C5 and C5c change to the
+4-feature system". That holds for coverage and accuracy on decided rising together. It
+does not hold for Recall*: class weighting (F16, E5) raised the hybrid's Recall* more,
+on val +0.083 and on test 0.339 to 0.435, against 0.339 to 0.387 for the extra column,
+while lowering coverage. The paper states it this way.

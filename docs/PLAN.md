@@ -218,6 +218,10 @@ Done:
   F13 to F16); feature limit (F11, F18, F25 to F27, F29); calibration and threshold (F28,
   F30, D43). F22 and F23 are not cited.
 - Figures redrawn from inferno only (D50); the notebook is `notebooks/report.py` (D49).
+- After the review ("Apply all"): study stages E13 to E16 rescore saved outputs (D51;
+  F31 to F34): the hybrid-vs-confidence gap on test, the information test for the rules,
+  a Bayes-error bracket, regions and per-rule test purity. F35 corrects F27. Outcome bars
+  show counts and figures lose internal labels (D52); derived paper numbers follow D53.
 - Every decimal in the text was matched by script against the tracked files under
   `results/`; every reference against its source record (D48).
 
