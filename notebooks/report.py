@@ -125,8 +125,8 @@ figs["c6_features_4_vs_30"]
 
 # %% [markdown]
 # The same comparison on test in the layout of the five-row table (paper Table 6). Scored
-# once at seed 42, outside the main table; the expert rows are unchanged because the rules
-# read only the four brief features. No tuned 30-feature model exists.
+# once at seed 42, outside the main table; the expert rows are unchanged because rules R1
+# to R4 read only the visible mass and the tau pT. No tuned 30-feature model exists.
 
 # %%
 e7 = report.study_tables(cfg, "e7")
