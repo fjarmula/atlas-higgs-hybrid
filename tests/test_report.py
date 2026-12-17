@@ -73,10 +73,11 @@ def test_study_tables_parse_each_heading_into_a_numeric_frame(tmp_path):
     (tmp_path / "results" / "study" / "ex.md").write_text(
         "# Ex\n\nSetup prose.\n\n## First\n\n| mark | value | ci95 |\n|---|---|---|\n"
         "| a | 0.5 | [0.1, 0.2] |\n| b | -1 | [0.3, 0.4] |\n\n## Second\n\n"
-        "| k | n |\n|---|---|\n| x | 3 |\n"
+        "| k | n |\n|---|---|\n| x | 3 |\n\n| k | m |\n|---|---|\n| y | 4 |\n"
     )
     out = report.study_tables(cfg, "ex")
-    assert list(out) == ["First", "Second"]
+    assert list(out) == ["First", "Second", "Second (2)"]
+    assert list(out["Second (2)"]["m"]) == [4]
     assert list(out["First"]["value"]) == [0.5, -1.0]
     assert out["First"]["ci95"].iloc[0] == "[0.1, 0.2]"
     assert out["Second"]["n"].dtype.kind == "i"

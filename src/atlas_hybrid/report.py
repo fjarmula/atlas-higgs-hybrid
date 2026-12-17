@@ -165,6 +165,8 @@ def study_markdown(cfg: Config, name: str) -> str:
 def study_tables(cfg: Config, name: str) -> dict[str, pd.DataFrame]:
     """The pipe tables of a tracked study file, keyed by their `## ` heading.
 
+    A second table under the same heading is keyed `<heading> (2)`, and so on.
+
     Parsed from the same `.md` the stage wrote, so the notebook shows those exact values
     as data frames instead of printed text. Columns that are all numbers become numeric.
     """
@@ -177,7 +179,11 @@ def study_tables(cfg: Config, name: str) -> dict[str, pd.DataFrame]:
             continue
         if rows and heading is not None:
             header, *body = [r for r in rows if not set("".join(r)) <= set("-: ")]
-            out[heading] = _numeric(pd.DataFrame(body, columns=header))
+            key, n = heading, 1
+            while key in out:
+                n += 1
+                key = f"{heading} ({n})"
+            out[key] = _numeric(pd.DataFrame(body, columns=header))
         rows = []
         if line.startswith("## "):
             heading = line[3:].strip()
