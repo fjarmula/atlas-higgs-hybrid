@@ -80,3 +80,7 @@ def test_study_tables_parse_each_heading_into_a_numeric_frame(tmp_path):
     assert list(out["First"]["value"]) == [0.5, -1.0]
     assert out["First"]["ci95"].iloc[0] == "[0.1, 0.2]"
     assert out["Second"]["n"].dtype.kind == "i"
+
+
+def test_show_figures_inline_is_a_no_op_outside_a_kernel():
+    assert report.show_figures_inline() is False

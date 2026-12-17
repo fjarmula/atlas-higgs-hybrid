@@ -137,6 +137,26 @@ def study_figures(cfg: Config) -> dict[str, Figure]:
     }
 
 
+def show_figures_inline() -> bool:
+    """Show returned figures inline when the report runs in a Jupyter or VS Code kernel.
+
+    `plots` selects the Agg backend so the CLI never needs a display; a kernel then shows a
+    figure only as `<Figure ...>` text. Inside a kernel this turns on the inline backend
+    (retina PNGs) and returns True. Outside one, for example `python notebooks/report.py`,
+    it does nothing and returns False.
+    """
+    try:
+        from IPython import get_ipython
+    except ImportError:
+        return False
+    shell = get_ipython()
+    if shell is None or not hasattr(shell, "kernel"):
+        return False
+    shell.run_line_magic("config", 'InlineBackend.figure_formats = ["retina"]')
+    shell.run_line_magic("matplotlib", "inline")
+    return True
+
+
 def study_markdown(cfg: Config, name: str) -> str:
     """A tracked study table (`results/study/<name>.md`) as written by its stage."""
     return (cfg.root / "results" / "study" / f"{name}.md").read_text()
