@@ -47,9 +47,8 @@ make paper       # build paper/paper.pdf
 ```
 
 All settings are in `configs/default.toml`, with a fixed seed; tracked results are
-byte-identical on rerun. [`notebooks/report.ipynb`](notebooks/report.ipynb) shows the
-tables and figures already executed; its source, `notebooks/report.py`, opens as a
-notebook in VS Code or Jupyter. Design choices and their reasons are in
+byte-identical on rerun. `notebooks/report.py` opens as a notebook in VS Code or Jupyter;
+"Run All" shows the tables and figures inline. Design choices and their reasons are in
 [`docs/DECISIONS.md`](docs/DECISIONS.md), experiment results in
 [`docs/FINDINGS.md`](docs/FINDINGS.md).
 

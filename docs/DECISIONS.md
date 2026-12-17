@@ -630,3 +630,15 @@ Alternatives: keep only the script (D49: readers must run it to see figures).
 Why: asked by the user ("make a notebook from that report.py -> run it and push it to
 main", 2026-12-16). A reader sees results and figures on GitHub without running anything.
 The two files can drift; the script is authoritative.
+
+## D57. No tracked .ipynb; `report.py` turns on inline figures itself (supersedes D56)
+Choice: `notebooks/report.ipynb` is removed again; `notebooks/report.py` is the only
+report. Its first code cell calls `report.show_figures_inline()`, which, inside a Jupyter
+or VS Code kernel, switches matplotlib to the inline backend (retina PNGs), so every
+returned figure shows under its cell. Outside a kernel it does nothing, so `make notebook`
+(`uv run python notebooks/report.py`) still runs headless and writes no file. The
+jupytext-commented magics of D56 are dropped: VS Code runs `# %%` cells as plain Python,
+where those lines are comments, so its figures stayed `<Figure ...>` text.
+Alternatives: keep the executed .ipynb (D56: 1.5 MB, can drift from the script).
+Why: asked by the user ("you can remove that notebook but make the report.py in notebooks
+run in a way that I can see all the plots there", 2026-12-17).
