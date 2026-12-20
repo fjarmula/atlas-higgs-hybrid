@@ -48,15 +48,17 @@ missed.
 events it is least sure of until it decides as many as the hybrid. Its accuracy on decided
 events is then 0.016 higher than the hybrid's on validation (Figure 1). On test the gap is
 0.007, and its 95% interval includes zero. Chow's reject rule predicts this order for a
-calibrated probability. What the rules add is a readable reason for each decision.
+calibrated probability, and the MLP's is close to calibrated (expected calibration error
+0.015). What the rules add is a readable reason for each decision.
 
 <p align="center">
   <img src="results/figures/c6_band_sweep.png" width="420"
-       alt="Accuracy on decided events against coverage: the MLP confidence curve lies above the hybrid curve at every coverage">
+       alt="Accuracy on decided events against coverage on validation: the MLP confidence curve lies above the hybrid curve at every coverage">
 </p>
 
 *Figure 1. Accuracy on decided events against coverage, validation split, mean of 10 seeds.
-The MLP deciding the same number of events (purple) stays above the hybrid (orange).*
+The review band widens from right (h = 0.00, no band) to left (h = 0.45). The MLP deciding
+the same number of events (purple) stays above the hybrid (orange).*
 
 **Tuning made no difference in accuracy.** Hyperparameter search gave only small Recall* and
 coverage shifts.
@@ -95,7 +97,7 @@ the data download.
 make sync        # install locked dependencies
 make check       # lint and tests, no data needed
 make data        # download and verify the CERN Open Data file
-make reproduce   # rerun every stage (about 25 min); fails if any tracked result changes
+make reproduce   # rerun every stage (20 to 40 min); fails if any tracked result changes
 ```
 
 All settings are in [`configs/default.toml`](configs/default.toml), with a fixed seed.
