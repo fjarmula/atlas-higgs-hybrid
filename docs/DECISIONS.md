@@ -642,3 +642,10 @@ where those lines are comments, so its figures stayed `<Figure ...>` text.
 Alternatives: keep the executed .ipynb (D56: 1.5 MB, can drift from the script).
 Why: asked by the user ("you can remove that notebook but make the report.py in notebooks
 run in a way that I can see all the plots there", 2026-12-17).
+
+## D58. MIT license for the code, with a citation file
+Choice: `LICENSE` is MIT and covers the code; `CITATION.cff` points to the report. The
+dataset is not redistributed, so its own terms on CERN Open Data apply.
+Alternatives: no license (nobody may reuse the code); Apache-2.0 (adds a patent grant that
+this project does not need).
+Why: agreed with the user (2026-12-20), with the README rewritten in the order of a paper.
