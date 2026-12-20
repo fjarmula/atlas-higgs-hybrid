@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the report below."
+title: "atlas-higgs-hybrid"
+type: software
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/fjarmula/atlas-higgs-hybrid"
+authors:
+  - family-names: "Jarmuła"
+    given-names: "Filip"
+    affiliation: "AGH University of Krakow"
+preferred-citation:
+  type: report
+  title: "Expert rules and an MLP on four ATLAS H→ττ features"
+  authors:
+    - family-names: "Jarmuła"
+      given-names: "Filip"
+      affiliation: "AGH University of Krakow"
+  institution:
+    name: "AGH University of Krakow"
+  year: 2026
+  month: 12
+  url: "https://github.com/fjarmula/atlas-higgs-hybrid"
